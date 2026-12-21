@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — Ilha do Princípio v14</title>
+<title>GÊNESIS — Ilha do Princípio v15</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
@@ -117,7 +117,7 @@ input{width:100%;padding:12px;border:3px solid #b7791f;border-radius:13px;font-s
 </div>
 <script>
 "use strict";
-/* ================= GÊNESIS v14 — zoom menor, HUD limpa, Noé constrói, inundação =================
+/* ================= GÊNESIS v15 — animais entram pela rampa, estratégia, escolhas =================
    Mundo largo horizontal com câmera · animação 4 direções com
    pernas/braços distintos · coleta nas árvores visíveis do cenário */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -185,7 +185,7 @@ const QUESTIONS=[
 let S=null;
 function newState(name){return{name:name||'Peregrino',chapter:1,phase:0,quest:0,pts:0,hearts:5,
  inv:{wood:0,stone:0,fiber:0,fruit:0},axe:false,named:[],fruitGot:0,
- animals:[],timer:360,timerOn:false,done:false,stars:{},px:430,py:760};}
+ animals:[],timer:390,timerOn:false,done:false,stars:{},px:430,py:760,paid:{},arkStage:0,up:{},bonus:null,weather:'calmo'};}
 let meta=JSON.parse(localStorage.getItem('genesis_meta')||'{"collection":[],"stars":{},"daily":null,"sound":true}');
 function saveMeta(){localStorage.setItem('genesis_meta',JSON.stringify(meta));}
 function save(){if(S)localStorage.setItem('genesis_save_v12',JSON.stringify(S));}
@@ -202,6 +202,7 @@ const npcs=[
 let animals=[],monsters=[],particles=[],floaters=[],scroll=null;
 let joy=null,keys={},toastT=0,windT=0,windOn=0,qT=55,shake=0,time=0,flood=0,flooding=false,noeBuild=0,monsterCd=18;
 let targetAction=null,moveTarget=null,press=null;
+let weatherT=38,bonusT=20,boardQueue=[];
 
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;toastT=2.6;}
 function floater(x,y,txt,color){floaters.push({x,y,txt,color:color||'#fff',t:0});}
@@ -231,6 +232,8 @@ const SFX={
  bad(){tone(220,.3,'sawtooth',.07,0,160);},
  hit(){tone(200,.1,'square',.12,0,90);},build(){[196,262,330].forEach((f,i)=>tone(f,.18,'triangle',.11,i*.08));},
  win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.13,i*.13));},
+ board(){[659,784,988].forEach((f,i)=>tone(f,.15,'triangle',.10,i*.06));},
+ step(){tone(320,.06,'sine',.05,0,240);},
  bird(){const f=1800+Math.random()*900;tone(f,.12,'sine',.025,0,f*1.3);},
 };
 const MELODY=[262,330,392,330,440,392,330,262,294,330,262,0,262,330,392,523,494,440,392,330,294,262,0,0];
@@ -239,9 +242,12 @@ function music(dt){if(!AC||!meta.sound)return;musicT-=dt;
  if(Math.random()<dt*.25)SFX.bird();}
 
 /* ---------- objetivos ---------- */
-function costText(c){const ic={wood:'🪵',stone:'🪨',fiber:'🪢',fruit:'🍎'};return Object.keys(c).map(k=>ic[k]+' '+Math.min(S.inv[k],c[k])+'/'+c[k]).join('  ');}
-function canPay(c){return Object.keys(c).every(k=>S.inv[k]>=c[k]);}
-function pay(c){Object.keys(c).forEach(k=>S.inv[k]-=c[k]);}
+function costText(c){const ic={wood:'🪵',stone:'🪨',fiber:'🪢',fruit:'🍎'};return Object.keys(c).map(k=>ic[k]+' '+Math.min(c[k],(S.paid[k]||0)+S.inv[k])+'/'+c[k]+((S.paid[k]||0)?' (entregue '+S.paid[k]+')':'')).join('  ');}
+function canPay(c){return Object.keys(c).every(k=>(S.paid[k]||0)+S.inv[k]>=c[k]);}
+function pay(c){Object.keys(c).forEach(k=>{const need=c[k]-(S.paid[k]||0),give=Math.min(need,S.inv[k]);S.inv[k]-=give;S.paid[k]=(S.paid[k]||0)+give;});}
+function loadWeight(){return S.inv.wood+S.inv.stone*1.6+S.inv.fiber*.7+S.inv.fruit*.4;}
+function loadFactor(){const cap=S.up&&S.up.pack?34:22;return clamp(1-Math.max(0,loadWeight()-8)*(S.up&&S.up.pack?.008:.014),.62,1);}
+function zoneBonus(kind,x,y){if(kind==='tree'&&x<760)return 1;if(kind==='rock'&&x>1250)return 1;if(kind==='bush'&&y>620)return 1;return 0;}
 function pairsGot(){return animals.filter(a=>a.state==='ark').length;}
 function missingPairs(){const m=SPECIES.map(sp=>{const n=animals.filter(a=>a.sp===sp[0]&&a.state==='ark').length;return n<2?sp[1]+' '+(2-n):null;}).filter(Boolean);return m.length?m.join(' '):'nenhum';}
 function viewScale(){return clamp(Math.min(W/1180,H/680),.60,.88);}
@@ -254,8 +260,9 @@ function objective(){
    return['🪢 Falar com Eva','Toque em Eva para falar com ela'];
  }
  const q=QUESTS[S.quest];if(!q)return['🌈 A arca partiu!',''];
- if(S.quest===6)return['🐾 Quest 7/8 — '+q.t,'Pares '+pairsGot()+'/12 · faltam: '+missingPairs()+' · derrube árvores'];
- return['🔨 Quest '+(S.quest+1)+'/8 — '+q.t,q.d+'  ·  '+costText(q.cost)];
+ const extra=(S.bonus?' · 🎁 '+S.bonus.label+' ('+S.bonus.got+'/'+S.bonus.goal+') → +'+S.bonus.reward+'s':'')+(S.weather&&S.weather!=='calmo'?' · '+S.weather:'')+(loadWeight()>14?' · 🎒 pesado, anda devagar':'');
+ if(S.quest===6)return['🐾 Quest 7/8 — '+q.t,'Pares '+pairsGot()+'/12 · faltam: '+missingPairs()+' · toque na arca: eles sobem a rampa em fila'+extra];
+ return['🔨 Quest '+(S.quest+1)+'/8 — '+q.t,q.d+'  ·  '+costText(q.cost)+extra];
 }
 function progress(){
  if(!S)return 0;
@@ -263,7 +270,7 @@ function progress(){
  const q=QUESTS[S.quest];if(!q)return['🌈 A arca partiu!',''];
  if(S.quest===6)return pairsGot()/12;
  const ks=Object.keys(q.cost);if(!ks.length)return 0;
- return ks.reduce((a,k)=>a+Math.min(1,S.inv[k]/q.cost[k]),0)/ks.length;
+ return ks.reduce((a,k)=>a+Math.min(1,((S.paid[k]||0)+S.inv[k])/q.cost[k]),0)/ks.length;
 }
 function refreshHUD(){
  if(!S)return;
@@ -282,7 +289,7 @@ function refreshHUD(){
  $('questdots').style.display='none';
  const pr=$('pairs');
  if(S.chapter===2){pr.style.display='block';
-  pr.innerHTML='🐾 Pares '+pairsGot()+'/12<br>'+SPECIES.map(sp=>{const n=animals.filter(a=>a.sp===sp[0]&&a.state==='ark').length;return '<span class="pairmini '+(n>=2?'ok':n===1?'part':'')+'" title="'+sp[2]+'">'+sp[1]+' '+n+'/2</span>';}).join('');}
+  pr.innerHTML='🐾 Na arca '+pairsGot()+'/12'+(animals.some(a=>a.state==='boarding')?' · subindo a rampa…':'')+'<br>'+SPECIES.map(sp=>{const n=animals.filter(a=>a.sp===sp[0]&&a.state==='ark').length;return '<span class="pairmini '+(n>=2?'ok':n===1?'part':'')+'" title="'+sp[2]+'">'+sp[1]+' '+n+'/2</span>';}).join('');}
  else pr.style.display='none';
  $('btnsound').textContent=meta.sound?'🔊':'🔇';
 }
@@ -333,11 +340,23 @@ function questLogHTML(){
    return '<div class="qrow '+cls+'"><div class="qnum">'+(cls==='done'?'✓':i+1)+'</div><div><b>'+q.t+'</b><br><small>'+q.d+(Object.keys(q.cost).length?' · '+costText(q.cost):'')+'</small></div></div>';}).join('');
  const pairs=SPECIES.map(sp=>{const n=animals.filter(a=>a.sp===sp[0]&&a.state==='ark').length;
    return '<div class="pairbox">'+sp[1]+' '+sp[2]+' '+n+'/2 '+(n>=2?'✅':'')+'</div>';}).join('');
+ const up=S&&S.up?S.up:{};
+ const upBtn=(id,label,cost,desc)=>'<button class="sec" data-up="'+id+'" '+(up[id]?'disabled':'')+'>'+(up[id]?'✅ ':'' )+label+'<br><small>'+desc+(up[id]?'':' · custo '+cost)+'</small></button>';
  return '<h2>📜 Quests da Arca</h2><div class="mcols"><div>'+rows+'</div><div><b>Pares a bordo</b><div class="pairgrid">'+pairs+'</div>'+
- '<p>Só vence com a <b>arca pronta</b> e <b>todos os pares</b> a bordo, antes de a chuva chegar.</p>'+
+ '<b>⚒️ Melhorias (escolha: gastar material ou guardar tempo?)</b>'+
+ upBtn('axe2','Machado de bronze','4🪨+2🪢','coleta +1 por golpe')+
+ upBtn('boots','Sandálias leves','4🪢+3🍎','anda 18% mais rápido')+
+ upBtn('pack','Mochila grande','3🪵+4🪢','peso atrasa bem menos')+
+ '<p><b>Estratégia:</b> madeira rende mais no oeste, pedra no leste, corda no sul. Entregue aos poucos para andar leve, ou junte tudo e ande pesado. Só vence com a <b>arca pronta</b> e <b>todos os pares</b> a bordo.</p>'+
  '<div class="verse">“Faze para ti uma arca de madeira de gofer.” — Gênesis 6:14</div></div></div><button id="close">Voltar ao jogo</button>';
 }
-function openQuests(){showPanel(questLogHTML());$('close').onclick=hidePanel;}
+function openQuests(){showPanel(questLogHTML());$('close').onclick=hidePanel;
+ document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>buyUpgrade(b.dataset.up));}
+function buyUpgrade(id){
+ const costs={axe2:{stone:4,fiber:2},boots:{fiber:4,fruit:3},pack:{wood:3,fiber:4}};
+ if(!S||S.up[id])return;const c=costs[id];
+ if(!Object.keys(c).every(k=>S.inv[k]>=c[k])){toast('⚒️ Faltam materiais para a melhoria');SFX.bad();return;}
+ Object.keys(c).forEach(k=>S.inv[k]-=c[k]);S.up[id]=true;SFX.quest();toast('⚒️ Melhoria pronta!');save();refreshHUD();openQuests();}
 function storyPanel(title,body,verse,btn,cb){
  showPanel('<h2>'+title+'</h2><p>'+body+'</p>'+(verse?'<div class="verse">'+verse+'</div>':'')+'<button id="ok">'+btn+'</button>',cb);
  $('ok').onclick=closePanel;
@@ -347,9 +366,11 @@ function askQuestion(){
  questionOpen=true;
  /* o cronômetro CONTINUA correndo durante a pergunta */
  showPanel('<h2>📖 Pergunta de Gênesis</h2><p><b>'+q[0]+'</b></p><p id="qtimer">⏳ O tempo continua correndo…</p>'+
-  q[1].map((a,i)=>'<button class="sec" data-i="'+i+'">'+a+'</button>').join(''));
+  q[1].map((a,i)=>'<button class="sec" data-i="'+i+'">'+a+'</button>').join('')+
+  '<button class="sec" data-i="-1">🤔 Não sei — pular (−5s, sem arriscar −10s)</button>');
  document.querySelectorAll('#cardbody button').forEach(b=>b.onclick=()=>{
-   const ok=+b.dataset.i===q[2];hidePanel();
+   const skip=+b.dataset.i===-1,ok=+b.dataset.i===q[2];hidePanel();
+   if(skip){if(S.chapter===2&&S.timerOn)S.timer-=5;toast('🤔 Pulou a pergunta −5s');save();refreshHUD();return;}
    if(S.chapter===2&&S.timerOn){S.timer+=ok?20:-10;toast(ok?'✅ Certo! +20s ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” −10s ('+q[3]+')');}
    else toast(ok?'✅ Certo! ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” ('+q[3]+')');
    if(ok){S.pts+=25;dailyAdd('quiz',1);SFX.good();}else SFX.bad();
@@ -363,7 +384,7 @@ function resetWorldAnimals(){
  ROCKS.concat(BUSHES).forEach(n=>{n.hp=n.maxhp;n.grow=1;n.respawn=0;});
 }
 function startGame(state){
- S=state;resetWorldAnimals();hidePanel();
+ S=state;S.up=S.up||{};S.paid=S.paid||{};S.arkStage=S.arkStage||0;resetWorldAnimals();hidePanel();
  P.x=S.px||430;P.y=S.py||760;P.vx=P.vy=0;
  if(S.chapter===1){
    /* animais do Éden visíveis para nomear */
@@ -375,20 +396,20 @@ function startGame(state){
  }else setupNoah(false);
  save();refreshHUD();
 }
-function setupNoah(announce){flood=0;flooding=false;noeBuild=0;monsterCd=18;
+function setupNoah(announce){flood=0;flooding=false;noeBuild=0;monsterCd=24;weatherT=38;bonusT=18;boardQueue=[];S.paid=S.paid||{};S.up=S.up||{};S.weather='calmo';
  TREES.concat(ROCKS,BUSHES).forEach(n=>{n.hp=n.maxhp;n.grow=1;n.respawn=0;n.hidden=null;});
  /* 12 animais escondidos: 2 de cada espécie, dentro de árvores visíveis */
  const shuffled=[...TREES].sort(()=>Math.random()-.5);
  let i=0;animals=[];
  SPECIES.forEach(sp=>{for(let k=0;k<2;k++){const t=shuffled[i++];t.hidden=sp[0];}});
- S.timerOn=true;if(!S.timer||S.timer<=0)S.timer=360;
+ S.timerOn=true;if(!S.timer||S.timer<=0)S.timer=390;
  qT=50;
  if(announce)storyPanel('🌧️ Capítulo 2 — Noé e a Arca',
-   'Noé: “Peregrino, ajuda-me a montar a arca! Segue as quests, coleta os materiais e derruba árvores — os animais aparecem de dentro delas. Temos <b>6 minutos</b> antes da chuva.”',
+   'Noé: “Peregrino, ajuda-me a montar a arca! Segue as quests, coleta os materiais e derruba árvores — os animais aparecem de dentro delas. Temos <b>6:30</b> antes da chuva. Escolha a rota: oeste madeira, leste pedra, sul corda.”',
    '“De dois em dois entraram na arca.” — Gênesis 7:9','Ajudar Noé');
 }
 function toNoah(){
- S.chapter=2;S.quest=0;S.timer=360;meta.stars=meta.stars||{};meta.stars[1]=Math.max(meta.stars[1]||0,3);saveMeta();
+ S.chapter=2;S.quest=0;S.timer=390;S.paid={};S.arkStage=0;S.bonus=null;meta.stars=meta.stars||{};meta.stars[1]=Math.max(meta.stars[1]||0,3);saveMeta();
  P.x=1250;P.y=560;setupNoah(true);save();refreshHUD();
 }
 function lose(){
@@ -397,7 +418,7 @@ function lose(){
  setTimeout(()=>{if(!flooding)return;
  showPanel('<h2>🌊 O mapa inundou!</h2><p>A chuva cobriu a ilha. Noé: “Não desanima, peregrino. Tentamos de novo, quest por quest.”</p>'+
  '<button id="retry">↩ Tentar o capítulo de novo</button><button id="tomenu" class="sec">Menu</button>');
- $('retry').onclick=()=>{S.quest=0;S.axe=false;S.inv={wood:0,stone:0,fiber:0,fruit:S.inv.fruit};S.timer=360;S.hearts=5;
+ $('retry').onclick=()=>{S.quest=0;S.axe=false;S.paid={};S.arkStage=0;S.bonus=null;S.inv={wood:0,stone:0,fiber:0,fruit:S.inv.fruit};S.timer=390;S.hearts=5;
    resetWorldAnimals();setupNoah(false);P.x=1250;P.y=560;hidePanel();save();refreshHUD();};
  $('tomenu').onclick=()=>{flooding=false;flood=0;openMenu();};
  },3600);
@@ -427,17 +448,17 @@ function hitNode(hit){
  P.dir=Math.abs(n.x-P.x)>Math.abs(n.y-P.y)?(n.x>P.x?'right':'left'):(n.y>P.y?'down':'up');
  n.hp--;
  if(kind==='tree'){SFX.chop();burst(n.x,n.y-70,'#7ec850',7);
-   const gain=S.axe?3:2;S.inv.wood+=gain;dailyAdd('wood',gain);dailyAdd('items',gain);
+   const zb=zoneBonus(kind,n.x,n.y),gain=(S.axe?3:2)+(S.up.axe2?1:0)+zb;S.inv.wood+=gain;if(zb)floater(n.x,n.y-132,'🌲 zona rica +1','#b9f6ca');dailyAdd('wood',gain);dailyAdd('items',gain);
    floater(n.x,n.y-105,'+'+gain+' 🪵','#ffe9b0');
    if(n.kind==='frutifera'){S.inv.fruit++;floater(n.x+24,n.y-80,'+1 🍎','#ffb3b3');
      if(S.chapter===1&&S.phase===1){S.fruitGot++;if(S.fruitGot>=5){S.phase=2;toast('🍎 Jardim cuidado! Fale com Eva.');SFX.quest();}}}
- }else if(kind==='rock'){SFX.stone();burst(n.x,n.y-16,'#cfd8dc',6);S.inv.stone+=2;dailyAdd('items',2);floater(n.x,n.y-52,'+2 🪨','#e0f2fe');}
- else{SFX.fiber();burst(n.x,n.y-24,'#9ccc65',6);S.inv.fiber+=2;dailyAdd('items',2);floater(n.x,n.y-58,'+2 🪢','#dcedc8');}
+ }else if(kind==='rock'){SFX.stone();burst(n.x,n.y-16,'#cfd8dc',6);const g2=2+(S.up.axe2?1:0)+zoneBonus(kind,n.x,n.y);S.inv.stone+=g2;dailyAdd('items',g2);floater(n.x,n.y-52,'+'+g2+' 🪨','#e0f2fe');}
+ else{SFX.fiber();burst(n.x,n.y-24,'#9ccc65',6);const g3=2+zoneBonus(kind,n.x,n.y);S.inv.fiber+=g3;dailyAdd('items',g3);floater(n.x,n.y-58,'+'+g3+' 🪢','#dcedc8');}
  if(n.hp<=0){
-   n.respawn=16;n.grow=0;
+   n.respawn=24;n.grow=0; /* recurso escasso: rota importa */
    if(kind==='tree'&&n.hidden&&S.chapter===2){
      const sp=n.hidden;n.hidden=null;
-     animals.push({sp,x:n.x,y:n.y+26,state:'wild',dir:1,phase:0,t:0,hx:n.x,hy:n.y+26});
+     animals.push({sp,x:n.x,y:n.y+26,state:'wild',dir:1,phase:0,t:0,hx:n.x,hy:n.y+26,wildT:38,scale:1});
      const info=SPECIES.find(s=>s[0]===sp);
      toast(info[1]+' Um '+info[2].toLowerCase()+' apareceu da árvore! Toque nele para colecionar o par.');
      floater(n.x,n.y-120,info[1]+' apareceu!','#fff');burst(n.x,n.y-40,'#ffd95e',16);SFX.animal();
@@ -446,6 +467,7 @@ function hitNode(hit){
    }
  }
  S.hearts=clamp(S.hearts-.04,1,5);
+ if(kind==='tree')bonusProgress('wood',S.axe?3:2);if(kind==='bush')bonusProgress('rope',2);
  save();refreshHUD();
 }
 function deliverSpot(){
@@ -458,12 +480,17 @@ function tryDeliver(){
  const q=QUESTS[S.quest];if(!q)return;const spot=deliverSpot();
  if(Math.hypot(P.x-spot.x,P.y-spot.y)>170)return;
  if(S.quest===6){if(pairsGot()>=12)completeQuest();return;}
- if(!canPay(q.cost))return;
- if(S.quest===7&&pairsGot()<12){toast('🐾 Faltam pares: '+pairsGot()+'/12 a bordo');return;}
- pay(q.cost);completeQuest();
+ if(S.quest===7&&pairsGot()<12){toast('🐾 Faltam pares: '+pairsGot()+'/12 a bordo — veja eles subirem a rampa');return;}
+ const before=JSON.stringify(S.paid);pay(q.cost);
+ if(canPay(q.cost)&&Object.keys(q.cost).every(k=>(S.paid[k]||0)>=q.cost[k])){completeQuest();return;}
+ if(JSON.stringify(S.paid)!==before){noeBuild=Math.max(noeBuild,1.6);toast('📦 Entrega parcial para Noé: '+costText(q.cost)+' · ande leve ou junte mais');SFX.build();save();refreshHUD();}
+ else if(S.bonus&&S.bonus.kind==='fruit'&&S.inv.fruit>=5){S.inv.fruit-=5;bonusProgress('fruit',5);}
+ else toast('📦 Noé: “Ainda falta: '+costText(q.cost)+'”');
 }
 function completeQuest(){
- const q=QUESTS[S.quest];SFX.build();setTimeout(()=>SFX.quest(),120);if(S.quest>0){noeBuild=3.2;toast('🔨 Noé está montando a arca com o material que você levou!');}
+ const q=QUESTS[S.quest];SFX.build();setTimeout(()=>SFX.quest(),120);
+ if(S.quest>0&&S.quest<6){noeBuild=3.2;S.pendingStage=S.quest;toast('🔨 Noé está montando a arca! Aproveite e já colete a próxima quest.');}
+ S.paid={};
  burst(ARK.x,ARK.y-80,'#ffd95e',22);S.pts+=60;
  if(S.quest===0){S.axe=true;toast('🪓 Machado pronto! Coleta bem mais rápido.');}
  else toast('✅ Quest completa: '+q.t+' +60 ⭐');
@@ -471,6 +498,18 @@ function completeQuest(){
  if(S.quest>=QUESTS.length)win();
 }
 
+/* ---------- quest bônus: tempo extra para quem arrisca ---------- */
+function newBonus(){
+ const opts=[{kind:'fruit',label:'Leve 5 frutas a Noé',goal:5,reward:25},
+             {kind:'shadow',label:'Vença 1 sombra',goal:1,reward:15},
+             {kind:'rope',label:'Colete 6 cordas',goal:6,reward:20},
+             {kind:'wood',label:'Colete 12 madeiras',goal:12,reward:20}];
+ S.bonus=Object.assign({got:0},opts[Math.floor(Math.random()*opts.length)]);
+ toast('🎁 Quest bônus: '+S.bonus.label+' → +'+S.bonus.reward+'s');refreshHUD();}
+function bonusProgress(kind,n){
+ if(!S.bonus||S.bonus.kind!==kind)return;S.bonus.got+=n;
+ if(S.bonus.got>=S.bonus.goal){S.timer+=S.bonus.reward;S.pts+=40;toast('🎁 Bônus completo! +'+S.bonus.reward+'s');SFX.quest();S.bonus=null;bonusT=55;}
+ refreshHUD();}
 /* ---------- clique/toque no alvo: anda até lá e faz a ação ---------- */
 function targetLabel(t){
  if(!t)return'';
@@ -514,10 +553,21 @@ function npcAction(n){
  else{const q0=S.quest;boardFollowers();tryDeliver();
    if(S.quest===q0){const q=QUESTS[S.quest];toast('💬 Noé: “'+(q?q.d+' Traz para mim: '+costText(q.cost):'A arca está pronta!')+'”');}}
  SFX.good();}
+const RAMP={queue:{x:ARK.x-430,y:ARK.y+205},base:{x:ARK.x-292,y:ARK.y+168},door:{x:ARK.x-8,y:ARK.y+64}};
 function boardFollowers(){
- let n=0;animals.forEach(a=>{if(a.state==='follow'){a.state='ark';n++;S.pts+=30;}});
- if(n){toast('🐾 '+n+' animal(is) a bordo: '+pairsGot()+'/12');SFX.quest();save();refreshHUD();
-   if(S.quest===6&&pairsGot()>=12)completeQuest();}}
+ const fol=animals.filter(a=>a.state==='follow');
+ if(!fol.length)return;
+ fol.forEach((a,i)=>{a.state='boarding';a.boardDelay=i*0.85;a.boardPath=[{x:a.x,y:a.y},
+   {x:RAMP.queue.x-(fol.length-i)*8,y:RAMP.queue.y+(i%2)*26},RAMP.base,RAMP.door];
+   a.boardSeg=0;a.scale=1;});
+ boardQueue=fol.slice();
+ toast('🐾 Os pares vão subir a rampa em fila e entrar na arca!');SFX.animal();refreshHUD();}
+function finishBoarding(a){
+ a.state='ark';a.scale=.55;S.pts+=30;SFX.board();
+ const info=SPECIES.find(s=>s[0]===a.sp);
+ floater(ARK.x,ARK.y-36,info[1]+' entrou! '+pairsGot()+'/12','#ffe9b0');
+ burst(ARK.x-10,ARK.y+40,'#ffd95e',12);save();refreshHUD();
+ if(S.quest===6&&pairsGot()>=12)completeQuest();}
 function performTarget(dt){
  const t=targetAction;if(!t||!S||S.done)return;
  let tx=t.x,ty=t.y,range=68;
@@ -531,14 +581,15 @@ function performTarget(dt){
  P.vx=P.vy=0;
  if(t.type==='tree'||t.type==='rock'||t.type==='bush'){
    if(t.ref.respawn>0||t.ref.grow<.6){clearTarget();return[0,0];}
-   if(collectCd<=0){hitNode({n:t.ref,kind:t.type});collectCd=S.axe?.30:.42;
+   if(collectCd<=0){hitNode({n:t.ref,kind:t.type});collectCd=(S.axe?.30:.42)*(S.weather==='chuva'?1.45:1);
      if(t.ref.respawn>0)clearTarget();}
    return[0,0];}
  if(t.type==='animal'){if(t.ref.state==='eden')nameAnimal(t.ref);else if(t.ref.state==='wild')collectAnimal(t.ref);
    else toast(targetLabel(t)+' já está com você');clearTarget();return[0,0];}
  if(t.type==='npc'){clearTarget();npcAction(t.ref);return[0,0];}
  if(t.type==='ark'){clearTarget();const q0=S.quest;boardFollowers();if(S.quest===q0)tryDeliver();
-   if(S.chapter===2&&QUESTS[S.quest]&&!canPay(QUESTS[S.quest].cost))toast('🚢 Faltam materiais: '+costText(QUESTS[S.quest].cost));
+   if(animals.some(a=>a.state==='boarding'))toast('🐾 Olhe os pares subindo a rampa e entrando na arca…');
+   else if(S.chapter===2&&QUESTS[S.quest]&&!canPay(QUESTS[S.quest].cost))toast('🚢 Faltam materiais: '+costText(QUESTS[S.quest].cost));
    return[0,0];}
  if(t.type==='tent'){clearTarget();tryDeliver();
    if(S.hearts<5){S.hearts=5;toast('⛺ Descansou na barraca. Corações cheios!');refreshHUD();}
@@ -550,7 +601,7 @@ function performTarget(dt){
    if(!S.axe){toast('🌑 Precisa do machado para enfrentar a sombra!');clearTarget();return[0,0];}
    if(collectCd<=0){m.hp--;P.swing=1;P.swingKind='monster';collectCd=.34;SFX.hit();burst(m.x,m.y-24,'#9b7ede',8);
      P.dir=m.x>P.x?'right':'left';
-     if(m.hp<=0){S.timer+=8;S.pts+=20;toast('🌑 Sombra vencida! +8s');burst(m.x,m.y-24,'#c4b5fd',18);clearTarget();refreshHUD();}}
+     if(m.hp<=0){S.timer+=8;S.pts+=20;bonusProgress('shadow',1);toast('🌑 Sombra vencida! +8s');burst(m.x,m.y-24,'#c4b5fd',18);clearTarget();refreshHUD();}}
    return[0,0];}
  clearTarget();return[0,0];}
 
@@ -576,7 +627,8 @@ $('btnsound').onclick=()=>{audio();meta.sound=!meta.sound;saveMeta();if(master)m
 
 /* ---------- atualização ---------- */
 function update(dt){
- time+=dt;music(dt);if(flooding)flood=Math.min(1,flood+dt/3.4);if(noeBuild>0)noeBuild-=dt;
+ time+=dt;music(dt);if(flooding)flood=Math.min(1,flood+dt/3.4);
+ if(noeBuild>0){noeBuild-=dt;if(noeBuild<=0&&S&&S.pendingStage){S.arkStage=Math.max(S.arkStage||0,S.pendingStage);S.pendingStage=0;toast('🔨 Noé terminou essa parte da arca!');refreshHUD();}}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
  if(!S||panelOpen&&!questionOpen){/* menu pausa o mundo; pergunta NÃO pausa o cronômetro */
    if(questionOpen&&S&&S.chapter===2&&S.timerOn){S.timer-=dt;refreshHUD();if(S.timer<=0){hidePanel();lose();}}
@@ -585,6 +637,10 @@ function update(dt){
  if(S.chapter===2&&S.timerOn&&!S.done){S.timer-=dt;if(S.timer<=0){S.timer=0;refreshHUD();lose();return;}
    qT-=dt;if(qT<=0&&!scroll){qT=75;scroll={x:clamp(P.x+(Math.random()-.5)*520,150,WORLD.w-150),y:clamp(P.y+(Math.random()-.5)*380,180,WORLD.h-180)};toast('📖 Um pergaminho apareceu! Acerte e ganhe +20s');}
    windT-=dt;if(windT<=0){windT=26+Math.random()*18;windOn=3.5;toast('💨 Vento forte! Segura o chapéu, peregrino!');}
+   weatherT-=dt;if(weatherT<=0){weatherT=42+Math.random()*20;
+     const ev=[['🌦️ Chuva leve: coleta mais lenta','chuva'],['☀️ Sol forte: anda rápido, coração gasta','sol'],['💨 Ventania: empurra de leve','vento'],['🌤️ Calmaria: +10s','calmo']][Math.floor(Math.random()*4)];
+     S.weather=ev[1];if(ev[1]==='calmo')S.timer+=10;toast(ev[0]);refreshHUD();}
+   if(!S.bonus){bonusT-=dt;if(bonusT<=0)newBonus();}
  }
  if(windOn>0)windOn-=dt;
  /* movimento: aceleração rápida, velocidade alta, sem deslizar lento */
@@ -599,7 +655,8 @@ function update(dt){
      if(d<18){moveTarget=null;P.vx=P.vy=0;}else{ix=dx/d;iy=dy/d;}}}
  const im=Math.hypot(ix,iy);if(im>1){ix/=im;iy/=im;}
  const mud=(P.x>760&&P.x<1080&&P.y>430&&P.y<560&&S.chapter===2)?.55:1;
- const tx=ix*SPEED*mud,ty=iy*SPEED*mud; /* vento é visual, não empurra o peregrino */
+ const wfac=S.weather==='sol'?1.12:1,lf=loadFactor(),bf=S.up&&S.up.boots?1.18:1;
+ const tx=ix*SPEED*mud*lf*bf*wfac+(S.weather==='vento'?26:0),ty=iy*SPEED*mud*lf*bf*wfac;
  const acc=ACCEL*dt;
  P.vx+=clamp(tx-P.vx,-acc,acc);P.vy+=clamp(ty-P.vy,-acc,acc);
  if(!ix&&Math.abs(P.vx)<14)P.vx=0;if(!iy&&Math.abs(P.vy)<14)P.vy=0;
@@ -625,12 +682,35 @@ function update(dt){
  /* animais */
  animals.forEach((a,i)=>{
    a.t+=dt;
-   /* nomear/coletar só tocando no animal */
+   if(a.state==='boarding'){
+     if(a.boardDelay>0){a.boardDelay-=dt;}
+     else{
+       const path=a.boardPath,seg=a.boardSeg;
+       if(seg>=path.length-1){finishBoarding(a);}
+       else{const from=path[seg],to=path[seg+1],dx=to.x-a.x,dy=to.y-a.y,d=Math.hypot(dx,dy);
+         const sp2=seg===path.length-2?145:260;
+         if(d<10)a.boardSeg++;
+         else{a.x+=dx/d*sp2*dt;a.y+=dy/d*sp2*dt;a.dir=dx>=0?1:-1;a.phase+=dt*12;
+           if(seg===path.length-2){a.scale=clamp(.55+.45*(d/300),.55,1);
+             if(Math.random()<dt*3)SFX.step();}}}
+     }
+     return;
+   }
+   /* animal solto foge e pode se esconder de novo: não demore */
+   if(a.state==='wild'){
+     a.wildT=(a.wildT===undefined?38:a.wildT)-dt;
+     const targeted=targetAction&&targetAction.type==='animal'&&targetAction.ref===a;
+     const dp=Math.hypot(P.x-a.x,P.y-a.y);
+     if(dp<120&&!targeted){a.hx=clamp(a.x+(a.x-P.x)*1.4,120,WORLD.w-120);a.hy=clamp(a.y+(a.y-P.y)*1.4,160,WORLD.h-140);}
+     if(a.wildT<=0){const t=TREES.filter(t=>!t.hidden&&t.respawn<=0).sort((x,y)=>Math.hypot(x.x-a.x,x.y-a.y)-Math.hypot(y.x-a.x,y.y-a.y))[0];
+       if(t){t.hidden=a.sp;const info=SPECIES.find(s=>s[0]===a.sp);toast(info[1]+' O '+info[2].toLowerCase()+' se escondeu numa árvore de novo!');}
+       animals=animals.filter(x=>x!==a);return;}
+   }
    let tx2=null,ty2=null,sp=150;
    if(a.state==='follow'){const idx=animals.filter(x=>x.state==='follow').indexOf(a);
      tx2=P.x-Math.cos(idx)*46;ty2=P.y+34+idx*8;sp=330;}
    else if(a.state==='eden'||a.state==='named'||a.state==='wild'){tx2=a.hx+Math.sin(a.t*.5+i)*56;ty2=a.hy+Math.cos(a.t*.4+i*2)*34;sp=66;}
-   else if(a.state==='ark'){tx2=ARK.x-120+(i%6)*44;ty2=ARK.y+118+Math.floor(i/6)*36;sp=190;}
+   else if(a.state==='ark'){tx2=null;ty2=null;} /* dentro da arca: some da tela, contador mostra */
    if(tx2!==null){const dx=tx2-a.x,dy=ty2-a.y,d=Math.hypot(dx,dy);
      if(d>6){a.x+=dx/d*Math.min(sp,d*3)*dt;a.y+=dy/d*Math.min(sp,d*3)*dt;a.dir=dx>=0?1:-1;a.phase+=dt*11;}}
  });
@@ -639,11 +719,20 @@ function update(dt){
    monsterCd-=dt;const want=S.quest>=6?2:1;
    if(monsters.length<want&&monsterCd<=0){monsterCd=26;monsters.push({x:P.x+(Math.random()<.5?-620:620),y:clamp(P.y+(Math.random()-.5)*420,150,WORLD.h-150),hp:2,phase:Math.random()*6,cool:0});}
    monsters=monsters.filter(m=>m.hp>0);
-   monsters.forEach(m=>{m.phase+=dt*6;if(m.cool>0)m.cool-=dt;
+   monsters.forEach(m=>{m.phase+=dt*6;if(m.cool>0)m.cool-=dt;m.dashT=(m.dashT===undefined?3:m.dashT)-dt;
      const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;
-     m.x+=dx/d*96*dt;m.y+=dy/d*96*dt;
-     if(d<44&&m.cool<=0){m.cool=2.2;S.timer-=3;P.hurt=.5;shake=.35;
-       P.x-=dx/d*46;P.y-=dy/d*46;toast('🌑 A sombra zombou e roubou −3s!');SFX.bad();refreshHUD();}
+     /* sombra esperta: mira quem carrega muito e avança em disparada telegrafada */
+     const greedy=loadWeight()>16?1.35:1;
+     let sp=92*greedy;
+     if(d<300&&m.dashT<=0){m.dash=.55;m.dashT=4.5;toast('🌑 A sombra vai disparar — desvie!');}
+     if(m.dash>0){m.dash-=dt;sp=265;}
+     else if(d<190&&d>120)sp=42; /* ronda antes de atacar */
+     m.x+=dx/d*sp*dt;m.y+=dy/d*sp*dt;
+     if(d<44&&m.cool<=0){m.cool=2.4;P.hurt=.5;shake=.35;
+       P.x-=dx/d*46;P.y-=dy/d*46;
+       if(S.inv.wood>=2&&Math.random()<.6){S.inv.wood-=2;toast('🌑 A sombra roubou 2 madeiras!');}
+       else{S.timer-=3;toast('🌑 A sombra zombou e roubou −3s!');}
+       SFX.bad();refreshHUD();}
    });
  }
  /* pergaminho só abre tocando nele */
@@ -800,6 +889,7 @@ function objectiveTarget(){
    return npcs[0];
  }
  const q=QUESTS[S.quest];if(!q)return null;
+ if(animals.some(a=>a.state==='boarding'))return ARK;
  const wildAny=animals.find(a=>a.state==='wild');if(wildAny)return wildAny;
  if(S.quest===6&&pairsGot()<12){
    const wild=animals.find(a=>a.state==='wild');if(wild)return wild;
@@ -814,7 +904,7 @@ function objectiveTarget(){
  return deliverSpot();
 }
 function drawArk(){
- const stage=S&&S.chapter===2?clamp(S.quest,0,5):0;
+ const stage=S&&S.chapter===2?clamp(Math.max(S.arkStage||0,S.quest>=6?5:0),0,5):0;
  ellipse(ARK.x,ARK.y+96,210,34,'rgba(0,0,0,.22)');
  ctx.fillStyle='rgba(255,243,214,.5)';ellipse(ARK.x,ARK.y+70,205,52,'rgba(222,190,130,.55)');
  ctx.fillStyle='#5b4632';ctx.font='900 17px system-ui';ctx.textAlign='center';
@@ -833,8 +923,17 @@ function drawArk(){
    ctx.fillStyle='#ffe9b0';[-95,-32,32,95].forEach(x=>{rr(ARK.x+x-13,ARK.y-42,26,26,5);ctx.fill();});}
  if(stage>=4){ctx.fillStyle='#7a4d1c';ctx.beginPath();ctx.moveTo(ARK.x-168,ARK.y-56);ctx.lineTo(ARK.x,ARK.y-118);ctx.lineTo(ARK.x+168,ARK.y-56);ctx.closePath();ctx.fill();
    ctx.strokeStyle='#54330e';for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(ARK.x-140+i*18,ARK.y-66-i*12);ctx.lineTo(ARK.x+140-i*18,ARK.y-66-i*12);ctx.stroke();}}
- if(stage>=5){ctx.fillStyle='#4a2c0c';rr(ARK.x-30,ARK.y-8,60,86,8);ctx.fill();
-   ctx.fillStyle='#ffd95e';ellipse(ARK.x+18,ARK.y+36,5,5,'#ffd95e');}
+ if(stage>=5){ctx.fillStyle='#2a1806';rr(ARK.x-30,ARK.y-8,60,86,8);ctx.fill();
+   ctx.fillStyle='#6b4218';rr(ARK.x+26,ARK.y-4,34,82,6);ctx.fill(); /* porta aberta */
+   ctx.fillStyle='#ffd95e';ellipse(ARK.x+34,ARK.y+36,5,5,'#ffd95e');
+   /* rampa de tábuas até a porta: os pares sobem por ela em fila */
+   ctx.save();ctx.translate(RAMP.base.x,RAMP.base.y);
+   const ang=Math.atan2(RAMP.door.y-RAMP.base.y,RAMP.door.x-RAMP.base.x),len=Math.hypot(RAMP.door.x-RAMP.base.x,RAMP.door.y-RAMP.base.y);
+   ctx.rotate(ang);ctx.fillStyle='#a06a2c';rr(0,-16,len,32,6);ctx.fill();
+   ctx.strokeStyle='#6b4218';ctx.lineWidth=3;for(let x=14;x<len;x+=30){ctx.beginPath();ctx.moveTo(x,-16);ctx.lineTo(x,16);ctx.stroke();}
+   ctx.strokeStyle='#54330e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(len,-18);ctx.moveTo(0,18);ctx.lineTo(len,18);ctx.stroke();
+   ctx.restore();
+   ctx.fillStyle='#fff3d6';ctx.font='900 14px system-ui';ctx.fillText('rampa dos pares ↑',RAMP.base.x-30,RAMP.base.y+42);}
  ctx.fillStyle='#fff3d6';ctx.font='900 16px system-ui';ctx.fillText('🚢 ARCA',ARK.x,ARK.y+122);
 }
 function drawTree(t){
@@ -989,9 +1088,10 @@ function drawPerson(x,y,dir,phase,moving,id){
  ctx.restore();
 }
 function drawAnimal(a){
+ if(a.state==='ark')return; /* já entrou: fica dentro da arca */
  const hop=a.sp==='coelho'?Math.abs(Math.sin(a.phase))*13:a.sp==='passaro'?16+Math.sin(a.phase)*6:Math.abs(Math.sin(a.phase))*3;
  ellipse(a.x,a.y+7,24,7,'rgba(0,0,0,.22)');
- ctx.save();ctx.translate(a.x,a.y-hop);ctx.scale(a.dir,1);
+ ctx.save();ctx.translate(a.x,a.y-hop);const asc=a.scale||1;ctx.scale(a.dir*asc,asc);if(a.state==='boarding')ctx.globalAlpha=clamp(asc+.25,0,1);
  const leg=Math.sin(a.phase)*9,leg2=Math.sin(a.phase+Math.PI)*9;
  ctx.lineCap='round';
  const legs=(color,y)=>{ctx.strokeStyle=color;ctx.lineWidth=6;
@@ -1051,5 +1151,5 @@ openMenu();refreshHUD();requestAnimationFrame(frame);
 window.GENESIS_TEST={get S(){return S;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
  drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
+ setQuest:q=>{S.quest=q;},give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>

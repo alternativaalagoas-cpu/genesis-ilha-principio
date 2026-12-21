@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — Ilha do Princípio v12</title>
+<title>GÊNESIS — Ilha do Princípio v13</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
@@ -30,8 +30,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #pairs{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;background:rgba(61,36,8,.92);border:2px solid #2e1a05;outline:1px solid #d9a84e;border-radius:14px;padding:7px 11px;font-weight:900;font-size:14px;display:none;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 #toast{position:absolute;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(5,45,75,.94);padding:8px 16px;border-radius:999px;font-weight:900;font-size:14px;z-index:6;opacity:0;transition:.25s;pointer-events:none;max-width:92vw;text-align:center}
 .hidden{display:none!important}
-#panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:10px;background:linear-gradient(180deg,rgba(0,30,60,.10),rgba(0,30,60,.55))}
-.card{background:radial-gradient(ellipse at 30% 20%,#fff6d8 0%,#f7e3ae 55%,#eccf8f 100%);color:#4a2f0d;border:5px solid #6b4218;outline:3px solid #c98f3d;border-radius:18px;padding:16px 20px;width:min(96vw,860px);max-height:calc(100dvh - 20px);overflow:hidden;box-shadow:inset 0 0 40px rgba(160,110,40,.45),0 14px 40px rgba(0,0,0,.5)}
+#panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:8px;background:linear-gradient(180deg,rgba(0,30,60,.10),rgba(0,30,60,.55))}
+.card{background:radial-gradient(ellipse at 30% 20%,#fff6d8 0%,#f7e3ae 55%,#eccf8f 100%);color:#4a2f0d;border:5px solid #6b4218;outline:3px solid #c98f3d;border-radius:18px;padding:8px 14px 12px;width:min(calc(100vw - 16px),860px);max-height:calc(100dvh - 16px);overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 40px rgba(160,110,40,.45),0 14px 40px rgba(0,0,0,.5)}
+#panelhead{flex:none;display:flex;justify-content:flex-end;align-items:center;min-height:50px}
+#panelclose{width:auto;min-width:132px;height:50px;margin:0;padding:8px 18px;border-radius:999px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font-size:18px;box-shadow:0 4px 0 #7f1d1d}
+#cardbody{overflow-y:auto;overflow-x:hidden;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px 4px}
 .card h1{margin:0;text-align:center;font-family:Georgia,serif;font-size:44px;letter-spacing:2px;color:#5b3200;text-shadow:0 2px 0 #ffe9b0}
 .card h2{margin:0 0 8px;font-family:Georgia,serif;font-size:24px;color:#5b3200}
 .card p{line-height:1.45;font-size:15.5px;margin:7px 0}
@@ -72,6 +75,22 @@ input{width:100%;padding:12px;border:3px solid #b7791f;border-radius:13px;font-s
  #obj{font-size:14px}#obj small{font-size:11.5px}.pill{font-size:13.5px;padding:5px 8px}
  .slot{width:42px;height:46px}.slot span{font-size:20px;line-height:29px}
  #questdots{top:calc(58px + env(safe-area-inset-top))}
+ .card{padding:6px 14px 8px}.card h1{font-size:27px;line-height:1}.menu .orn{display:none}
+ .mcols{gap:12px}.chapters{flex-wrap:nowrap;margin:3px 0}.chap{flex:1;min-width:0}
+ #panelhead{min-height:46px}#panelclose{height:46px;min-width:124px;font-size:17px}
+ .qrow{padding:5px 8px;margin:4px 0;font-size:12.5px}.qnum{width:25px;height:25px}
+ .pairgrid{gap:4px}.pairbox{padding:5px 2px;font-size:12px}
+}
+@media (max-width:600px){
+ #topbar{gap:4px;left:4px;right:4px}.pill{font-size:11px;padding:5px 6px;letter-spacing:0}
+ #obj{font-size:12px;padding:4px 7px 5px}#obj small{font-size:10.5px}
+ #timer{font-size:12px;padding:6px 6px}.iconbtn{width:34px;height:34px;font-size:15px}
+ #questdots{top:calc(56px + env(safe-area-inset-top));right:4px;padding:3px 5px}#questdots .q{width:18px;height:18px;font-size:10px}
+ #bar{left:4px;bottom:4px;padding:4px;gap:4px}.slot{width:40px;height:45px}.slot span{font-size:19px;line-height:28px}
+ #pairs{right:4px;bottom:4px;font-size:12px;padding:6px 8px}
+ .card{padding:6px 10px 10px}.card h1{font-size:31px}.card p{font-size:14px}
+ .chapters{flex-wrap:nowrap;gap:4px}.chap{flex:1;min-width:0;padding:5px 2px;font-size:10.5px}.chap small{font-size:9px}
+ #toast{bottom:64px;max-width:94vw;font-size:13px}
 }
 </style></head><body>
 <div id="wrap">
@@ -98,7 +117,7 @@ input{width:100%;padding:12px;border:3px solid #b7791f;border-radius:13px;font-s
 </div>
 <script>
 "use strict";
-/* ================= GÊNESIS v12 — base refeita =================
+/* ================= GÊNESIS v13 — clique no alvo + layout sem corte =================
    Mundo largo horizontal com câmera · animação 4 direções com
    pernas/braços distintos · coleta nas árvores visíveis do cenário */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -182,6 +201,7 @@ const npcs=[
 ];
 let animals=[],monsters=[],particles=[],floaters=[],scroll=null;
 let joy=null,keys={},toastT=0,windT=0,windOn=0,qT=55,shake=0,time=0;
+let targetAction=null,moveTarget=null,press=null;
 
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;toastT=2.6;}
 function floater(x,y,txt,color){floaters.push({x,y,txt,color:color||'#fff',t:0});}
@@ -227,9 +247,9 @@ function objective(){
  if(!S)return['GÊNESIS',''];
  if(S.done)return['🌈 A arca partiu!','Você ajudou Noé e os pares estão a bordo.'];
  if(S.chapter===1){
-   if(S.phase===0)return['🌿 Capítulo 1 — O Éden','Encoste nos 3 animais para dar nome a eles · '+S.named.length+'/3'];
-   if(S.phase===1)return['🍎 Cuidar do Jardim','Colete frutas nas árvores frutíferas · '+S.fruitGot+'/5'];
-   return['🌿 Falar com Eva','Aproxime-se de Eva no jardim'];
+   if(S.phase===0)return['🌿 Capítulo 1 — O Éden','Toque nos 3 animais para dar nome a eles · '+S.named.length+'/3'];
+   if(S.phase===1)return['🍎 Cuidar do Jardim','Toque nas árvores frutíferas para coletar · '+S.fruitGot+'/5'];
+   return['🌿 Falar com Eva','Toque em Eva para falar com ela'];
  }
  const q=QUESTS[S.quest];if(!q)return['🌈 A arca partiu!',''];
  if(S.quest===6)return['🐾 Quest 7/8 — '+q.t,'Pares a bordo '+pairsGot()+'/12 · derrube árvores, os animais aparecem'];
@@ -268,9 +288,15 @@ function refreshHUD(){
 }
 
 /* ---------- painéis ---------- */
-let panelOpen=true,questionOpen=false;
-function showPanel(html){$('card').innerHTML=html;$('panel').classList.remove('hidden');panelOpen=true;}
-function hidePanel(){$('panel').classList.add('hidden');panelOpen=false;questionOpen=false;}
+let panelOpen=true,questionOpen=false,panelCb=null;
+function showPanel(html,cb){panelCb=cb||null;
+ $('card').innerHTML='<div id="panelhead"><button id="panelclose" aria-label="Fechar">✕ Fechar</button></div><div id="cardbody">'+html+'</div>';
+ $('panel').classList.remove('hidden');panelOpen=true;
+ $('panelclose').onclick=closePanel;}
+function hidePanel(){$('panel').classList.add('hidden');panelOpen=false;questionOpen=false;panelCb=null;}
+function closePanel(){
+ if(!S){toast('▶ Escolha Novo jogo ou Continuar para começar');return;}
+ const cb=panelCb;hidePanel();if(cb)cb();}
 function dailyInfo(){
  const today=new Date().toDateString();
  if(!meta.daily||meta.daily.day!==today){const opts=[['Colete 20 madeiras','wood',20],['Colete 12 itens','items',12],['Acerte 2 perguntas','quiz',2],['Encontre 4 animais','animals',4]];
@@ -293,7 +319,7 @@ function menuHTML(){
  '<button id="newgame">▶ Novo jogo</button>'+
  '<button id="continue" class="sec" '+(sv?'':'disabled')+'>↩ Continuar'+(sv?' — '+sv.name+' · ⭐'+sv.pts:' (sem save)')+'</button>'+
  '<button id="soundbtn" class="sec">'+(meta.sound?'🔊 Som ligado':'🔇 Som desligado')+'</button>'+
- '<p style="text-align:center;font-size:12.5px;color:#8a5a1d">Arraste o dedo para andar rápido · encoste para coletar</p></div></div></div>';
+ '<p style="text-align:center;font-size:12.5px;color:#8a5a1d">Toque numa árvore, pedra, animal ou pessoa para agir · arraste para andar</p></div></div></div>';
 }
 function openMenu(){showPanel(menuHTML());
  $('newgame').onclick=()=>{audio();startGame(newState($('pname').value.trim()||'Peregrino'));};
@@ -313,8 +339,8 @@ function questLogHTML(){
 }
 function openQuests(){showPanel(questLogHTML());$('close').onclick=hidePanel;}
 function storyPanel(title,body,verse,btn,cb){
- showPanel('<h2>'+title+'</h2><p>'+body+'</p>'+(verse?'<div class="verse">'+verse+'</div>':'')+'<button id="ok">'+btn+'</button>');
- $('ok').onclick=()=>{hidePanel();if(cb)cb();};
+ showPanel('<h2>'+title+'</h2><p>'+body+'</p>'+(verse?'<div class="verse">'+verse+'</div>':'')+'<button id="ok">'+btn+'</button>',cb);
+ $('ok').onclick=closePanel;
 }
 function askQuestion(){
  const q=QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
@@ -322,7 +348,7 @@ function askQuestion(){
  /* o cronômetro CONTINUA correndo durante a pergunta */
  showPanel('<h2>📖 Pergunta de Gênesis</h2><p><b>'+q[0]+'</b></p><p id="qtimer">⏳ O tempo continua correndo…</p>'+
   q[1].map((a,i)=>'<button class="sec" data-i="'+i+'">'+a+'</button>').join(''));
- document.querySelectorAll('#card button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#cardbody button').forEach(b=>b.onclick=()=>{
    const ok=+b.dataset.i===q[2];hidePanel();
    if(S.chapter===2&&S.timerOn){S.timer+=ok?20:-10;toast(ok?'✅ Certo! +20s ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” −10s ('+q[3]+')');}
    else toast(ok?'✅ Certo! ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” ('+q[3]+')');
@@ -344,7 +370,7 @@ function startGame(state){
    [['leao',760,520],['cordeiro',980,640],['passaro',640,380]].forEach(a=>{
      animals.push({sp:a[0],x:a[1],y:a[2],state:S.named.includes(a[0])?'named':'eden',dir:1,phase:Math.random()*6,t:Math.random()*4,hx:a[1],hy:a[2]});});
    if(!S.started){S.started=true;storyPanel('🌿 Capítulo 1 — O Éden',
-     'Peregrino, bem-vindo ao jardim. Dê nome aos animais encostando neles e cuide das árvores frutíferas.',
+     'Peregrino, bem-vindo ao jardim. Toque nos animais para dar nome a eles e toque nas árvores para cuidar do jardim.',
      '“E pôs o homem no jardim do Éden para o cultivar e o guardar.” — Gênesis 2:15','Começar');}
  }else setupNoah(false);
  save();refreshHUD();
@@ -427,7 +453,7 @@ function deliverSpot(){
 function tryDeliver(){
  if(S.chapter!==2||S.done)return;
  const q=QUESTS[S.quest];if(!q)return;const spot=deliverSpot();
- if(Math.hypot(P.x-spot.x,P.y-spot.y)>105)return;
+ if(Math.hypot(P.x-spot.x,P.y-spot.y)>150)return;
  if(S.quest===6){if(pairsGot()>=12)completeQuest();return;}
  if(!canPay(q.cost))return;
  if(S.quest===7&&pairsGot()<12){toast('🐾 Faltam pares: '+pairsGot()+'/12 a bordo');return;}
@@ -442,12 +468,103 @@ function completeQuest(){
  if(S.quest>=QUESTS.length)win();
 }
 
-/* ---------- entrada: arrastar rápido / teclado ---------- */
-cv.addEventListener('pointerdown',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();joy={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{if(joy){joy.x=e.clientX;joy.y=e.clientY;}});
-const endJoy=()=>joy=null;
-cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+/* ---------- clique/toque no alvo: anda até lá e faz a ação ---------- */
+function targetLabel(t){
+ if(!t)return'';
+ if(t.type==='tree')return'🌳 árvore';if(t.type==='rock')return'🪨 pedra';if(t.type==='bush')return'🌿 arbusto';
+ if(t.type==='animal'){const i=SPECIES.find(x=>x[0]===t.ref.sp);return i[1]+' '+i[2].toLowerCase();}
+ if(t.type==='npc')return'💬 '+t.ref.name;if(t.type==='ark')return'🚢 arca';if(t.type==='tent')return'⛺ barraca';
+ if(t.type==='scroll')return'📖 pergaminho';if(t.type==='monster')return'🌑 sombra';return'🎯 destino';}
+function pickTarget(wx,wy){
+ const cands=[];
+ const add=(type,ref,x,y,rad,pri)=>{const d=Math.hypot(wx-x,wy-y);if(d<=rad)cands.push({type,ref,x,y,score:d/rad-pri});};
+ animals.forEach(a=>{if(a.state==='eden'||a.state==='wild'||a.state==='named')add('animal',a,a.x,a.y-22,72,.35);});
+ npcs.forEach(n=>{if(S&&n.chapter===S.chapter)add('npc',n,n.x,n.y-42,76,.35);});
+ TREES.forEach(t=>{if(t.respawn<=0&&t.grow>=.6){add('tree',t,t.x,t.y-92,92,.15);add('tree',t,t.x,t.y-8,58,.15);}});
+ ROCKS.forEach(r=>{if(r.respawn<=0&&r.grow>=.6)add('rock',r,r.x,r.y-18,64,.1);});
+ BUSHES.forEach(b=>{if(b.respawn<=0&&b.grow>=.6)add('bush',b,b.x,b.y-18,64,.1);});
+ monsters.forEach(m=>add('monster',m,m.x,m.y-24,66,.3));
+ if(scroll)add('scroll',scroll,scroll.x,scroll.y-8,66,.3);
+ add('ark',ARK,ARK.x,ARK.y+10,190,0);add('tent',TENT,TENT.x,TENT.y-18,105,0);
+ if(!cands.length)return null;
+ cands.sort((a,b)=>a.score-b.score);const c=cands[0];
+ return{type:c.type,ref:c.ref,x:c.ref.x!==undefined?c.ref.x:c.x,y:c.ref.y!==undefined?c.ref.y:c.y};}
+function setTarget(t){
+ targetAction=t;moveTarget=null;
+ if(t)toast('🎯 Indo até '+targetLabel(t)+' — toque/arraste para cancelar');}
+function clearTarget(){targetAction=null;moveTarget=null;}
+function nameAnimal(a){
+ if(a.state!=='eden')return;a.state='named';if(!S.named.includes(a.sp))S.named.push(a.sp);
+ const info=SPECIES.find(s=>s[0]===a.sp);toast(info[1]+' Nome dado: '+info[2]+'!');SFX.animal();S.pts+=25;
+ if(!meta.collection.includes(a.sp)){meta.collection.push(a.sp);saveMeta();}
+ if(S.named.length>=3&&S.phase===0){S.phase=1;toast('🌿 Animais nomeados! Toque nas árvores frutíferas.');}
+ save();refreshHUD();}
+function collectAnimal(a){
+ if(a.state!=='wild')return;a.state='follow';const info=SPECIES.find(s=>s[0]===a.sp);
+ toast(info[1]+' '+info[2]+' coletado! Toque na arca para levar o par.');SFX.animal();S.pts+=20;save();refreshHUD();}
+function npcAction(n){
+ P.dir=Math.abs(n.x-P.x)>Math.abs(n.y-P.y)?(n.x>P.x?'right':'left'):(n.y>P.y?'down':'up');
+ if(n.id==='eva'&&S.chapter===1&&S.phase===2){S.phase=3;
+   storyPanel('🌿 O jardim está cuidado','Eva: “Obrigada, peregrino! Ouvi dizer que Noé precisa de ajuda com uma grande arca…”',
+   '“E pôs o homem no jardim do Éden para o cultivar e o guardar.” — Gênesis 2:15','Ir ajudar Noé',toNoah);return;}
+ if(n.id==='eva')toast('💬 Eva: “Toque nos animais e nas árvores, peregrino.”');
+ else{const q=QUESTS[S.quest];toast('💬 Noé: “'+(q?q.d:'A arca está pronta!')+'”');}
+ SFX.good();}
+function boardFollowers(){
+ let n=0;animals.forEach(a=>{if(a.state==='follow'){a.state='ark';n++;S.pts+=30;}});
+ if(n){toast('🐾 '+n+' animal(is) a bordo: '+pairsGot()+'/12');SFX.quest();save();refreshHUD();
+   if(S.quest===6&&pairsGot()>=12)completeQuest();}}
+function performTarget(dt){
+ const t=targetAction;if(!t||!S||S.done)return;
+ let tx=t.x,ty=t.y,range=68;
+ if(t.type==='animal'||t.type==='npc'||t.type==='monster'){tx=t.ref.x;ty=t.ref.y;range=t.type==='monster'?82:66;}
+ if(t.type==='ark'){tx=ARK.x;ty=ARK.y+92;range=92;}
+ if(t.type==='tent'){tx=TENT.x;ty=TENT.y+42;range=82;}
+ if(t.type==='scroll'&&scroll){tx=scroll.x;ty=scroll.y;range=66;}
+ const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
+ if(d>range)return[d>0?dx/d:0,d>0?dy/d:0];
+ /* chegou: faz a ação (nada é automático ao encostar) */
+ P.vx=P.vy=0;
+ if(t.type==='tree'||t.type==='rock'||t.type==='bush'){
+   if(t.ref.respawn>0||t.ref.grow<.6){clearTarget();return[0,0];}
+   if(collectCd<=0){hitNode({n:t.ref,kind:t.type});collectCd=S.axe?.30:.42;
+     if(t.ref.respawn>0)clearTarget();}
+   return[0,0];}
+ if(t.type==='animal'){if(t.ref.state==='eden')nameAnimal(t.ref);else if(t.ref.state==='wild')collectAnimal(t.ref);
+   else toast(targetLabel(t)+' já está com você');clearTarget();return[0,0];}
+ if(t.type==='npc'){clearTarget();npcAction(t.ref);return[0,0];}
+ if(t.type==='ark'){clearTarget();const q0=S.quest;boardFollowers();if(S.quest===q0)tryDeliver();
+   if(S.chapter===2&&QUESTS[S.quest]&&!canPay(QUESTS[S.quest].cost))toast('🚢 Faltam materiais: '+costText(QUESTS[S.quest].cost));
+   return[0,0];}
+ if(t.type==='tent'){clearTarget();tryDeliver();
+   if(S.hearts<5){S.hearts=5;toast('⛺ Descansou na barraca. Corações cheios!');refreshHUD();}
+   else if(S.chapter===2&&S.quest===0&&!canPay(QUESTS[0].cost))toast('⛺ Faltam materiais: '+costText(QUESTS[0].cost));
+   return[0,0];}
+ if(t.type==='scroll'){clearTarget();if(scroll){scroll=null;askQuestion();}return[0,0];}
+ if(t.type==='monster'){const m=t.ref;
+   if(m.hp<=0){clearTarget();return[0,0];}
+   if(!S.axe){toast('🌑 Precisa do machado para enfrentar a sombra!');clearTarget();return[0,0];}
+   if(collectCd<=0){m.hp--;P.swing=1;P.swingKind='monster';collectCd=.34;SFX.hit();burst(m.x,m.y-24,'#9b7ede',8);
+     P.dir=m.x>P.x?'right':'left';
+     if(m.hp<=0){S.timer+=8;S.pts+=20;toast('🌑 Sombra vencida! +8s');burst(m.x,m.y-24,'#c4b5fd',18);clearTarget();refreshHUD();}}
+   return[0,0];}
+ clearTarget();return[0,0];}
+
+/* ---------- entrada: toque no alvo / arrastar / teclado ---------- */
+cv.addEventListener('pointerdown',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();
+ press={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,t:performance.now(),drag:false};
+ joy={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!press)return;press.x=e.clientX;press.y=e.clientY;
+ if(Math.hypot(e.clientX-press.sx,e.clientY-press.sy)>14){if(!press.drag){press.drag=true;clearTarget();}
+   if(joy){joy.x=e.clientX;joy.y=e.clientY;}}});
+const endPress=e=>{
+ if(press&&!press.drag&&performance.now()-press.t<600&&S&&!panelOpen){
+   const wx=e.clientX+cam.x,wy=e.clientY+cam.y,t=pickTarget(wx,wy);
+   if(t)setTarget(t);else{targetAction=null;moveTarget={x:clamp(wx,70,WORLD.w-70),y:clamp(wy,120,WORLD.h-70)};
+     toast('🎯 Andando até o ponto tocado');}}
+ press=null;joy=null;};
+cv.addEventListener('pointerup',endPress);cv.addEventListener('pointercancel',()=>{press=null;joy=null;});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow')||'wasd'.includes(e.key.toLowerCase()))clearTarget();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('btnmenu').onclick=()=>{audio();openMenu();};
 $('btnquests').onclick=()=>{audio();openQuests();};
@@ -468,10 +585,14 @@ function update(dt){
  if(windOn>0)windOn-=dt;
  /* movimento: aceleração rápida, velocidade alta, sem deslizar lento */
  let ix=0,iy=0;
- if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.hypot(dx,dy);
+ if(joy&&press&&press.drag){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.hypot(dx,dy);
    if(d>10){const m=Math.min(1,d/55);ix=dx/d*m;iy=dy/d*m;}}
  if(keys['arrowleft']||keys['a'])ix-=1;if(keys['arrowright']||keys['d'])ix+=1;
  if(keys['arrowup']||keys['w'])iy-=1;if(keys['arrowdown']||keys['s'])iy+=1;
+ if(!ix&&!iy){
+   if(targetAction){const v=performTarget(dt);if(v){ix=v[0];iy=v[1];}}
+   else if(moveTarget){const dx=moveTarget.x-P.x,dy=moveTarget.y-P.y,d=Math.hypot(dx,dy);
+     if(d<18){moveTarget=null;P.vx=P.vy=0;}else{ix=dx/d;iy=dy/d;}}}
  const im=Math.hypot(ix,iy);if(im>1){ix/=im;iy/=im;}
  const mud=(P.x>760&&P.x<1080&&P.y>430&&P.y<560&&S.chapter===2)?.55:1;
  const tx=ix*SPEED*mud,ty=iy*SPEED*mud; /* vento é visual, não empurra o peregrino */
@@ -485,39 +606,21 @@ function update(dt){
    if(Math.random()<dt*7)particles.push({x:P.x+(Math.random()-.5)*16,y:P.y+4,vx:-P.vx*.08,vy:-14,t:0,life:.45,color:'rgba(220,200,160,.8)',r:3});}
  if(P.swing>0)P.swing=Math.max(0,P.swing-dt*3.4);
  if(P.hurt>0)P.hurt-=dt;
- /* coleta automática ao encostar na árvore visível */
+ /* SEM coleta automática: só age no alvo tocado (performTarget) */
  collectCd-=dt;
- const hit=nearestNode();
- if(hit&&collectCd<=0&&!S.done){hitNode(hit);collectCd=S.axe?.30:.42;}
- tryDeliver();
- /* descansar na barraca */
- if(Math.hypot(P.x-TENT.x,P.y-TENT.y)<95&&S.hearts<5){S.hearts=clamp(S.hearts+dt*.8,0,5);refreshHUD();}
  /* NPCs andam em pequenas rotas */
  npcs.forEach(n=>{if(n.chapter!==S.chapter)return;n.t+=dt;
    const tx2=n.hx+Math.sin(n.t*.35)*70,ty2=n.hy+Math.cos(n.t*.27)*42;
    const dx=tx2-n.x,dy=ty2-n.y,d=Math.hypot(dx,dy);
    if(d>4){n.x+=dx/d*62*dt;n.y+=dy/d*62*dt;n.phase+=dt*7;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}});
- /* Eva: fim do Éden */
- if(S.chapter===1&&S.phase===2&&Math.hypot(P.x-npcs[0].x,P.y-npcs[0].y)<80){
-   S.phase=3;storyPanel('🌿 O jardim está cuidado','Eva: “Obrigada, peregrino! Ouvi dizer que Noé precisa de ajuda com uma grande arca…”',
-   '“E pôs o homem no jardim do Éden para o cultivar e o guardar.” — Gênesis 2:15','Ir ajudar Noé',toNoah);}
+ /* Eva só avança quando o jogador TOCA nela (npcAction) */
  /* animais */
  animals.forEach((a,i)=>{
    a.t+=dt;
-   if(a.state==='eden'&&Math.hypot(P.x-a.x,P.y-a.y)<72){
-     a.state='named';if(!S.named.includes(a.sp))S.named.push(a.sp);
-     const info=SPECIES.find(s=>s[0]===a.sp);toast(info[1]+' Nome dado: '+info[2]+'!');SFX.animal();S.pts+=25;
-     if(!meta.collection.includes(a.sp)){meta.collection.push(a.sp);saveMeta();}
-     if(S.named.length>=3&&S.phase===0){S.phase=1;toast('🌿 Animais nomeados! Agora colete 5 frutas.');}
-     save();refreshHUD();}
-   if(a.state==='wild'&&Math.hypot(P.x-a.x,P.y-a.y)<76){a.state='follow';const info=SPECIES.find(s=>s[0]===a.sp);
-     toast(info[1]+' '+info[2]+' coletado! Leve à arca.');SFX.animal();S.pts+=20;save();refreshHUD();}
+   /* nomear/coletar só tocando no animal */
    let tx2=null,ty2=null,sp=150;
    if(a.state==='follow'){const idx=animals.filter(x=>x.state==='follow').indexOf(a);
-     tx2=P.x-Math.cos(idx)*46;ty2=P.y+34+idx*8;sp=330;
-     if(Math.hypot(a.x-ARK.x,a.y-ARK.y)<150&&S.chapter===2){a.state='ark';S.pts+=30;
-       toast('🐾 Par a bordo: '+pairsGot()+'/12');SFX.quest();save();refreshHUD();
-       if(S.quest===6&&pairsGot()>=12)completeQuest();}}
+     tx2=P.x-Math.cos(idx)*46;ty2=P.y+34+idx*8;sp=330;}
    else if(a.state==='eden'||a.state==='named'||a.state==='wild'){tx2=a.hx+Math.sin(a.t*.5+i)*56;ty2=a.hy+Math.cos(a.t*.4+i*2)*34;sp=66;}
    else if(a.state==='ark'){tx2=ARK.x-120+(i%6)*44;ty2=ARK.y+118+Math.floor(i/6)*36;sp=190;}
    if(tx2!==null){const dx=tx2-a.x,dy=ty2-a.y,d=Math.hypot(dx,dy);
@@ -531,13 +634,11 @@ function update(dt){
    monsters.forEach(m=>{m.phase+=dt*6;if(m.cool>0)m.cool-=dt;
      const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;
      m.x+=dx/d*118*dt;m.y+=dy/d*118*dt;
-     if(d<86&&collectCd<=0&&S.axe){m.hp--;P.swing=1;P.swingKind='monster';collectCd=.34;SFX.hit();burst(m.x,m.y-24,'#9b7ede',8);
-       if(m.hp<=0){S.timer+=8;S.pts+=20;toast('🌑 Sombra vencida! +8s');burst(m.x,m.y-24,'#c4b5fd',18);refreshHUD();}}
-     else if(d<44&&m.cool<=0){m.cool=1.6;S.timer-=5;P.hurt=.5;shake=.35;
+     if(d<44&&m.cool<=0){m.cool=1.6;S.timer-=5;P.hurt=.5;shake=.35;
        P.x-=dx/d*46;P.y-=dy/d*46;toast('🌑 A sombra zombou e roubou −5s!');SFX.bad();refreshHUD();}
    });
  }
- if(scroll&&Math.hypot(P.x-scroll.x,P.y-scroll.y)<70){scroll=null;askQuestion();}
+ /* pergaminho só abre tocando nele */
  /* nós renascem */
  TREES.concat(ROCKS,BUSHES).forEach(n=>{if(n.shake>0)n.shake=Math.max(0,n.shake-dt*3);
    if(n.respawn>0){n.respawn-=dt;if(n.respawn<=0){n.hp=n.maxhp;n.grow=.15;}}
@@ -632,6 +733,22 @@ function drawWorld(){
  if(target&&S&&!S.done){const bobY=Math.sin(time*5)*8;
    ctx.fillStyle='#ffd95e';ctx.strokeStyle='#9a6200';ctx.lineWidth=2;
    ctx.beginPath();ctx.moveTo(target.x,target.y-128+bobY);ctx.lineTo(target.x-17,target.y-162+bobY);ctx.lineTo(target.x+17,target.y-162+bobY);ctx.closePath();ctx.fill();ctx.stroke();}
+ /* indicador do alvo tocado */
+ if(targetAction){const t=targetAction;let tx=t.x,ty=t.y;
+   if(t.type==='animal'||t.type==='npc'||t.type==='monster'){tx=t.ref.x;ty=t.ref.y;}
+   if(t.type==='ark'){tx=ARK.x;ty=ARK.y+40;}if(t.type==='tent'){tx=TENT.x;ty=TENT.y;}
+   const rr2=46+Math.sin(time*6)*7;
+   ctx.strokeStyle='#ffd95e';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(tx,ty+8,rr2,rr2*.42,0,0,6.29);ctx.stroke();
+   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(tx,ty+8,rr2-9,(rr2-9)*.42,0,0,6.29);ctx.stroke();
+   ctx.setLineDash([7,9]);ctx.strokeStyle='rgba(255,217,94,.75)';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(P.x,P.y);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
+   ctx.font='900 16px system-ui';ctx.textAlign='center';
+   const lb=targetLabel(t);const tw=ctx.measureText(lb).width+22;
+   ctx.fillStyle='rgba(46,26,5,.92)';rr(tx-tw/2,ty-118,tw,28,14);ctx.fill();
+   ctx.strokeStyle='#ffd95e';ctx.lineWidth=2;rr(tx-tw/2,ty-118,tw,28,14);ctx.stroke();
+   ctx.fillStyle='#ffe9b0';ctx.fillText(lb,tx,ty-98);}
+ else if(moveTarget){ctx.strokeStyle='#ffd95e';ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(moveTarget.x,moveTarget.y+6,26+Math.sin(time*6)*5,12,0,0,6.29);ctx.stroke();}
  particles.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;ellipse(p.x,p.y,p.r,p.r,p.color);ctx.globalAlpha=1;});
  ctx.font='900 17px system-ui';
  floaters.forEach(f=>{ctx.globalAlpha=1-f.t/1.25;ctx.fillStyle=f.color;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=3;
@@ -648,7 +765,7 @@ function drawWorld(){
    for(let i=0;i<70;i++){const x=(i*137+time*420)%W,y=(i*89+time*640)%H;ctx.moveTo(x,y);ctx.lineTo(x-7,y+20);}
    ctx.stroke();}
  /* joystick */
- if(joy){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;
+ if(joy&&press&&press.drag){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;
    ctx.beginPath();ctx.arc(joy.sx,joy.sy,42,0,6.29);ctx.stroke();
    ellipse(joy.x,joy.y,20,20,'rgba(255,255,255,.75)');}
 }
@@ -909,6 +1026,6 @@ openMenu();refreshHUD();requestAnimationFrame(frame);
 /* ganchos de teste */
 window.GENESIS_TEST={get S(){return S;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
- get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};}};
+ drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
+ setQuest:q=>{S.quest=q;},give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>

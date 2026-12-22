@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v34</title>
+<title>GÊNESIS — A Jornada do Princípio v35</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overscroll-behavior:none}
 body{margin:0;overflow:hidden;position:fixed;inset:0;background:#062e2b;font-family:Verdana,Arial,sans-serif;color:#f4f1e8}
@@ -17,10 +17,13 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #173d20}button.gold{b
 button.blue{background:linear-gradient(180deg,#6ee7df,#25b8b0 58%,#12847f);border-color:#07524f;box-shadow:0 5px 0 #07524f,inset 0 2px rgba(255,255,255,.6)}
 button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);border-color:#2d1d0e;box-shadow:0 5px 0 #2d1d0e,inset 0 2px rgba(255,244,205,.55)}
 #touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:7;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.pad{display:flex;gap:12px;pointer-events:auto}.tbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:68px;height:68px;border-radius:50%;font-size:28px;padding:0;background:rgba(20,40,59,.72);border:3px solid rgba(255,247,223,.85);box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 2px rgba(255,255,255,.45);backdrop-filter:blur(2px)}
+.pad{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}.tbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:68px;height:68px;border-radius:50%;font-size:28px;padding:0;background:rgba(20,40,59,.72);border:3px solid rgba(255,247,223,.85);box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 2px rgba(255,255,255,.45);backdrop-filter:blur(2px)}
 .tbtn.big{width:82px;height:82px;font-size:15px;background:linear-gradient(180deg,rgba(255,226,122,.94),rgba(242,184,59,.94));color:#4a2c08}
 .dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:3px;pointer-events:auto}
-.tbtn.sm{width:54px;height:54px;font-size:22px}.tbtn.mid{width:72px;height:72px;font-size:13px}
+.tbtn.sm{width:54px;height:54px;font-size:22px}.tbtn.mid{width:80px;height:80px;font-size:13px;line-height:1.1}
+#actionBtn{background:linear-gradient(180deg,rgba(255,176,102,.96),rgba(230,59,46,.96));color:#fff7df;border-color:rgba(255,247,223,.95);font-size:14px}
+#jumpBtn{font-size:15px;line-height:1.1}
+.tbtn:active{filter:brightness(1.2)}
 .tbtn.gold2{background:linear-gradient(180deg,rgba(110,231,223,.94),rgba(18,132,127,.94));color:#06302d}
 .tbtn.on{filter:brightness(1.25);transform:translateY(4px)}
 #panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,24,27,.38)}
@@ -42,7 +45,7 @@ button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);borde
  #toast{bottom:calc(168px + env(safe-area-inset-bottom));font-size:12px;max-width:94vw;white-space:normal;text-align:center}
  #touch{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
  .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:2px}.tbtn.sm{width:42px;height:42px;font-size:19px}
- .pad{gap:8px}.tbtn.mid{width:58px;height:58px;font-size:11px}.tbtn.big{width:68px;height:68px;font-size:13px}
+ .pad{gap:9px}.tbtn.mid{width:66px;height:66px;font-size:12px}.tbtn.big{width:74px;height:74px;font-size:14px}
  .sheet{padding:14px}.chapters{grid-template-columns:1fr}.chap{min-height:58px}
 }
 @media(max-height:430px){.sheet{padding:10px 16px}.sheet h1{font-size:38px}.sheet p{margin:6px}.chapters{margin:8px 0}.chap{min-height:76px;padding:8px}}
@@ -52,8 +55,8 @@ button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);borde
 <div id="stats" class="card"><span class="heart" id="hearts">♥♥♥♥♥</span> <span id="score">★ 0</span></div><div id="spacer"></div>
 <button class="iconbtn wood" id="soundBtn" aria-label="Som">♪</button><button class="iconbtn wood" id="menuBtn" aria-label="Menu">☰</button></div>
 <div id="rotate">↻ Gire o iPhone para jogar melhor</div><div id="toast"></div><div id="verse"></div>
-<div id="touch"><div class="dpad"><span></span><button class="tbtn sm" id="upBtn" aria-label="Cima">▲</button><span></span><button class="tbtn sm" id="leftBtn" aria-label="Esquerda">◀</button><span></span><button class="tbtn sm" id="rightBtn" aria-label="Direita">▶</button><span></span><button class="tbtn sm" id="downBtn" aria-label="Baixo">▼</button><span></span></div>
-<div class="pad"><button class="tbtn mid" id="grabBtn">PEGAR</button><button class="tbtn mid gold2" id="actionBtn">ATIRAR</button><button class="tbtn big" id="jumpBtn">PULAR</button></div></div>
+<div id="touch"><div class="dpad"><span></span><button class="tbtn sm" id="upBtn" data-code="TouchUp" aria-label="Cima">▲</button><span></span><button class="tbtn sm" id="leftBtn" data-code="ArrowLeft" aria-label="Esquerda">◀</button><span></span><button class="tbtn sm" id="rightBtn" data-code="ArrowRight" aria-label="Direita">▶</button><span></span><button class="tbtn sm" id="downBtn" data-code="TouchDown" aria-label="Baixo">▼</button><span></span></div>
+<div class="pad"><button class="tbtn mid gold2" id="actionBtn" aria-label="Atirar">◎<br>ATIRAR</button><button class="tbtn big" id="jumpBtn" data-code="TouchJump" aria-label="Pular">⬆<br>PULAR</button></div></div>
 <div id="panel"><div class="sheet" id="sheet"></div></div>
 </div>
 <script>
@@ -76,7 +79,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 function P(x,y,w,h=34,type='grass'){return{x,y,w,h,type}}
 function M(x,y,w,dx,dy,range,speed){return{x,y,w,h:26,ox:x,oy:y,dx,dy,range,speed,t:Math.random()*6}}
 function C(x,y,kind){return{x,y,kind,got:false,bob:Math.random()*6}}
-function E(x,y,min,max,speed=55,type='sombra',hp=1){const big=type==='serpente'||type==='sombraGigante';return{x,y,baseY:y,w:big?86:44,h:big?64:42,min,max,vx:speed,speed,type,hp,maxhp:hp,dead:false,squash:0,ph:Math.random()*6,vy:0,groundY:y}}
+function E(x,y,min,max,speed=55,type='sombra',hp=1){const big=type==='serpente'||type==='sombraGigante';return{x,y,baseY:y,w:big?86:44,h:big?64:42,min,max,vx:speed,speed,type,hp,maxhp:hp,dead:false,squash:0,ph:Math.random()*6,vy:0,groundY:y,flash:0,face:-1,state:'patrol',stateT:0,atkT:2.2,atkIdx:0,atkKind:'shot',chargeVx:0}}
 function SC(x,y,ref,text){return{x,y,ref,text,got:false,bob:Math.random()*6}}
 function A(x,y,species){return{x,y,species,got:false,follow:false,entered:false,ph:Math.random()*6}}
 function BX(x,y){return{x,y,w:54,h:54,opened:false,bounceT:0,bob:Math.random()*6}}
@@ -92,7 +95,15 @@ const QUIZ=[
 {q:'Qual era o nome do filho da promessa de Abraão?',o:['Ismael','Jacó','Isaque'],a:2,ref:'Gênesis 21:3'},
 {q:'O que Deus fez no sétimo dia da criação?',o:['Descansou','Fez os animais','Fez o homem'],a:0,ref:'Gênesis 2:2'},
 {q:'Qual ave Noé soltou e voltou com uma folha de oliveira?',o:['O corvo','A pomba','A águia'],a:1,ref:'Gênesis 8:11'},
-{q:'Como se chamava o jardim onde Adão e Eva viviam?',o:['Éden','Babel','Hebrom'],a:0,ref:'Gênesis 2:8'}];
+{q:'Como se chamava o jardim onde Adão e Eva viviam?',o:['Éden','Babel','Hebrom'],a:0,ref:'Gênesis 2:8'},
+{q:'Qual era o trabalho de Abel, irmão de Caim?',o:['Pastor de ovelhas','Lavrador da terra','Ferreiro'],a:0,ref:'Gênesis 4:2'},
+{q:'Como se chamavam os três filhos de Noé?',o:['Sem, Cam e Jafé','Caim, Abel e Sete','Abraão, Isaque e Jacó'],a:0,ref:'Gênesis 6:10'},
+{q:'Qual foi a primeira ave que Noé soltou da arca?',o:['A pomba','O corvo','A águia'],a:1,ref:'Gênesis 8:7'},
+{q:'O que os homens tentaram construir em Babel?',o:['Uma arca','Um altar de ouro','Uma torre até o céu'],a:2,ref:'Gênesis 11:4'},
+{q:'Em que se transformou a mulher de Ló ao olhar para trás?',o:['Numa estátua de sal','Numa árvore','Numa pedra de ouro'],a:0,ref:'Gênesis 19:26'},
+{q:'Quem eram os filhos gêmeos de Isaque e Rebeca?',o:['Caim e Abel','Esaú e Jacó','José e Benjamim'],a:1,ref:'Gênesis 25:24-26'},
+{q:'O que Jacó viu em sonho, com anjos subindo e descendo?',o:['Um arco-íris','Uma escada até o céu','Uma sarça ardente'],a:1,ref:'Gênesis 28:12'},
+{q:'Por quantas moedas de prata José foi vendido pelos irmãos?',o:['10','20','50'],a:1,ref:'Gênesis 37:28'}];
 const LEVELS=[
 {name:'1 · O Éden',sub:'Corra, pule e conheça os animais',theme:'eden',width:3600,spawn:[90,420],goalX:3350,
  intro:'Eva: “Peregrino, atravesse o jardim. Cuidado: a serpente ronda o caminho. Colete figo, mel, uvas e o cajado.”',
@@ -100,7 +111,7 @@ const LEVELS=[
  platforms:[P(0,520,760,180),P(850,470,300),P(1240,405,280),P(1610,470,340),P(2040,390,300),P(2430,465,360),P(2880,400,300),P(3260,500,340,200)],
  moving:[M(1960,500,130,0,-1,65,.9),M(2795,505,130,1,0,55,.8)],
  coins:[C(420,450,'figo'),C(700,450,'trigo'),C(960,400,'uvas'),C(1360,335,'mel'),C(1760,400,'azeitona'),C(2160,320,'roma'),C(2580,395,'trigo'),C(3000,330,'cajado'),C(3340,430,'star')],
- enemies:[E(1020,428,880,1120,62,'sombra'),E(1450,363,1300,1480,68,'gafanhoto'),E(1820,428,1660,1920,66,'gafanhoto'),E(2250,300,2050,2380,92,'corvo'),E(2680,456,2480,2820,78,'serpente',3)],
+ enemies:[E(1020,428,880,1120,62,'sombra'),E(1450,363,1300,1480,68,'gafanhoto'),E(1820,428,1660,1920,66,'gafanhoto'),E(2250,300,2050,2380,92,'corvo'),E(2680,456,2480,2820,78,'serpente',6)],
  animals:[A(1010,425,'coelho'),A(2180,345,'passaro'),A(2980,355,'cordeiro')],
  scrolls:[SC(560,455,'Gênesis 1:31','Deus viu tudo o que tinha feito — e era muito bom. (paráfrase)'),SC(2620,400,'Gênesis 3:15','A promessa: a descendência da mulher venceria a serpente. (paráfrase)')],
  boxes:[BX(600,398),BX(1000,348),BX(2200,268)],checkpoints:[1660,2480],needAnimals:3,needCoins:7,needStars:0,bossName:'a serpente'},
@@ -110,7 +121,7 @@ const LEVELS=[
  platforms:[P(0,520,700,180),P(790,455,300),P(1180,385,280),P(1550,465,330),P(1970,380,300),P(2360,460,340),P(2790,385,300),P(3180,465,340),P(3610,500,690,200)],
  moving:[M(1885,505,130,0,-1,70,1),M(3095,505,130,1,0,55,.9),M(3525,430,130,0,-1,55,1.1)],
  coins:[C(380,450,'madeira'),C(650,450,'azeite'),C(920,385,'corda'),C(1300,315,'tabuas'),C(1700,395,'pedra'),C(2100,310,'corda'),C(2520,390,'incenso'),C(2920,315,'mirra'),C(3330,395,'ouro'),C(3760,430,'star')],
- enemies:[E(950,413,820,1060,66,'gafanhoto'),E(1320,343,1210,1420,88,'corvo'),E(2050,338,1990,2240,70,'sombra'),E(2500,418,2390,2660,82,'gafanhoto'),E(3300,401,3180,3500,52,'sombraGigante',3)],
+ enemies:[E(950,413,820,1060,66,'gafanhoto'),E(1320,343,1210,1420,88,'corvo'),E(2050,338,1990,2240,70,'sombra'),E(2500,418,2390,2660,82,'gafanhoto'),E(3300,401,3180,3500,52,'sombraGigante',6)],
  animals:[A(930,410,'coelho'),A(1040,410,'coelho'),A(1690,420,'cordeiro'),A(1810,420,'cordeiro'),A(2110,335,'passaro'),A(2230,335,'passaro'),A(2520,415,'leao'),A(2640,415,'leao'),A(2930,340,'girafa'),A(3050,340,'girafa'),A(3330,420,'elefante'),A(3460,420,'elefante')],
  scrolls:[SC(560,455,'Gênesis 6:14','Noé fez a arca de madeira, como Deus lhe ordenou. (paráfrase)'),SC(2920,320,'Gênesis 9:13','O arco nas nuvens é o sinal da aliança. (paráfrase)')],
  boxes:[BX(560,398),BX(1320,263),BX(2920,263)],checkpoints:[1600,2420,3220],needAnimals:12,needCoins:8,needStars:0,bossName:'a sombra gigante'},
@@ -120,7 +131,7 @@ const LEVELS=[
  platforms:[P(0,520,720,180,'sand'),P(810,460,300,34,'sand'),P(1200,390,280,34,'sand'),P(1570,470,340,34,'sand'),P(2000,385,300,34,'sand'),P(2390,465,350,34,'sand'),P(2830,395,300,34,'sand'),P(3220,500,680,200,'sand')],
  moving:[M(1915,505,130,0,-1,70,1),M(2745,505,130,1,0,55,.9),M(3135,450,130,0,-1,50,1.1)],
  coins:[C(400,450,'agua'),C(650,450,'tamaras'),C(940,390,'tamaras'),C(1320,320,'mel'),C(1720,400,'azeite'),C(2130,315,'cajado'),C(2550,395,'uvas'),C(2960,325,'ouro'),C(1760,330,'star'),C(2960,255,'star'),C(3380,430,'star')],
- enemies:[E(980,418,840,1080,72,'gafanhoto'),E(1340,348,1230,1440,100,'escorpiao'),E(2150,295,2020,2320,96,'corvo'),E(2540,423,2420,2700,78,'gafanhoto'),E(3050,353,2880,3100,106,'escorpiao'),E(3400,436,3260,3560,54,'sombraGigante',3)],
+ enemies:[E(980,418,840,1080,72,'gafanhoto'),E(1340,348,1230,1440,100,'escorpiao'),E(2150,295,2020,2320,96,'corvo'),E(2540,423,2420,2700,78,'gafanhoto'),E(3050,353,2880,3100,106,'escorpiao'),E(3400,436,3260,3560,54,'sombraGigante',6)],
  animals:[A(950,415,'ovelha'),A(2140,340,'ovelha'),A(2970,350,'ovelha')],
  scrolls:[SC(560,455,'Gênesis 12:2','Farei de você uma grande nação e você será uma bênção. (paráfrase)'),SC(2550,400,'Gênesis 15:5','Conte as estrelas: assim será a sua descendência. (paráfrase)')],
  boxes:[BX(580,398),BX(1320,268),BX(2960,273)],checkpoints:[1620,2450],needAnimals:3,needCoins:8,needStars:2,bossName:'a sombra gigante'}
@@ -147,25 +158,27 @@ const LEVELS=[
  // arma inicial de cada fase, cedo no caminho
  LEVELS[0].coins.push(C(520,450,'funda'));LEVELS[1].coins.push(C(500,450,'arco'));LEVELS[2].coins.push(C(520,450,'funda'));
 })();
-let levelIdx=0,L=null,player=null,camX=0,camY=0,particles=[],floaters=[],projectiles=[],keys={},playing=false,paused=true,boarding=0,score=store.get('score',0),unlocked=clamp(store.get('unlocked',1)||1,1,3),checkpointX=90,time=0,shake=0,inLevel=false,levelStarted=false;
-function cloneLevel(i){const s=LEVELS[i];return{...s,platforms:s.platforms.map(p=>({...p})),moving:s.moving.map(p=>({...p})),coins:s.coins.map(c=>({...c})),enemies:s.enemies.map(e=>({...e})),animals:s.animals.map(a=>({...a})),scrolls:s.scrolls.map(a=>({...a})),boxes:(s.boxes||[]).map(b=>({...b})),quizOrder:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5),quizPos:0,checkpoints:[...s.checkpoints]}}
-function startLevel(i){if(i>=unlocked){toast('Fase bloqueada — termine a anterior');showMenu();return}if(typeof resetInputs==='function')resetInputs();inLevel=true;levelStarted=false;levelIdx=i;L=cloneLevel(i);checkpointX=L.spawn[0];player={x:L.spawn[0],y:L.spawn[1],w:38,h:54,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuf:0,hearts:4,maxHearts:4,inv:0,anim:0,dead:0,actionCd:0,trail:[],weapon:null,ammo:0,bonusStars:0,shootT:0,grabT:0,hurtT:0,muzzleT:0,runTime:0,buff:{speed:0,shield:0,staff:0}};boarding=0;projectiles=[];camX=0;camY=clamp(player.y-H*.62,0,280);particles=[];floaters=[];playing=true;paused=false;hidePanel();updateHUD();showIntro()}
+let levelIdx=0,L=null,player=null,camX=0,camY=0,particles=[],floaters=[],projectiles=[],enemyShots=[],shockwaves=[],keys={},playing=false,paused=true,boarding=0,score=store.get('score',0),unlocked=clamp(store.get('unlocked',1)||1,1,3),checkpointX=90,time=0,shake=0,inLevel=false,levelStarted=false;
+let quizUsed=store.get('quizUsed35',[]),quizLast=store.get('quizLast35',-1);
+function nextQuiz(){if(!Array.isArray(quizUsed)||quizUsed.length>=QUIZ.length)quizUsed=[];let pool=QUIZ.map((_,i)=>i).filter(i=>!quizUsed.includes(i)&&i!==quizLast);if(!pool.length)pool=QUIZ.map((_,i)=>i).filter(i=>!quizUsed.includes(i));const qi=pool[Math.floor(Math.random()*pool.length)];quizUsed.push(qi);quizLast=qi;store.set('quizUsed35',quizUsed);store.set('quizLast35',quizLast);return QUIZ[qi]}
+function cloneLevel(i){const s=LEVELS[i];return{...s,drops:[],platforms:s.platforms.map(p=>({...p})),moving:s.moving.map(p=>({...p})),coins:s.coins.map(c=>({...c})),enemies:s.enemies.map(e=>({...e})),animals:s.animals.map(a=>({...a})),scrolls:s.scrolls.map(a=>({...a})),boxes:(s.boxes||[]).map(b=>({...b})),quizOrder:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5),quizPos:0,checkpoints:[...s.checkpoints]}}
+function startLevel(i){if(i>=unlocked){toast('Fase bloqueada — termine a anterior');showMenu();return}if(typeof resetInputs==='function')resetInputs();inLevel=true;levelStarted=false;levelIdx=i;L=cloneLevel(i);checkpointX=L.spawn[0];player={x:L.spawn[0],y:L.spawn[1],w:38,h:54,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuf:0,hearts:4,maxHearts:4,inv:0,anim:0,dead:0,actionCd:0,trail:[],weapon:null,ammo:0,bonusStars:0,shootT:0,grabT:0,hurtT:0,muzzleT:0,runTime:0,jumps:0,doubleT:0,buff:{speed:0,shield:0,staff:0}};boarding=0;projectiles=[];enemyShots=[];shockwaves=[];camX=0;camY=clamp(player.y-H*.62,0,280);particles=[];floaters=[];playing=true;paused=false;hidePanel();updateHUD();showIntro()}
 const STORY={eden:{inn:'No princípio, Deus fez o céu, a terra e um jardim cheio de vida. O Peregrino chegou para conhecer os animais — mas a serpente já rondava, sussurrando dúvidas.',vin:'“Deus colocou o homem no jardim para cuidar dele.” — Gênesis 2:15 (paráfrase)',out:'Mesmo depois da queda, ficou uma promessa: um dia o mal seria vencido. A jornada do Peregrino continua.',vout:'Gênesis 3:15 — a promessa contra a serpente.'},
 noah:{inn:'A maldade encheu a terra, mas Noé andava com Deus. Madeira, pares de animais e fé: a arca precisava ficar pronta antes da chuva.',vin:'“Noé fez tudo conforme Deus lhe ordenou.” — Gênesis 6:22 (paráfrase)',out:'As águas baixaram, os animais saíram de dois em dois e um arco coloriu o céu: Deus recomeçava com a humanidade.',vout:'“Ponho o meu arco nas nuvens.” — Gênesis 9:13 (paráfrase)'},
 abraao:{inn:'Deus chamou Abraão para deixar sua terra e confiar numa promessa impossível: uma família tão numerosa quanto as estrelas.',vin:'“Saia da sua terra... e farei de você uma grande nação.” — Gênesis 12:1-2 (paráfrase)',out:'No monte, Abraão confiou até o fim — e Deus proveu. A promessa seguiu viva, estrela após estrela.',vout:'“Deus mesmo proverá.” — Gênesis 22:8 (paráfrase)'}};
 function showVerse(ref,text){const e=$('verse');e.innerHTML='📜 <b>'+ref+'</b> — '+text;e.classList.add('show');clearTimeout(showVerse.t);showVerse.t=setTimeout(()=>e.classList.remove('show'),6500)}
 function scrollsGot(){return L?L.scrolls.filter(a=>a.got).length:0}
-function showIntro(){paused=true;sheet(`<h2>${L.name}</h2><p>${STORY[L.theme].inn}</p><p><i>${STORY[L.theme].vin}</i></p><p>${L.intro}</p><p><b>Objetivo:</b> resgatar ${L.needAnimals} animais, coletar ${L.needCoins} itens${L.needStars?` e ${L.needStars} estrelas`:''} e <b>vencer o chefe (${L.bossName})</b> — sem isso o fim da fase não abre. Pegue uma arma (funda, arco ou cajado), mire com ▲▼ e atire nos monstros com ATIRAR. PEGAR recolhe itens e chama animais. Segure PULAR para pular mais alto e segure a direção para correr. Colete os 📜 pergaminhos e bata por baixo (ou atire) nos 📦 baús: pergunta de Gênesis, acerto ganha atributo surpresa.</p><div class="row"><button id="goBtn" class="gold">▶ Começar a fase</button><button id="backBtn" class="wood">Menu</button></div>`);
+function showIntro(){paused=true;sheet(`<h2>${L.name}</h2><p>${STORY[L.theme].inn}</p><p><i>${STORY[L.theme].vin}</i></p><p>${L.intro}</p><p><b>Objetivo:</b> resgatar ${L.needAnimals} animais, coletar ${L.needCoins} itens${L.needStars?` e ${L.needStars} estrelas`:''} e <b>vencer o chefe (${L.bossName})</b> — sem isso o fim da fase não abre. Itens, armas e animais são pegos ao passar por eles. Mire com ▲▼ e atire com ATIRAR. PULAR pula curto; aperte PULAR de novo no ar para o pulo duplo. Segure a direção para correr. Monstros dropam armas e munição — o chefe tem ataques diferentes: desvie do tiro, da investida e da onda no chão pulando! Colete os 📜 pergaminhos e bata por baixo (ou atire) nos 📦 baús: pergunta de Gênesis, acerto ganha atributo surpresa.</p><div class="row"><button id="goBtn" class="gold">▶ Começar a fase</button><button id="backBtn" class="wood">Menu</button></div>`);
  $('goBtn').onclick=()=>{resetInputs();levelStarted=true;paused=false;hidePanel();beep(.8,.12)};$('backBtn').onclick=showMenu}
 function sheet(html){$('sheet').innerHTML=html;$('panel').classList.remove('hidden');$('touch').style.opacity=.22;$('touch').style.pointerEvents='none'}
 function hidePanel(){$('panel').classList.add('hidden');$('touch').style.opacity=1;$('touch').style.pointerEvents=''}
 function showMenu(){if(typeof resetInputs==='function')resetInputs();paused=true;/* mundo congelado: playing/inLevel preservados p/ Continuar retomar */sheet(`<h1>GÊNESIS</h1><h2>A JORNADA DO PRINCÍPIO</h2><p>Plataforma de aventura: corra, pule, vença monstros bíblicos, colete pergaminhos com versículos e viva a história.</p>
 <div class="chapters">${LEVELS.map((l,i)=>`<button class="chap ${i===1?'gold':i===2?'blue':''}" data-i="${i}" ${i>=unlocked?'disabled style="opacity:.45"':''}>${l.name}<small>${i>=unlocked?'Bloqueado — termine a fase anterior':l.sub}</small></button>`).join('')}</div>
 <div class="row"><button id="contBtn" class="gold">▶ ${inLevel?'Continuar a fase atual':'Continuar: '+LEVELS[Math.min(unlocked-1,2)].name}</button><button id="howBtn" class="wood">Como jogar</button></div>
-<p style="font-size:12px">← → andar/correr · ↑↓ mirar · Espaço pular · X atirar · C pegar</p>`);
+<p style="font-size:12px">← → andar/correr · ↑↓ mirar · Espaço pular (2x = pulo duplo) · X atirar</p>`);
  document.querySelectorAll('.chap').forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));
  $('contBtn').onclick=()=>{resetInputs();if(inLevel&&levelStarted&&player){paused=false;hidePanel()}else if(inLevel&&player){showIntro()}else startLevel(Math.min(unlocked-1,2))};
- $('howBtn').onclick=()=>{sheet(`<h2>Como jogar</h2><p>Direcional ◀ ▶ anda, segurar corre; ▲ mira para cima, ▼ abaixa/mira para baixo. PULAR pula (segure para pular mais alto), PEGAR recolhe itens/armas e chama animais, ATIRAR dispara a arma.</p><p>Pegue a funda, o arco ou o cajado e junte pedras/flechas de munição. Também dá para pular na cabeça dos monstros. Serpente e sombra gigante são chefes de 3 corações e precisam ser vencidos para abrir o fim da fase. Maná e mel curam, azeite acelera, tábuas protegem. Bandeiras são pontos de retorno. Resgate os animais: eles seguem sua trilha até o fim da fase.</p><div class="row"><button id="okBtn" class="gold">Entendi</button></div>`);$('okBtn').onclick=showMenu}}
+ $('howBtn').onclick=()=>{sheet(`<h2>Como jogar</h2><p>Direcional ◀ ▶ anda, segurar corre; ▲ mira para cima, ▼ abaixa/mira para baixo. PULAR pula curto e, apertado de novo no ar, faz o pulo duplo. Itens, armas e animais são pegos ao passar por eles. ATIRAR dispara a arma.</p><p>Pegue a funda, o arco ou o cajado e junte pedras/flechas de munição. Também dá para pular na cabeça dos monstros. Serpente e sombra gigante são chefes de 6 corações, com tiro, investida e onda no chão (pule para desviar), e precisam ser vencidos para abrir o fim da fase. Monstros dropam armas, munição e maná. Maná e mel curam, azeite acelera, tábuas protegem. Bandeiras são pontos de retorno. Resgate os animais: eles seguem sua trilha até o fim da fase.</p><div class="row"><button id="okBtn" class="gold">Entendi</button></div>`);$('okBtn').onclick=showMenu}}
 function bossAlive(){return L?L.enemies.some(e=>e.maxhp>1&&!e.dead):false}
 function starsGot(){return L?L.coins.filter(c=>c.got&&c.kind==='star').length+(player?player.bonusStars||0:0):0}
 function rescued(){return L?L.animals.filter(a=>a.got).length:0}
@@ -193,11 +206,14 @@ function applyItem(c){const[name,pts]=ITEMS[c.kind]||['Item',20];score+=pts;
  if(c.kind==='azeite')player.buff.speed=12; if(c.kind==='tabuas')player.buff.shield=1;
  player.grabT=.38;
  floater(c.x-20,c.y-26,name+' +'+pts);toast(name);return pts}
+function dropFromEnemy(e){if(!L.drops)L.drops=[];const mk=(kind,dx)=>L.drops.push({x:e.x+e.w/2+dx,y:e.y-10,kind,got:false,bob:Math.random()*6,vx:dx*2.2,vy:-300,life:16,drop:true});
+ if(e.maxhp>1){const w=!player.weapon?'funda':player.weapon==='funda'?'arco':'cajado';mk(w,-26);mk('mana',30);floater(e.x+e.w/2-40,e.y-44,'Drop do chefe!','#8ff7ef');return}
+ if(Math.random()<.5){const pool=player.weapon==='arco'?['flecha','flecha','mana','ouro']:player.weapon==='cajado'?['mana','ouro','incenso']:player.weapon==='funda'?['pedra','pedra','mana','arco']:['funda','mana','pedra'];mk(pool[Math.floor(Math.random()*pool.length)],0)}}
 function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.16;shake=Math.max(shake,e.maxhp>1?6:3.5);burst(e.x+e.w/2,e.y+16,'#ffffff',10);burst(e.x+e.w/2,e.y+16,'#8ff7ef',16);sfx.stomp();beep(1.35,.08,'square',.05);
- if(e.hp<=0){e.dead=true;e.squash=.45;const pts=e.maxhp>1?100:25;score+=pts;floater(e.x,e.y-14,(e.type==='serpente'?'Serpente vencida! ':e.type==='sombraGigante'?'Sombra gigante vencida! ':'')+'+'+pts);if(e.maxhp>1)toast('Chefe vencido!')}else floater(e.x+e.w/2-14,e.y-14,'♥'.repeat(e.hp),'#ff7b73');updateHUD()}
+ if(e.hp<=0){e.dead=true;e.squash=.45;dropFromEnemy(e);const pts=e.maxhp>1?100:25;score+=pts;floater(e.x,e.y-14,(e.type==='serpente'?'Serpente vencida! ':e.type==='sombraGigante'?'Sombra gigante vencida! ':'')+'+'+pts);if(e.maxhp>1)toast('Chefe vencido!')}else{floater(e.x+e.w/2-14,e.y-14,'♥'.repeat(e.hp),'#ff7b73');if(e.maxhp>1&&e.hp===3){toast('O chefe enfureceu! Ataques mais rápidos');e.atkT=Math.min(e.atkT,.7)}}updateHUD()}
 const WEAPONS={funda:{cd:.38,speed:680,dmg:1,grav:300,kind:'pedra'},arco:{cd:.3,speed:820,dmg:1,grav:180,kind:'flecha'},cajado:{cd:.55,speed:700,dmg:2,grav:0,kind:'luz'}};
 function shoot(){if(!playing||paused||boarding>0||player.actionCd>0)return;
- if(!player.weapon){toast('Pegue uma arma: funda, arco ou cajado');player.grabT=.3;return}
+ if(!player.weapon){toast('Passe por uma arma para pegar: funda, arco ou cajado');player.grabT=.3;return}
  const w=WEAPONS[player.weapon];
  if(player.weapon!=='cajado'&&player.ammo<=0){toast(player.weapon==='funda'?'Sem pedras! Pegue pedras pelo caminho':'Sem flechas! Pegue flechas pelo caminho');beep(.3,.12,'square',.05);return}
  if(player.weapon!=='cajado')player.ammo--;
@@ -216,7 +232,7 @@ function quizReward(){const pool=['vida','municao','velocidade','escudo','estrel
  else{if(!player.weapon){player.weapon='funda';player.ammo+=10;label='Funda de Davi +10 pedras'}else if(player.weapon==='funda'){player.weapon='arco';player.ammo+=10;label='Arco +10 flechas'}else if(player.weapon==='arco'){player.weapon='cajado';player.buff.staff=25;label='Cajado de luz!'}else{player.buff.staff=25;score+=60;label='Cajado renovado +60'}}
  burst(player.x+19,player.y,'#ffc93c',36);sfx.win();updateHUD();return label}
 function openBox(b){if(!b||b.opened||paused)return;b.opened=true;b.bounceT=.45;resetInputs();paused=true;
- const qi=L.quizOrder[L.quizPos++%L.quizOrder.length],item=QUIZ[qi];
+ const item=nextQuiz();
  const opts=item.o.map((t,i)=>({t,ok:i===item.a})).sort(()=>Math.random()-.5);
  sheet(`<h2>📦 Baú da Pergunta</h2><p style="font-size:12px">${item.ref} · acerte e ganhe um atributo surpresa</p><p><b>${item.q}</b></p><div class="row" style="flex-direction:column;align-items:stretch">${opts.map((o,i)=>`<button class="quizOpt ${i===1?'gold':i===2?'blue':''}" data-ok="${o.ok?1:0}">${o.t}</button>`).join('')}</div>`);
  document.querySelectorAll('.quizOpt').forEach(btn=>btn.onclick=()=>{
@@ -226,19 +242,15 @@ function openBox(b){if(!b||b.opened||paused)return;b.opened=true;b.bounceT=.45;r
      sheet(`<h2>Quase!</h2><p>A resposta certa era <b>${item.o[item.a]}</b> (${item.ref}).</p><p>Sem recompensa desta vez — o próximo baú pode trazer.</p><div class="row"><button id="quizGo" class="gold">▶ Continuar</button></div>`);}
    $('quizGo').onclick=()=>{resetInputs();paused=false;hidePanel()};});}
 function action(){shoot()}
-function grab(){if(!playing||paused||boarding>0)return;player.grabT=.42;let did=false;
- L.coins.forEach(c=>{if(!c.got&&Math.abs(c.x-(player.x+19))<95&&Math.abs(c.y-(player.y+27))<85){c.got=true;sfx.coin();burst(c.x,c.y,'#ffc93c',14);applyItem(c);did=true}});
- L.scrolls.forEach(a=>{if(!a.got&&Math.abs(a.x-(player.x+19))<95&&Math.abs(a.y-(player.y+27))<90){a.got=true;score+=50;sfx.check();showVerse(a.ref,a.text);did=true}});
- L.animals.forEach(a=>{if(!a.got&&Math.abs(a.x-player.x)<130){rescue(a);did=true}});
- if(!did)toast('Nada para pegar aqui perto');updateHUD()}
 function rescue(a){a.got=true;a.follow=true;score+=30;sfx.animal();burst(a.x,a.y-20,'#ffc93c',16);floater(a.x,a.y-55,a.species+' +30');toast('Animal resgatado: '+a.species+' ('+rescued()+'/'+L.needAnimals+')');updateHUD()}
 function jump(){if(playing&&!paused)player.jumpBuf=.13}
 // --- Entrada robusta (v33): estado derivado de ponteiros ativos + teclado ---
 // Bug v32: keys[code] era um booleano compartilhado; se o pointerup se perdia
 // (dedo desliza p/ fora, gesto do iOS, multitouch, troca de app), a direção
 // ficava "presa" e o Peregrino corria sem parar.
-const activePointers=new Map(); // pointerId -> {code, el}
-const keyboardDown=new Set();
+const activePointers=new Map(); // pointerId -> {code, el, seq}
+const keyboardDown=new Set();const keySeq=new Map();let inputSeq=0;
+function heldDir(){let best=null,bestSeq=-1;activePointers.forEach(p=>{if((p.code==='ArrowLeft'||p.code==='ArrowRight')&&p.seq>bestSeq){best=p.code;bestSeq=p.seq}});keyboardDown.forEach(c=>{const d=(c==='ArrowLeft'||c==='KeyA')?'ArrowLeft':(c==='ArrowRight'||c==='KeyD')?'ArrowRight':null;if(d&&(keySeq.get(c)||0)>bestSeq){best=d;bestSeq=keySeq.get(c)||0}});return best}
 function refreshKeys(){
   const held=new Set(keyboardDown);
   activePointers.forEach(p=>held.add(p.code));
@@ -249,18 +261,18 @@ function refreshKeys(){
   });
 }
 function resetInputs(){
-  activePointers.clear();keyboardDown.clear();refreshKeys();
+  activePointers.clear();keyboardDown.clear();keySeq.clear();refreshKeys();
   if(player){player.runTime=0;player.jumpBuf=0}
 }
 function releasePointer(id){if(activePointers.delete(id))refreshKeys()}
-addEventListener('keydown',e=>{keyboardDown.add(e.code);refreshKeys();if(e.code==='Space'){if(!e.repeat)jump();e.preventDefault()}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!e.repeat&&(e.code==='KeyX'||e.code==='KeyJ'))shoot();if(!e.repeat&&(e.code==='KeyC'||e.code==='KeyK'))grab();if(e.code==='Escape')showMenu()});
+addEventListener('keydown',e=>{if(!e.repeat)keySeq.set(e.code,++inputSeq);keyboardDown.add(e.code);refreshKeys();if(e.code==='Space'){if(!e.repeat)jump();e.preventDefault()}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!e.repeat&&(e.code==='KeyX'||e.code==='KeyJ'))shoot();if(e.code==='Escape')showMenu()});
 addEventListener('keyup',e=>{keyboardDown.delete(e.code);refreshKeys()});
 function bindHold(id,code,onPress){
   const e=$(id);
   e.addEventListener('pointerdown',ev=>{
     ev.preventDefault();
     try{e.setPointerCapture(ev.pointerId)}catch(_){}
-    activePointers.set(ev.pointerId,{code,el:e});
+    activePointers.set(ev.pointerId,{code,el:e,seq:++inputSeq});
     e.classList.add('on');refreshKeys();
     if(onPress)onPress();
   });
@@ -273,9 +285,13 @@ function bindHold(id,code,onPress){
 bindHold('leftBtn','ArrowLeft');bindHold('rightBtn','ArrowRight');bindHold('upBtn','TouchUp');bindHold('downBtn','TouchDown');
 bindHold('jumpBtn','TouchJump',jump);
 $('actionBtn').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
-$('grabBtn').addEventListener('pointerdown',e=>{e.preventDefault();grab()});
 // Rede de segurança global: qualquer soltura/cancelamento limpa aquele dedo,
 // mesmo que o evento não chegue ao botão.
+addEventListener('pointermove',e=>{const p=activePointers.get(e.pointerId);if(!p||!document.elementFromPoint)return;
+ const el=document.elementFromPoint(e.clientX,e.clientY);
+ if(el===p.el)return;
+ if(el&&el.dataset&&el.dataset.code){p.el.classList.remove('on');p.code=el.dataset.code;p.el=el;p.seq=++inputSeq;el.classList.add('on');refreshKeys();if(p.code==='TouchJump')jump()}
+ else releasePointer(e.pointerId)},true);
 addEventListener('pointerup',e=>releasePointer(e.pointerId),true);
 addEventListener('pointercancel',e=>releasePointer(e.pointerId),true);
 addEventListener('blur',resetInputs);
@@ -293,20 +309,22 @@ function update(dt){if(!playing||paused||!player)return;time+=dt;
   particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;return p.life>0});
   if(boarding<=0){L.animals.forEach(a=>{if(a.got)a.entered=true});winLevel()}return}
  (L.boxes||[]).forEach(b=>b.bounceT=Math.max(0,b.bounceT-dt));L.moving.forEach(m=>{m.t+=dt*m.speed;const s=Math.sin(m.t)*m.range;m.px=m.x;m.py=m.y;m.x=m.ox+m.dx*s;m.y=m.oy+m.dy*s;m.dvx=(m.x-m.px)/dt;m.dvy=(m.y-m.py)/dt});
- const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
- player.buff.speed=Math.max(0,player.buff.speed-dt);player.buff.staff=Math.max(0,player.buff.staff-dt);player.actionCd=Math.max(0,player.actionCd-dt);player.shootT=Math.max(0,player.shootT-dt);player.grabT=Math.max(0,player.grabT-dt);player.hurtT=Math.max(0,player.hurtT-dt);player.muzzleT=Math.max(0,player.muzzleT-dt);
+ const dirHeld=heldDir(),left=dirHeld==='ArrowLeft',right=dirHeld==='ArrowRight';
+ player.buff.speed=Math.max(0,player.buff.speed-dt);player.buff.staff=Math.max(0,player.buff.staff-dt);player.actionCd=Math.max(0,player.actionCd-dt);player.shootT=Math.max(0,player.shootT-dt);player.grabT=Math.max(0,player.grabT-dt);player.hurtT=Math.max(0,player.hurtT-dt);player.muzzleT=Math.max(0,player.muzzleT-dt);player.doubleT=Math.max(0,(player.doubleT||0)-dt);
  player.runTime=(left||right)?player.runTime+dt:0;const crouch=(keys.ArrowDown||keys.KeyS||keys.TouchDown)&&player.onGround;const accel=player.onGround?2600:1700,max=crouch?130:(player.buff.speed>0||player.runTime>.55||keys.ShiftLeft)?475:350;
  if(left){player.vx-=accel*dt;player.face=-1}if(right){player.vx+=accel*dt;player.face=1}
  if(!left&&!right)player.vx*=player.onGround?Math.pow(.0001,dt):Math.pow(.25,dt);
  player.vx=clamp(player.vx,-max,max);
  player.coyote=player.onGround?.12:Math.max(0,player.coyote-dt);player.jumpBuf=Math.max(0,player.jumpBuf-dt);
- if(player.jumpBuf>0&&player.coyote>0){player.vy=-900;const dir=(keys.ArrowRight||keys.KeyD)?1:(keys.ArrowLeft||keys.KeyA)?-1:0;if(dir){player.vx=clamp(player.vx+dir*85,-520,520);player.face=dir}player.onGround=false;player.coyote=0;player.jumpBuf=0;sfx.jump();burst(player.x+19,player.y+54,'#ffffff',10)}
- if(!(keys.Space||keys.TouchJump)&&player.vy<-340)player.vy+=2100*dt;
+ if(player.coyote<=0&&!player.onGround&&player.jumps===0)player.jumps=1;
+ if(player.jumpBuf>0&&(player.coyote>0||player.jumps<2)){const dbl=player.coyote<=0;player.vy=dbl?-720:-770;player.jumps=dbl?2:1;const dir=dirHeld==='ArrowRight'?1:dirHeld==='ArrowLeft'?-1:0;if(dir){player.vx=clamp(player.vx+dir*85,-520,520);player.face=dir}player.onGround=false;player.coyote=0;player.jumpBuf=0;
+  if(dbl){player.doubleT=.4;beep(1.05,.16,'square',.055);burst(player.x+19,player.y+54,'#8ff7ef',16);floater(player.x-8,player.y-18,'Pulo duplo!','#8ff7ef')}else{sfx.jump();burst(player.x+19,player.y+54,'#ffffff',10)}}
+ if(!(keys.Space||keys.TouchJump)&&player.vy<-300)player.vy+=2300*dt;
  player.vy=Math.min(980,player.vy+1750*dt);player.inv=Math.max(0,player.inv-dt);
  const prevBottom=player.y+player.h,prevX=player.x;
  player.x=clamp(player.x+player.vx*dt,8,L.width-player.w-8);player.y+=player.vy*dt;player.onGround=false;
  solidList().forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w){
-   if(player.vy>=0&&prevBottom<=p.y+18&&player.y+player.h>=p.y){player.y=p.y-player.h;player.vy=0;player.onGround=true;if(p.dvx)player.x+=p.dvx*dt}
+   if(player.vy>=0&&prevBottom<=p.y+18&&player.y+player.h>=p.y){player.y=p.y-player.h;player.vy=0;player.onGround=true;player.jumps=0;if(p.dvx)player.x+=p.dvx*dt}
    else if(player.vy<0&&player.y<p.y+p.h&&prevBottom>p.y+p.h){player.y=p.y+p.h;player.vy=40;if(p.box)openBox(p.box)}
    else if(player.y+player.h>p.y+8&&player.y<p.y+p.h-4){player.x=prevX;player.vx=0}
  }});
@@ -315,18 +333,48 @@ function update(dt){if(!playing||paused||!player)return;time+=dt;
  if(player.y>760){player.hearts--;updateHUD();if(player.hearts<=0)gameOver();else respawn()}
  L.checkpoints.forEach(cx=>{if(player.x>cx&&checkpointX<cx){checkpointX=cx;sfx.check();toast('Ponto de retorno!');burst(cx,430,'#58c94c',18)}});
  L.scrolls.forEach(a=>{if(!a.got&&Math.abs(a.x-(player.x+19))<52&&Math.abs(a.y-(player.y+27))<62){a.got=true;score+=50;sfx.check();burst(a.x,a.y,'#ffe27a',20);showVerse(a.ref,a.text);toast('📜 Pergaminho: '+a.ref+' +50');updateHUD()}});
- L.coins.forEach(c=>{if(!c.got&&Math.abs(c.x-(player.x+19))<48&&Math.abs(c.y-(player.y+27))<58){c.got=true;sfx.coin();burst(c.x,c.y,'#ffc93c',14);applyItem(c);updateHUD()}});
- L.animals.forEach((a,i)=>{if(!a.got&&Math.abs(a.x-player.x)<58&&Math.abs(a.y-player.y)<75)rescue(a);
+ L.coins.forEach(c=>{if(!c.got&&Math.abs(c.x-(player.x+19))<56&&Math.abs(c.y-(player.y+27))<66){c.got=true;sfx.coin();burst(c.x,c.y,'#ffc93c',14);applyItem(c);updateHUD()}});
+ L.animals.forEach((a,i)=>{if(!a.got&&Math.abs(a.x-player.x)<68&&Math.abs(a.y-player.y)<82)rescue(a);
   if(a.follow&&!a.entered){const tr=player.trail,oldX=a.x,idx=Math.max(0,tr.length-1-(i+1)*16),pt=tr[idx]||player,tx=pt.x-10,ty=pt.y+38;a.x=lerp(a.x,tx,Math.min(1,dt*7));a.y=lerp(a.y,ty,Math.min(1,dt*9));if(Math.abs(a.x-oldX)>.4)a.face=a.x>oldX?1:-1}});
+ (L.drops||[]).forEach(d=>{if(d.got)return;d.life-=dt;if(d.life<=0){d.got=true;return}
+  d.vy=Math.min(620,d.vy+1500*dt);d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=.92;
+  L.platforms.concat(L.moving).forEach(p=>{if(d.x>p.x&&d.x<p.x+p.w&&d.vy>=0&&d.y>p.y-16&&d.y<p.y+26){d.y=p.y-20;d.vy=0;d.vx=0}});
+  if(Math.abs(d.x-(player.x+19))<56&&Math.abs(d.y-(player.y+27))<66){d.got=true;sfx.coin();burst(d.x,d.y,'#8ff7ef',16);applyItem(d);updateHUD()}});
  L.enemies.forEach(e=>{e.flash=Math.max(0,(e.flash||0)-dt);if(e.dead){e.squash=Math.max(0,e.squash-dt);return}
   if(e.type==='corvo'){e.x+=e.vx*dt;e.y=e.baseY+Math.sin(time*3.2+e.ph)*34;if(e.x<e.min||e.x>e.max)e.vx*=-1}
   else if(e.type==='gafanhoto'){e.vy+=1500*dt;e.y+=e.vy*dt;e.x+=e.vx*dt*.55;if(e.y>=e.groundY){e.y=e.groundY;e.vy=-520}if(e.x<e.min||e.x>e.max)e.vx*=-1}
-  else if(e.type==='serpente'){const near=Math.abs(player.x-e.x)<260;e.x+=(near?Math.sign(player.x-e.x)*95:e.vx)*dt;e.y=e.baseY+Math.sin(time*6+e.ph)*4;if(e.x<e.min)e.x=e.min;if(e.x>e.max)e.x=e.max}
+  else if(e.maxhp>1){const enraged=e.hp<=3,dist=player.x-(e.x+e.w/2);e.face=dist<0?-1:1;
+   if(e.state==='windup'){e.stateT-=dt;e.x+=(Math.random()-.5)*3;
+    if(e.stateT<=0){if(e.atkKind==='shot'){const n=enraged?2:1;for(let i=0;i<n;i++)enemyShots.push({x:e.x+e.w/2+e.face*40,y:e.y+8,vx:e.face*(340+i*70),vy:-300-i*90,grav:640,kind:e.type==='serpente'?'veneno':'sombra',life:2.4});beep(.42,.2,'sawtooth',.06);e.state='recover';e.stateT=.8;e.atkT=enraged?1.5:2.3}
+     else if(e.atkKind==='charge'){e.state='charge';e.stateT=.55;e.chargeVx=e.face*(enraged?570:460);beep(.3,.25,'sawtooth',.07)}
+     else{e.state='leap';e.vy=-730;e.vx=e.face*250;beep(.5,.2,'square',.06)}}}
+   else if(e.state==='charge'){e.x+=e.chargeVx*dt;e.x=clamp(e.x,e.min-170,e.max+170);e.y=e.groundY;e.stateT-=dt;particles.push({x:e.x+e.w/2,y:e.y+e.h,vx:-e.face*90,vy:-60,life:.4,color:'rgba(255,255,255,.8)',r:5});
+    if(e.stateT<=0){e.state='recover';e.stateT=.9;e.atkT=enraged?1.5:2.3}}
+   else if(e.state==='leap'){e.vy+=1650*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;
+    if(e.y>=e.groundY){e.y=e.groundY;shake=Math.max(shake,9);sfx.stomp();burst(e.x+e.w/2,e.y+e.h,'#ffffff',26);
+     [-1,1].forEach(d=>shockwaves.push({x:e.x+e.w/2+d*46,y:e.groundY+e.h,dir:d,life:1.15}));
+     toast('Onda no chão — pule para desviar!');e.state='recover';e.stateT=1;e.atkT=enraged?1.7:2.5}}
+   else if(e.state==='recover'){e.stateT-=dt;if(e.stateT<=0)e.state='patrol'}
+   else{if(Math.abs(dist)<560){e.x+=Math.sign(dist)*(enraged?105:82)*dt;e.atkT-=dt;
+      if(e.atkT<=0){e.atkKind=['shot','charge','slam'][e.atkIdx++%3];e.state='windup';e.stateT=enraged?.45:.65;beep(.9,.14,'square',.05)}}
+     else{e.x+=e.vx*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
+     e.x=clamp(e.x,e.min-170,e.max+170);e.y=e.groundY+(e.type==='serpente'?Math.sin(time*6+e.ph)*4:0)}}
   else if(e.type==='escorpiao'){const burst2=Math.sin(time*1.7+e.ph)>0.55?1.9:1;e.x+=e.vx*burst2*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
   else{e.x+=e.vx*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
   if(player.x+player.w>e.x+4&&player.x<e.x+e.w-4&&player.y+player.h>e.y&&player.y<e.y+e.h){
    if(player.vy>180&&prevBottom<=e.y+26){player.vy=-560;hitEnemy(e,1)}
    else hurt(e.x+e.w/2)}});
+ enemyShots=enemyShots.filter(sh=>{sh.life-=dt;sh.vy+=sh.grav*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
+  particles.push({x:sh.x,y:sh.y,vx:0,vy:0,life:.25,color:sh.kind==='veneno'?'rgba(120,230,90,.85)':'rgba(140,110,230,.85)',r:4});
+  if(sh.life<=0||sh.y>760)return false;
+  if(player.x+player.w>sh.x-13&&player.x<sh.x+13&&player.y+player.h>sh.y-13&&player.y<sh.y+13){hurt(sh.x);return false}
+  if(solidList().some(p=>sh.x>p.x&&sh.x<p.x+p.w&&sh.y>p.y&&sh.y<p.y+p.h)){burst(sh.x,sh.y,sh.kind==='veneno'?'#78e65a':'#8c6ee6',10);return false}
+  return true});
+ shockwaves=shockwaves.filter(w=>{w.life-=dt;w.x+=w.dir*310*dt;
+  particles.push({x:w.x,y:w.y-6,vx:-w.dir*40,vy:-130,life:.35,color:'rgba(255,240,200,.9)',r:5});
+  if(w.life<=0)return false;
+  if(player.onGround&&Math.abs(w.x-(player.x+19))<36&&player.y+player.h>w.y-34){hurt(w.x);return false}
+  return true});
  projectiles=projectiles.filter(pr=>{pr.life-=dt;pr.vy+=pr.grav*dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;particles.push({x:pr.x,y:pr.y,vx:0,vy:0,life:.22,color:pr.kind==='luz'?'#8ff7ef':'rgba(255,201,60,.8)',r:3});
   let alive=pr.life>0&&pr.y<760;
   if(alive)L.enemies.forEach(e=>{if(alive&&!e.dead&&pr.x>e.x&&pr.x<e.x+e.w&&pr.y>e.y-(e.maxhp>1?58:30)&&pr.y<e.y+e.h){hitEnemy(e,pr.dmg);alive=false}});
@@ -376,8 +424,13 @@ function drawGoal(){const x=L.goalX-camX;if(x<-260||x>W+260)return;
  // flag
  ctx.strokeStyle='#4e2e15';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-38,520);ctx.lineTo(x-38,420);ctx.stroke();
  ctx.fillStyle='#ffc93c';ctx.beginPath();ctx.moveTo(x-38,420);ctx.lineTo(x+8,438);ctx.lineTo(x-38,458);ctx.closePath();ctx.fill();ctx.strokeStyle='#6b4210';ctx.lineWidth=3;ctx.stroke()}
-function drawCoin(c){if(c.got)return;const x=c.x-camX,y=c.y+Math.sin(time*3+c.bob)*6;if(x<-50||x>W+50)return;
- circ(x,y,22,'rgba(255,201,60,.3)');ctx.save();ctx.translate(x,y);const k=c.kind;
+function drawCoin(c){if(c.got)return;const x=c.x-camX,y=c.y+Math.sin(time*3+c.bob)*6;if(x<-60||x>W+60)return;
+ const k=c.kind,cat=['funda','arco','cajado'].includes(k)?['#25b8b0','#d9fffa']:['mana','mel','tabuas'].includes(k)?['#e85d75','#ffe3e8']:k==='star'||k==='ouro'?['#f2b83b','#fff3cf']:['incenso','mirra'].includes(k)?['#7b4fc9','#eadfff']:['madeira','pedra','corda','flecha'].includes(k)?['#a66a35','#f7e3c2']:['#58c94c','#eaffea'];
+ circ(x,y,31,'rgba(255,201,60,'+(0.18+Math.sin(time*4+c.bob)*.07)+')');
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+30,22,6,0,0,7);ctx.fill();
+ const mg=ctx.createRadialGradient(x-9,y-11,4,x,y,29);mg.addColorStop(0,'#ffffff');mg.addColorStop(.55,cat[1]);mg.addColorStop(1,cat[0]);
+ circ(x,y,28,mg,cat[0]);ctx.strokeStyle='rgba(255,247,223,.95)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24.5,0,7);ctx.stroke();
+ ctx.save();ctx.translate(x,y);ctx.scale(1.08,1.08);
  if(k==='star'){ctx.fillStyle='#ffc93c';ctx.strokeStyle='#9a6208';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?10:21;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke()}
  else if(k==='mana'){circ(-8,6,10,'#fff7df','#c9a86a');circ(7,2,12,'#fff','#c9a86a');circ(0,-9,9,'#fff7df','#c9a86a');circ(-3,-4,3,'#ffe27a')}
  else if(k==='mel'){rr(-13,-8,26,24,9,'#f2a83b','#8a5a1d',3);rr(-15,-16,30,10,5,'#9a683c','#4e2e15',3);circ(-4,2,5,'#ffe27a')}
@@ -399,7 +452,11 @@ function drawCoin(c){if(c.got)return;const x=c.x-camX,y=c.y+Math.sin(time*3+c.bo
  else if(k==='madeira'){rr(-20,-9,40,18,8,'#9a683c','#4e2e15',3);circ(14,0,7,'#e9c98f','#4e2e15')}
  else if(k==='corda'){ctx.strokeStyle='#d5a64a';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.stroke()}
  else{ctx.fillStyle='#9aa7b4';ctx.strokeStyle='#46525e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,12);ctx.lineTo(-10,-12);ctx.lineTo(8,-17);ctx.lineTo(18,4);ctx.lineTo(10,14);ctx.closePath();ctx.fill();ctx.stroke()}
- ctx.restore()}
+ ctx.restore();
+ // brilho + faiscas girando ao redor do medalhao
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x-10,y-15,9,5,-.6,0,7);ctx.fill();
+ ctx.fillStyle='#ffe27a';for(let i=0;i<3;i++){const a=time*2.4+c.bob+i*2.1,sx=x+Math.cos(a)*33,sy=y+Math.sin(a)*26;ctx.beginPath();ctx.moveTo(sx,sy-6);ctx.lineTo(sx+2.4,sy);ctx.lineTo(sx,sy+6);ctx.lineTo(sx-2.4,sy);ctx.closePath();ctx.fill()}
+ if(c.drop){ctx.fillStyle='#06302d';ctx.strokeStyle='#8ff7ef';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-24,y-46,48,17,8);ctx.fill();ctx.stroke();ctx.fillStyle='#d9fffa';ctx.font='900 10px Verdana';ctx.textAlign='center';ctx.fillText('DROP',x,y-34)}}
 function drawBox(b){const x=b.x-camX,y=b.y+Math.sin(time*2.4+b.bob)*3-(b.bounceT>0?Math.sin(b.bounceT/.45*Math.PI)*16:0);if(x<-80||x>W+80)return;
  if(!b.opened)circ(x+27,y+27,42,'rgba(255,201,60,'+(0.22+Math.sin(time*4+b.bob)*.1)+')');
  ctx.save();ctx.translate(x,y);
@@ -453,8 +510,12 @@ function drawEnemy(e){const x=e.x-camX;if(x<-140||x>W+140)return;const big=e.max
  if(e.flash>0&&!e.dead){circ(x+e.w/2,e.y+e.h/2-18,(big?58:40),'rgba(255,255,255,.55)')}
  if(!ok){circ(x+e.w/2,e.y+e.h/2,e.w/2,'#3b2a63','#17102c');circ(x+e.w/2-9,e.y+e.h/2-6,5,'#fff');circ(x+e.w/2+10,e.y+e.h/2-6,5,'#fff')}
  if(big&&!e.dead){ctx.fillStyle='#fff7df';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=4;ctx.font='900 14px Verdana';ctx.textAlign='center';
-  const label=(e.type==='serpente'?'A SERPENTE ':'SOMBRA GIGANTE ')+'♥'.repeat(e.hp);
-  ctx.strokeText(label,x+e.w/2,e.y-34);ctx.fillText(label,x+e.w/2,e.y-34)}}
+  const label=e.type==='serpente'?'A SERPENTE':'SOMBRA GIGANTE';
+  ctx.strokeText(label,x+e.w/2,e.y-52);ctx.fillText(label,x+e.w/2,e.y-52);
+  rr(x+e.w/2-52,e.y-44,104,11,6,'rgba(10,16,28,.85)','#fff7df',2);
+  rr(x+e.w/2-50,e.y-42,100*clamp(e.hp/e.maxhp,0,1),7,4,e.hp<=3?'#e63b2e':'#ffc93c');
+  if(e.state==='windup'){const pul=1+Math.sin(time*22)*.18;circ(x+e.w/2,e.y-84,17*pul,'#e63b2e','#fff7df');ctx.fillStyle='#fff';ctx.font='900 24px Verdana';ctx.fillText('!',x+e.w/2,e.y-76);
+   ctx.strokeStyle='rgba(230,59,46,.75)';ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(x+e.w/2,e.y+e.h/2-16,66+Math.sin(time*14)*6,0,7);ctx.stroke();ctx.setLineDash([])}}}
 function drawRain(){ctx.save();ctx.strokeStyle='rgba(140,210,240,.55)';ctx.lineWidth=2;ctx.lineCap='round';
  for(let i=0;i<90;i++){const rx=((i*97+time*520)%(W+80))-40,ry=((i*61+time*760)%(H+60))-30;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-7,ry+20);ctx.stroke()}
  ctx.fillStyle='rgba(20,60,90,.14)';ctx.fillRect(0,0,W,H);ctx.restore()}
@@ -481,6 +542,7 @@ function drawPlayerFallback(){if(!player)return;if(player.inv>0&&Math.floor(time
 function drawPlayer(){if(!player)return;const x=player.x-camX+19,y=player.y+54;
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+3,27,8,0,0,7);ctx.fill();
  if(player.inv>0&&player.hurtT<=0&&Math.floor(time*14)%2===0)ctx.globalAlpha=.5;
+ if(player.doubleT>0){ctx.strokeStyle='rgba(143,247,239,.9)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y+8,34-(0.4-player.doubleT)*30,10,0,0,7);ctx.stroke()}
  const ok=drawSprite(poseOf(player),x,y+4,96,player.face<0);
  ctx.globalAlpha=1;if(!ok)drawPlayerFallback()}
 function drawMuzzle(){if(!player||player.muzzleT<=0)return;const x=player.x-camX+19+player.face*36,y=player.y+22;ctx.save();ctx.translate(x,y);ctx.scale(player.face,1);ctx.fillStyle='rgba(255,201,60,.9)';ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?7:20;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();circ(0,0,7,'#fff7df');ctx.restore()}
@@ -495,7 +557,9 @@ function draw(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math
  // árvores só da pintura de fundo ilustrada (sem árvores geométricas por código)
  L.checkpoints.forEach(cx=>{const x=cx-camX;ctx.strokeStyle='#4e2e15';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,520);ctx.lineTo(x,425);ctx.stroke();ctx.fillStyle=checkpointX>=cx?'#58c94c':'#c9c9c9';ctx.beginPath();ctx.moveTo(x,425);ctx.lineTo(x+42,440);ctx.lineTo(x,457);ctx.closePath();ctx.fill();ctx.strokeStyle='#173d20';ctx.lineWidth=3;ctx.stroke()});
  L.platforms.forEach(drawPlatform);L.moving.forEach(p=>{drawPlatform({...p,type:'wood'});const x=p.x-camX;ctx.fillStyle='#ffc93c';ctx.font='900 18px Verdana';ctx.textAlign='center';ctx.fillText(p.dx?'↔':'↕',x+p.w/2,p.y+22)});
- drawGoal();(L.boxes||[]).forEach(drawBox);L.scrolls.forEach(drawScroll);L.coins.forEach(drawCoin);L.animals.forEach(a=>{if(!a.entered)drawAnimal(a)});L.enemies.forEach(e=>{if(!e.dead||e.squash>0)drawEnemy(e)});drawPlayer();drawMuzzle();drawProjectiles();
+ drawGoal();(L.boxes||[]).forEach(drawBox);L.scrolls.forEach(drawScroll);L.coins.forEach(drawCoin);(L.drops||[]).forEach(drawCoin);
+ enemyShots.forEach(sh=>{const x=sh.x-camX;circ(x,sh.y,15,sh.kind==='veneno'?'rgba(120,230,90,.45)':'rgba(140,110,230,.45)');circ(x,sh.y,9,sh.kind==='veneno'?'#4fae2e':'#5b3fa8','#fff7df');circ(x-3,sh.y-3,3,'#ffffff')});
+ shockwaves.forEach(w=>{const x=w.x-camX;ctx.strokeStyle='rgba(255,240,200,.95)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,w.y,24,Math.PI,0);ctx.stroke();ctx.strokeStyle='rgba(242,184,59,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,w.y,15,Math.PI,0);ctx.stroke()});L.animals.forEach(a=>{if(!a.entered)drawAnimal(a)});L.enemies.forEach(e=>{if(!e.dead||e.squash>0)drawEnemy(e)});drawPlayer();drawMuzzle();drawProjectiles();
  particles.forEach(p=>circ(p.x-camX,p.y,p.r,p.color));
  ctx.font='900 17px Verdana';ctx.textAlign='center';floaters.forEach(f=>{ctx.fillStyle=f.color;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=4;ctx.strokeText(f.text,f.x-camX,f.y);ctx.fillText(f.text,f.x-camX,f.y)});
  ctx.restore();if(L.theme==='noah')drawRain();ctx.restore()}
@@ -503,5 +567,5 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 showMenu();requestAnimationFrame(loop);
 // test hooks
-window.__genesis34={resetInputs,activePointers,keyboardDown,refreshKeys,LEVELS,startLevel,action,shoot,grab,jump,poseOf,get state(){return{levelIdx,L,player,camX,camY,score,unlocked,playing,paused,boarding,projectiles,inLevel,levelStarted,time}},update,winLevel,applyItem,hitEnemy,scrollsGot,bossAlive,starsGot,STORY,ITEMS,keys,ASSETS,showMenu,showVerse,hidePanel,openBox,quizReward,QUIZ};window.__genesis33=window.__genesis34;window.__genesis32=window.__genesis34;window.__genesis31=window.__genesis34;window.__genesis30=window.__genesis34;
+window.__genesis35={resetInputs,activePointers,keyboardDown,refreshKeys,LEVELS,startLevel,action,shoot,jump,poseOf,get state(){return{levelIdx,L,player,camX,camY,score,unlocked,playing,paused,boarding,projectiles,enemyShots,shockwaves,inLevel,levelStarted,time}},update,winLevel,applyItem,hitEnemy,scrollsGot,bossAlive,starsGot,STORY,ITEMS,keys,ASSETS,showMenu,showVerse,hidePanel,openBox,quizReward,QUIZ,nextQuiz,heldDir,dropFromEnemy,get quizUsed(){return quizUsed}};window.__genesis34=window.__genesis35;window.__genesis33=window.__genesis35;window.__genesis32=window.__genesis35;window.__genesis31=window.__genesis35;window.__genesis30=window.__genesis35;
 </script></body></html>

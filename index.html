@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v37</title>
+<title>GÊNESIS — A Jornada do Princípio v38</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overscroll-behavior:none}
 body{margin:0;overflow:hidden;position:fixed;inset:0;background:#062e2b;font-family:Verdana,Arial,sans-serif;color:#f4f1e8}
@@ -39,12 +39,12 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #173d20}button.gold{b
 button.blue{background:linear-gradient(180deg,#6ee7df,#25b8b0 58%,#12847f);border-color:#07524f;box-shadow:0 5px 0 #07524f,inset 0 2px rgba(255,255,255,.6)}
 button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);border-color:#2d1d0e;box-shadow:0 5px 0 #2d1d0e,inset 0 2px rgba(255,244,205,.55)}
 #touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:7;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.pad{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}.tbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:68px;height:68px;border-radius:50%;font-size:28px;padding:0;background:radial-gradient(circle at 35% 28%,#c98a4b,#795334 58%,#4e2e15);border:3px solid #f0d49a;outline:2px solid #2d1d0e;box-shadow:0 6px 0 rgba(45,29,14,.9),inset 0 3px rgba(255,244,205,.65),inset 0 -8px rgba(0,0,0,.28);color:#fff7df;text-shadow:0 2px rgba(45,29,14,.8)}
-.tbtn.big{width:82px;height:82px;font-size:15px;background:linear-gradient(180deg,rgba(255,226,122,.94),rgba(242,184,59,.94));color:#4a2c08}
-.dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:3px;pointer-events:auto}
-.tbtn.sm{width:54px;height:54px;font-size:22px}.tbtn.mid{width:80px;height:80px;font-size:13px;line-height:1.1}
-#actionBtn{background:radial-gradient(circle at 35% 28%,#ffb066,#e63b2e 62%,#9e1f16);color:#fff7df;border-color:#ffe3d9;outline:3px solid #7c1d18;font-size:14px;box-shadow:0 7px 0 #7c1d18,inset 0 3px rgba(255,255,255,.6),inset 0 -10px rgba(0,0,0,.25)}
-#jumpBtn{font-size:15px;line-height:1.1;background:radial-gradient(circle at 35% 28%,#fff3a6,#ffc93c 58%,#c9821e);border-color:#fff7df;outline:3px solid #6b4210;box-shadow:0 7px 0 #6b4210,inset 0 3px #fff,inset 0 -10px rgba(107,66,16,.35)}
+.pad{display:flex;gap:16px;pointer-events:auto;align-items:flex-end}.tbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:68px;height:68px;border-radius:50%;font-size:28px;padding:0;background:radial-gradient(circle at 35% 28%,#c98a4b,#795334 58%,#4e2e15);border:3px solid #f0d49a;outline:2px solid #2d1d0e;box-shadow:0 6px 0 rgba(45,29,14,.9),inset 0 3px rgba(255,244,205,.65),inset 0 -8px rgba(0,0,0,.28);color:#fff7df;text-shadow:0 2px rgba(45,29,14,.8)}
+.tbtn.big{width:102px;height:102px;font-size:17px;background:linear-gradient(180deg,rgba(255,226,122,.94),rgba(242,184,59,.94));color:#4a2c08}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:4px;pointer-events:none;padding:8px;border-radius:34px;background:radial-gradient(circle at 50% 45%,rgba(87,58,32,.34),rgba(45,29,14,.18) 62%,rgba(45,29,14,0) 72%)}
+.dpad .tbtn{pointer-events:auto}.tbtn.sm{width:64px;height:64px;font-size:28px;border-width:4px}.tbtn.mid{width:94px;height:94px;font-size:15px;line-height:1.15;border-width:4px}
+#actionBtn{border-width:4px;background:radial-gradient(circle at 35% 28%,#ffb066,#e63b2e 62%,#9e1f16);color:#fff7df;border-color:#ffe3d9;outline:3px solid #7c1d18;font-size:14px;box-shadow:0 7px 0 #7c1d18,inset 0 3px rgba(255,255,255,.6),inset 0 -10px rgba(0,0,0,.25)}
+#jumpBtn{font-size:17px;border-width:4px;line-height:1.1;background:radial-gradient(circle at 35% 28%,#fff3a6,#ffc93c 58%,#c9821e);border-color:#fff7df;outline:3px solid #6b4210;box-shadow:0 7px 0 #6b4210,inset 0 3px #fff,inset 0 -10px rgba(107,66,16,.35)}
 .tbtn:active{filter:brightness(1.2)}
 .tbtn.gold2{background:linear-gradient(180deg,rgba(110,231,223,.94),rgba(18,132,127,.94));color:#06302d}
 .tbtn.on{filter:brightness(1.25);transform:translateY(4px)}
@@ -55,9 +55,9 @@ button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);borde
 .chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.chap{min-height:104px;font-size:15px;line-height:1.3}.chap small{display:block;font-weight:700;opacity:.9;margin-top:5px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}
 #verse{position:absolute;left:50%;top:calc(172px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;max-width:min(620px,92vw);padding:10px 16px;border-radius:16px;background:linear-gradient(180deg,#fff3cf,#e9d9b5);border:3px solid #6b4210;color:#3b2812;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 6px 0 rgba(74,44,8,.8);opacity:0;transition:.25s;pointer-events:none}#verse.show{opacity:1}#verse b{color:#12847f}
-#toast{position:absolute;left:50%;bottom:calc(192px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;padding:9px 16px;border-radius:99px;background:rgba(12,24,39,.88);border:2px solid #ffc93c;color:#fff7df;font-weight:900;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:calc(232px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;padding:9px 16px;border-radius:99px;background:rgba(12,24,39,.88);border:2px solid #ffc93c;color:#fff7df;font-weight:900;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-@media(max-width:640px){#obj{flex-basis:230px}#obj b{font-size:13px}#obj small{font-size:11px}#stats{font-size:12px;padding:8px}.chapters{grid-template-columns:1fr}.chap{min-height:64px}.tbtn{width:60px;height:60px}.tbtn.big{width:74px;height:74px}.dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}.tbtn.sm{width:46px;height:46px}.tbtn.mid{width:64px;height:64px}}
+@media(max-width:640px){#obj{flex-basis:230px}#obj b{font-size:13px}#obj small{font-size:11px}#stats{font-size:12px;padding:8px}.chapters{grid-template-columns:1fr}.chap{min-height:64px}.tbtn{width:68px;height:68px}.tbtn.big{width:90px;height:90px}.dpad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:3px;padding:6px}.tbtn.sm{width:56px;height:56px;font-size:24px}.tbtn.mid{width:82px;height:82px}}
 #rotate{display:none;position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;padding:8px 14px;border-radius:99px;background:rgba(12,24,39,.9);border:2px solid #ffc93c;color:#fff7df;font-weight:900;font-size:13px;white-space:nowrap;pointer-events:none}
 @media(orientation:portrait){
  #rotate{display:block}
@@ -66,10 +66,10 @@ button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);borde
  #collectBar{top:calc(106px + env(safe-area-inset-top));gap:4px;padding:5px 7px;max-width:96vw;overflow:hidden}#collectBar .col{font-size:11px;padding:2px 6px}
  #bossBar{top:calc(152px + env(safe-area-inset-top));width:82vw}
  #verse{top:calc(212px + env(safe-area-inset-top));max-width:94vw;font-size:12px;padding:8px 11px}
- #toast{bottom:calc(168px + env(safe-area-inset-bottom));font-size:12px;max-width:94vw;white-space:normal;text-align:center}
+ #toast{bottom:calc(192px + env(safe-area-inset-bottom));font-size:12px;max-width:94vw;white-space:normal;text-align:center}
  #touch{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
- .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:2px}.tbtn.sm{width:42px;height:42px;font-size:19px}
- .pad{gap:9px}.tbtn.mid{width:66px;height:66px;font-size:12px}.tbtn.big{width:74px;height:74px;font-size:14px}
+ .dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:3px;padding:5px}.tbtn.sm{width:50px;height:50px;font-size:23px}
+ .pad{gap:10px}.tbtn.mid{width:76px;height:76px;font-size:13px}.tbtn.big{width:86px;height:86px;font-size:15px}
  .sheet{padding:14px}.chapters{grid-template-columns:1fr}.chap{min-height:58px}
 }
 @media(max-height:430px){.sheet{padding:10px 16px}.sheet h1{font-size:38px}.sheet p{margin:6px}.chapters{margin:8px 0}.chap{min-height:76px;padding:8px}}
@@ -252,17 +252,17 @@ const LEVELS=[
 })();
 let levelIdx=0,L=null,player=null,camX=0,camY=0,particles=[],floaters=[],projectiles=[],enemyShots=[],shockwaves=[],keys={},playing=false,paused=true,boarding=0,score=store.get('score',0),unlocked=clamp(store.get('unlocked',1)||1,1,3),checkpointX=90,time=0,shake=0,inLevel=false,levelStarted=false;
 function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let quizLast=store.get('quizLast37',store.get('quizLast36',store.get('quizLast35',-1)));
-let quizBag=store.get('quizBag37',store.get('quizBag36',null));
+let quizLast=store.get('quizLast38',store.get('quizLast37',store.get('quizLast36',store.get('quizLast35',-1))));
+let quizBag=store.get('quizBag38',store.get('quizBag37',store.get('quizBag36',null)));
 (function initQuizBag(){const valid=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<QUIZ.length)&&new Set(a).size===a.length;
  if(!valid(quizBag)||!quizBag.length){const old=store.get('quizUsed35',[]);const seen=valid(old)?old:[];
   quizBag=shuffleArr(QUIZ.map((_,i)=>i).filter(i=>!seen.includes(i)));
   if(!quizBag.length)quizBag=shuffleArr(QUIZ.map((_,i)=>i));
   if(quizBag.length>1&&quizBag[0]===quizLast)[quizBag[0],quizBag[1]]=[quizBag[1],quizBag[0]];
-  store.set('quizBag37',quizBag)}})();
+  store.set('quizBag38',quizBag)}})();
 function nextQuiz(){if(!quizBag.length){quizBag=shuffleArr(QUIZ.map((_,i)=>i));
    if(quizBag.length>1&&quizBag[0]===quizLast)[quizBag[0],quizBag[1]]=[quizBag[1],quizBag[0]]}
- const qi=quizBag.shift();quizLast=qi;store.set('quizBag37',quizBag);store.set('quizLast37',quizLast);return QUIZ[qi]}
+ const qi=quizBag.shift();quizLast=qi;store.set('quizBag38',quizBag);store.set('quizLast38',quizLast);return QUIZ[qi]}
 function cloneLevel(i){const s=LEVELS[i];return{...s,drops:[],platforms:s.platforms.map(p=>({...p})),moving:s.moving.map(p=>({...p})),coins:s.coins.map(c=>({...c})),enemies:s.enemies.map(e=>({...e})),animals:s.animals.map(a=>({...a})),scrolls:s.scrolls.map(a=>({...a})),boxes:(s.boxes||[]).map(b=>({...b})),checkpoints:[...s.checkpoints]}}
 function startLevel(i){if(i>=unlocked){toast('Fase bloqueada — termine a anterior');showMenu();return}if(typeof resetInputs==='function')resetInputs();inLevel=true;levelStarted=false;levelIdx=i;L=cloneLevel(i);checkpointX=L.spawn[0];player={x:L.spawn[0],y:L.spawn[1],w:38,h:54,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuf:0,hearts:4,maxHearts:4,inv:0,anim:0,dead:0,actionCd:0,trail:[],weapon:null,ammo:0,bonusStars:0,shootT:0,grabT:0,hurtT:0,muzzleT:0,runTime:0,jumps:0,doubleT:0,wallDir:0,lastWallDir:0,wallCoyote:0,wallLock:0,wallSlide:false,wallHint:false,wallJumpT:0,buff:{speed:0,shield:0,staff:0}};boarding=0;projectiles=[];enemyShots=[];shockwaves=[];camX=0;camY=clamp(player.y-H*.62,-190,280);particles=[];floaters=[];playing=true;paused=false;hidePanel();updateHUD();showIntro()}
 const STORY={eden:{inn:'No princípio, Deus fez o céu, a terra e um jardim cheio de vida. O Peregrino chegou para conhecer os animais — mas a serpente já rondava, sussurrando dúvidas.',vin:'“Deus colocou o homem no jardim para cuidar dele.” — Gênesis 2:15 (paráfrase)',out:'Mesmo depois da queda, ficou uma promessa: um dia o mal seria vencido. A jornada do Peregrino continua.',vout:'Gênesis 3:15 — a promessa contra a serpente.'},
@@ -270,7 +270,7 @@ noah:{inn:'A maldade encheu a terra, mas Noé andava com Deus. Madeira, pares de
 abraao:{inn:'Deus chamou Abraão para deixar sua terra e confiar numa promessa impossível: uma família tão numerosa quanto as estrelas.',vin:'“Saia da sua terra... e farei de você uma grande nação.” — Gênesis 12:1-2 (paráfrase)',out:'No monte, Abraão confiou até o fim — e Deus proveu. A promessa seguiu viva, estrela após estrela.',vout:'“Deus mesmo proverá.” — Gênesis 22:8 (paráfrase)'}};
 function showVerse(ref,text){const e=$('verse');e.innerHTML='📜 <b>'+ref+'</b> — '+text;e.classList.add('show');clearTimeout(showVerse.t);showVerse.t=setTimeout(()=>e.classList.remove('show'),6500)}
 function scrollsGot(){return L?L.scrolls.filter(a=>a.got).length:0}
-function showIntro(){paused=true;sheet(`<h2>${L.name}</h2><p>${STORY[L.theme].inn}</p><p><i>${STORY[L.theme].vin}</i></p><p>${L.intro}</p><p><b>Objetivo:</b> resgatar ${L.needAnimals} animais, coletar ${L.needCoins} itens${L.needStars?` e ${L.needStars} estrelas`:''} e <b>vencer o chefe (${L.bossName})</b> — sem isso o fim da fase não abre. Itens, armas e animais são pegos ao passar por eles. Mire com ▲▼ e atire com ATIRAR. PULAR pula curto; aperte PULAR de novo no ar para o pulo duplo. Encoste numa parede no ar para deslizar nela e aperte PULAR para pular da parede — suba as torres de blocos até as rotas altas. As coletas aparecem na barra de cima: 🪙 moedas, 🐾 animais, 🎒 itens, 📜 pergaminhos e 📦 baús. Segure a direção para correr. Os monstros atacam de verdade: quando aparecer o “!” sobre eles, desvie — sombra atira, corvo mergulha, gafanhoto salta em você e escorpião cospe veneno. O chefe tem tiro, investida e onda no chão: pule para desviar! Colete os 📜 pergaminhos e bata por baixo (ou atire) nos 📦 baús: pergunta de Gênesis, acerto ganha atributo surpresa.</p><div class="row"><button id="goBtn" class="gold">▶ Começar a fase</button><button id="backBtn" class="wood">Menu</button></div>`);
+function showIntro(){paused=true;sheet(`<h2>${L.name}</h2><p>${STORY[L.theme].inn}</p><p><i>${STORY[L.theme].vin}</i></p><p>${L.intro}</p><p><b>Objetivo:</b> resgatar ${L.needAnimals} animais, coletar ${L.needCoins} itens${L.needStars?` e ${L.needStars} estrelas`:''} e <b>vencer o chefe (${L.bossName})</b> — sem isso o fim da fase não abre. Itens, armas e animais são pegos ao passar por eles. Mire com ▲▼ e atire com ATIRAR. PULAR pula curto; aperte PULAR de novo no ar para o pulo duplo. Encoste numa parede no ar para deslizar nela e aperte PULAR para pular da parede — suba as torres de blocos até as rotas altas. As coletas aparecem na barra de cima: 🪙 moedas, 🐾 animais, 🎒 itens, 📜 pergaminhos e 📦 baús. Segure a direção para correr. Os monstros atacam de verdade: quando aparecer o “!” sobre eles, desvie — sombra atira, corvo mergulha, gafanhoto salta em você e escorpião cospe veneno. O chefe tem tiro, investida e onda no chão: pule para desviar! Colete os 📜 pergaminhos e bata por baixo (ou atire) nos 📦 baús: pergunta de Gênesis: acerto ganha +1 ♥ de vida e um atributo surpresa.</p><div class="row"><button id="goBtn" class="gold">▶ Começar a fase</button><button id="backBtn" class="wood">Menu</button></div>`);
  $('goBtn').onclick=()=>{resetInputs();levelStarted=true;paused=false;hidePanel();beep(.8,.12)};$('backBtn').onclick=showMenu}
 function sheet(html){$('bossBar').style.display='none';$('sheet').innerHTML=html;$('panel').classList.remove('hidden');$('touch').style.opacity=.22;$('touch').style.pointerEvents='none'}
 function hidePanel(){$('panel').classList.add('hidden');$('touch').style.opacity=1;$('touch').style.pointerEvents='';if(L&&player)updateHUD()}
@@ -344,10 +344,14 @@ function shoot(){if(!playing||paused||boarding>0||player.actionCd>0)return;
  const ang=aim*0.62;
  projectiles.push({x:player.x+19+player.face*30,y:player.y+22,vx:Math.cos(ang)*w.speed*player.face,vy:Math.sin(ang)*w.speed+(aim===1?190:0),dmg:w.dmg,kind:w.kind,grav:w.grav,life:1.6});
  beep(player.weapon==='cajado'?1.6:player.weapon==='arco'?1.15:.8,.13,'square',.055);setTimeout(()=>beep(player.weapon==='cajado'?2:.55,.09,'triangle',.04),35);updateHUD()}
-function quizReward(){const pool=['municao','velocidade','escudo','estrelas','arma','municao','arma','estrelas','vida'];
+function quizHeartReward(){player.maxHearts=player.maxHearts||4;let label='';
+ if(player.hearts<player.maxHearts){player.hearts++;label='+1 ♥ de vida ('+player.hearts+'/'+player.maxHearts+')'}
+ else if(player.maxHearts<6){player.maxHearts++;player.hearts++;label='Coração extra! +1 ♥ ('+player.hearts+'/'+player.maxHearts+')'}
+ else{score+=60;label='Corações cheios (6/6): +60 pontos no lugar do ♥'}
+ burst(player.x+19,player.y-18,'#ff7b73',30);floater(player.x-8,player.y-34,'+1 ♥','#ff7b73');updateHUD();return label}
+function quizReward(){const pool=['municao','velocidade','escudo','estrelas','arma','municao','arma','estrelas'];
  const kind=pool[Math.floor(Math.random()*pool.length)];let label='';
- if(kind==='vida'){if(player.hearts<(player.maxHearts||4)){player.hearts++;label='+1 ♥ de vida'}else if(player.maxHearts<6){player.maxHearts++;player.hearts++;label='Coração extra! +1 ♥'}else{score+=60;label='+60 pontos'}}
- else if(kind==='municao'){player.ammo+=8;label='+8 de munição'}
+ if(kind==='municao'){player.ammo+=8;label='+8 de munição'}
  else if(kind==='velocidade'){player.buff.speed=Math.max(player.buff.speed,15);label='Velocidade do azeite por 15s'}
  else if(kind==='escudo'){player.buff.shield=1;label='Escudo das tábuas'}
  else if(kind==='estrelas'){player.bonusStars=(player.bonusStars||0)+1;score+=80;label='★ Estrela da promessa +80'}
@@ -356,10 +360,10 @@ function quizReward(){const pool=['municao','velocidade','escudo','estrelas','ar
 function openBox(b){if(!b||b.opened||paused)return;b.opened=true;b.bounceT=.45;resetInputs();paused=true;
  const item=nextQuiz();
  const opts=shuffleArr(item.o.map((t,i)=>({t,ok:i===item.a})));
- sheet(`<h2>📦 Baú da Pergunta</h2><p style="font-size:12px">${item.ref} · acerte e ganhe um atributo surpresa</p><p><b>${item.q}</b></p><div class="row" style="flex-direction:column;align-items:stretch">${opts.map((o,i)=>`<button class="quizOpt ${i===1?'gold':i===2?'blue':''}" data-ok="${o.ok?1:0}">${o.t}</button>`).join('')}</div>`);
+ sheet(`<h2>📦 Baú da Pergunta</h2><p style="font-size:12px">${item.ref} · acerte e ganhe +1 ♥ de vida e um atributo surpresa</p><p><b>${item.q}</b></p><div class="row" style="flex-direction:column;align-items:stretch">${opts.map((o,i)=>`<button class="quizOpt ${i===1?'gold':i===2?'blue':''}" data-ok="${o.ok?1:0}">${o.t}</button>`).join('')}</div>`);
  document.querySelectorAll('.quizOpt').forEach(btn=>btn.onclick=()=>{
-   if(btn.dataset.ok==='1'){const label=quizReward();
-     sheet(`<h2>✓ Resposta certa!</h2><p>${item.ref}</p><p><b>Recompensa surpresa:</b> ${label}</p><div class="row"><button id="quizGo" class="gold">▶ Continuar</button></div>`);
+   if(btn.dataset.ok==='1'){const heartLabel=quizHeartReward();const label=quizReward();
+     sheet(`<h2>✓ Resposta certa!</h2><p>${item.ref}</p><p><b>♥ Vida:</b> ${heartLabel}</p><p><b>Recompensa surpresa:</b> ${label}</p><div class="row"><button id="quizGo" class="gold">▶ Continuar</button></div>`);
    }else{beep(.3,.2,'sawtooth',.05);
      sheet(`<h2>Quase!</h2><p>A resposta certa era <b>${item.o[item.a]}</b> (${item.ref}).</p><p>Sem recompensa desta vez — o próximo baú pode trazer.</p><div class="row"><button id="quizGo" class="gold">▶ Continuar</button></div>`);}
    $('quizGo').onclick=()=>{resetInputs();paused=false;hidePanel()};});}
@@ -753,5 +757,5 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 showMenu();requestAnimationFrame(loop);
 // test hooks
-window.__genesis37={resetInputs,activePointers,keyboardDown,refreshKeys,LEVELS,startLevel,action,shoot,jump,poseOf,get state(){return{levelIdx,L,player,camX,camY,score,unlocked,playing,paused,boarding,projectiles,enemyShots,shockwaves,inLevel,levelStarted,time}},update,winLevel,applyItem,hitEnemy,scrollsGot,bossAlive,starsGot,STORY,ITEMS,keys,ASSETS,showMenu,showVerse,hidePanel,openBox,quizReward,QUIZ,nextQuiz,heldDir,dropFromEnemy,get quizBag(){return quizBag},get quizLast(){return quizLast},coinsGot,coinsTotal,collected};window.__genesis36=window.__genesis37;window.__genesis35=window.__genesis37;window.__genesis34=window.__genesis37;window.__genesis33=window.__genesis37;window.__genesis32=window.__genesis37;window.__genesis31=window.__genesis37;window.__genesis30=window.__genesis37;
+window.__genesis38={resetInputs,activePointers,keyboardDown,refreshKeys,LEVELS,startLevel,action,shoot,jump,poseOf,get state(){return{levelIdx,L,player,camX,camY,score,unlocked,playing,paused,boarding,projectiles,enemyShots,shockwaves,inLevel,levelStarted,time}},update,winLevel,applyItem,hitEnemy,scrollsGot,bossAlive,starsGot,STORY,ITEMS,keys,ASSETS,showMenu,showVerse,hidePanel,openBox,quizReward,quizHeartReward,QUIZ,nextQuiz,heldDir,dropFromEnemy,get quizBag(){return quizBag},get quizLast(){return quizLast},coinsGot,coinsTotal,collected};window.__genesis37=window.__genesis38;window.__genesis36=window.__genesis38;window.__genesis35=window.__genesis38;window.__genesis34=window.__genesis38;window.__genesis33=window.__genesis38;window.__genesis32=window.__genesis38;window.__genesis31=window.__genesis38;window.__genesis30=window.__genesis38;
 </script></body></html>

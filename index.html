@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v23</title>
+<title>GÊNESIS — A Jornada do Princípio v24</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital@0;1&family=Nunito+Sans:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -2505,7 +2505,7 @@ function v23Objectives(){
   ['🐑 Rebanho',S.sheep>=3],
   ['🪨 Altar em ordem',!!v.altarDone],
   ['🧭 Rota atravessada',!!S.route],
-  ['⭐ Constelação',!!S.doneAbraao]];
+  ['⭐ Estrelas',!!S.doneAbraao]];
 }
 function v23ObjectiveCount(){return v23Objectives().filter(o=>o[1]).length;}
 function ensureLoNpc(){
@@ -2790,7 +2790,7 @@ function openRoutePanel23(){
  '<p>O mapa se cruza na placa: cânion ao norte, poços no meio, oásis ao sul. Dá para mudar de ideia nos cruzamentos, mas a travessia cobra conforme <b>carga, camelos, moral e previsão</b> ('+forecastText()+').</p>'+
  card('curta','🌑','Cânion (curta)','+45s, +80 ⭐ e pedra do altar · −2 odres, sombras ladras')+
  card('pocos','💧','Poços (estratégica)','água no caminho se garantiu um poço · sem poço, perde tempo na disputa')+
- card('longa','🌴','Oásis (longa)','+frutas e água · −35s do dia, rebanho espalha, constelação maior')+
+ card('longa','🌴','Oásis (longa)','+frutas e água · −35s do dia, rebanho espalha, noite para contar estrelas')+
  '<button id="close" class="ghost">Voltar e preparar melhor</button>');
  document.querySelectorAll('[data-route23]').forEach(b=>b.onclick=()=>{hidePanel();chooseRoute23(b.dataset.route23);});
  $('close').onclick=hidePanel;
@@ -3224,6 +3224,440 @@ drawWorld=function(){
  }
 };
 
+
+/* ===== v24: Abraão bonito e legível; estrelas grandes, sem constelação =====
+   Mantém as decisões (plano, rotas, poços, Ló, caravana, altar, água/tempo),
+   mas tira a memória de sequência: à noite é só tocar nas estrelas grandes.
+   Mapa com lugares separados, rotas nomeadas e recursos agrupados por zona. */
+const V24_STARS=[[240,190],[430,300],[610,175],[790,285],[960,180],[1130,300],[1310,185],[1490,295],[1670,190],[330,470],[700,455],[1050,465],[1400,450],[1720,470]];
+const V24_ORIG_NODES=TREES.concat(ROCKS,BUSHES).map(n=>({n,x:n.x,y:n.y,kind:n.kind}));
+function v24RestoreNodes(){V24_ORIG_NODES.forEach(o=>{o.n.x=o.x;o.n.y=o.y;if(o.kind)o.n.kind=o.kind;});}
+function v24ArrangeDesert(){
+  const treeSpots=[
+    [1320,620,'palmeira'],[1390,820,'frutifera'],[1580,620,'palmeira'],[1660,820,'frutifera'],[1490,880,'palmeira'],[1280,760,'frutifera'],
+    [180,650,'palmeira'],[250,900,'frutifera'],[560,820,'oliveira'],[720,760,'figueira'],[880,650,'oliveira'],[760,390,'figueira'],
+    [920,760,'oliveira'],[1180,650,'palmeira'],[1240,430,'oliveira'],[430,430,'figueira'],[240,430,'oliveira'],[620,300,'figueira']];
+  TREES.forEach((t,i)=>{
+    if(i<treeSpots.length){t.x=treeSpots[i][0];t.y=treeSpots[i][1];t.kind=treeSpots[i][2];t.grow=1;t.respawn=0;}
+    else{t.respawn=9999;t.grow=0;}
+  });
+  const rockSpots=[[930,210],[1030,330],[1210,190],[1300,360],[1400,220],[1470,430],[1640,430],[1720,250],[850,300],[760,520],[1180,790],[1360,560]];
+  ROCKS.forEach((r,i)=>{const s=rockSpots[i%rockSpots.length];r.x=s[0];r.y=s[1];r.grow=1;r.respawn=0;});
+  const bushSpots=[[520,930],[700,940],[900,850],[980,690],[1160,820],[1280,900],[620,500],[820,610],[1080,610],[1420,920],[300,560],[1700,650],[560,650],[1240,540]];
+  BUSHES.forEach((b,i)=>{const s=bushSpots[i%bushSpots.length];b.x=s[0];b.y=s[1];b.grow=1;b.respawn=0;});
+}
+function v24Stars(){
+  desertStars=V24_STARS.map((s,i)=>({id:i,x:s[0],y:s[1],r:30+(i%3)*4,p:i*1.37}));
+  if(S&&S.v23&&S.v23.constellation){
+    S.v23.constellation={seq:[],idx:0,phase:'free',showT:0,shown:0,mistakes:0,seqGot:[]};
+  }
+}
+/* Neutraliza a rotina antiga em qualquer caminho (setup, quest e update). */
+initConstellation=function(){v24Stars();};
+const _setupAbraao24=setupAbraao;
+setupAbraao=function(announce){
+  _setupAbraao24(announce);
+  v24ArrangeDesert();v24Stars();
+  if(S&&S.aq>=5)S.weather='noite';
+  save();refreshHUD();
+};
+const _setupNoah24=setupNoah;
+setupNoah=function(announce){v24RestoreNodes();_setupNoah24(announce);};
+const _startGame24=startGame;
+startGame=function(state){
+  if(!state||state.chapter!==3)v24RestoreNodes();
+  _startGame24(state);
+  if(S&&S.chapter===3){v24ArrangeDesert();v24Stars();}
+};
+/* Estrela: toque direto conta, em qualquer ordem. Sem sequência/memória. */
+collectStar=function(st){
+  if(!S||S.chapter!==3||S.aq!==5||!st||S.starsGot.includes(st.id))return false;
+  S.starsGot.push(st.id);S.starsCount=S.starsGot.length;S.pts+=15;gainXP(6);
+  floater(st.x,st.y-48,'⭐ '+S.starsCount+'/10','#ffe9b0');
+  burst(st.x,st.y,'#ffd95e',18);SFX.animal();
+  if(S.starsCount===5)toast('⭐ Cinco estrelas... a promessa é maior que a contagem!');
+  else if(S.starsCount<10)toast('⭐ Estrela contada: '+S.starsCount+'/10 — toque em outra estrela grande');
+  save();refreshHUD();
+  if(S.starsCount>=10)completeAbraaoQuest();
+  return true;
+};
+collectStar23=function(st){return collectStar(st);};
+const _pickTarget24=pickTarget;
+pickTarget=function(wx,wy){
+  if(S&&S.chapter===3&&S.aq===5){
+    let best=null,bd=1e9;
+    desertStars.forEach(st=>{
+      if(S.starsGot.includes(st.id))return;
+      const d=Math.hypot(wx-st.x,wy-st.y);
+      if(d<118&&d<bd){bd=d;best=st;}
+    });
+    if(best)return{type:'star',ref:best,x:best.x,y:best.y};
+  }
+  return _pickTarget24(wx,wy);
+};
+const _setTarget24=setTarget;
+setTarget=function(t){
+  if(t&&t.type==='star'&&S&&S.chapter===3&&S.aq===5){
+    clearTarget();collectStar(t.ref);return;
+  }
+  _setTarget24(t);
+};
+const _performTarget24=performTarget;
+performTarget=function(dt){
+  if(targetAction&&targetAction.type==='star'&&S&&S.chapter===3&&S.aq===5){
+    const st=targetAction.ref;clearTarget();collectStar(st);return[0,0];
+  }
+  return _performTarget24(dt);
+};
+/* Objetivo curto e direto. */
+const _objective24=objective;
+objective=function(){
+  if(!S||S.chapter!==3)return _objective24();
+  if(S.doneAbraao)return['⭐ A promessa foi contada!','Abraão olhou para o céu e creu.'];
+  const q=ABRAAO_QUESTS[S.aq];if(!q)return['⭐ Abraão e a Promessa',''];
+  const v=ensureV23();
+  if(S.aq===5)return['🌙 Conte 10 estrelas','Toque nas estrelas grandes · '+S.starsCount+'/10 · '+Math.ceil(Math.max(0,S.nightTime||0))+'s'];
+  if(S.aq===3)return['🐑 Reúna o rebanho','Ovelhas '+S.sheep+'/3 · comece pela líder 👑'];
+  if(S.aq===2)return['🧭 Escolha a rota na placa','Cânion rápido · poços estratégico · oásis seguro'];
+  if(S.aq===4&&!v.altarDone){
+    const st=altarStepCost();
+    return['🪨 Levante o altar','Etapa '+(v.altarStep+1)+'/5: '+(st?st.icon+' '+st.label:'pronto')];
+  }
+  return['🏜️ '+q.t,costText(q.cost)+' · água '+(S.inv.water||0)+'/'+waterCap()];
+};
+/* Painel de estratégia enxuto: status + 4 decisões, sem parede de texto. */
+const _strategyHTML24=strategyHTML;
+strategyHTML=function(){
+  if(!S||S.chapter!==3)return _strategyHTML24();
+  const v=ensureV23(),objs=v23Objectives();
+  const done=objs.filter(o=>o[1]).length;
+  return '<div class="dscard"><span class="tag">🏜️ DESERTO — DECISÕES</span>'+
+  '<p><b>'+done+'/8 objetivos</b> · 🍎 '+Math.round(v.hunger)+' · 🏺 '+Math.round(v.thirst)+
+  ' · 🐫 '+Math.round(camelAvg())+'% · carga '+(loadBalanced()?'⚖️ equilibrada':'⚠️ torta')+'</p>'+
+  '<p>'+objs.map(o=>(o[1]?'✅ ':'⬜ ')+o[0].replace('Constelação','Estrelas')).join(' · ')+'</p>'+
+  '<div class="btnrow"><button class="sec" id="v24-caravan">🐫 Caravana</button>'+
+  '<button class="sec" id="v24-lo">🤝 Ló</button></div>'+
+  '<div class="btnrow"><button class="ghost" id="v24-eat">🍎 Comer</button>'+
+  '<button class="ghost" id="v24-drink">🏺 Beber</button></div>'+
+  '<small>Água: oásis e poços. Rota, carga e decisão com Ló mudam o risco da travessia.</small></div>';
+};
+const _bindStrategy24=bindStrategy;
+bindStrategy=function(){
+  _bindStrategy24();
+  const c=$('v24-caravan');if(c)c.onclick=openCaravanPanel;
+  const l=$('v24-lo');if(l)l.onclick=openLoPanel;
+  const e=$('v24-eat');if(e)e.onclick=()=>{eatFruit23();openQuests();};
+  const d=$('v24-drink');if(d)d.onclick=()=>{drinkWater23();openQuests();};
+};
+/* Painéis curtos, mantendo as escolhas. */
+openCaravanPanel=function(){
+  const v=ensureV23();
+  const cond=i=>Math.round((v.camels[i].energy+v.camels[i].hunger+v.camels[i].thirst)/3);
+  showPanel('<h2>🐫 Caravana</h2>'+
+  '<p>Camelo A: <b>'+v.loadA+'%</b> da carga · condição '+cond(0)+'%<br>'+
+  'Camelo B: <b>'+(100-v.loadA)+'%</b> da carga · condição '+cond(1)+'%</p>'+
+  '<p>'+(loadBalanced()?'⚖️ Carga equilibrada.':'⚠️ Carga torta: equilibre para 45–55% em cada camelo.')+'</p>'+
+  '<div class="btnrow"><button class="sec" id="load-a">⬅️ Mais carga no A</button>'+
+  '<button class="sec" id="load-b">Mais carga no B ➡️</button></div>'+
+  '<h3>Tipo de carga'+(v.loadout?' · '+v.loadout:'')+'</h3>'+
+  '<div class="btnrow"><button class="'+(v.loadout==='leve'?'success':'sec')+'" data-loadout="leve">🎒 Leve</button>'+
+  '<button class="'+(v.loadout==='equilibrada'?'success':'sec')+'" data-loadout="equilibrada">⚖️ Equilibrada</button>'+
+  '<button class="'+(v.loadout==='pesada'?'success':'sec')+'" data-loadout="pesada">🧱 Pesada</button></div>'+
+  '<div class="btnrow"><button class="ghost" id="camel-food">🍎 Alimentar (2)</button>'+
+  '<button class="ghost" id="camel-water">🏺 Água (2)</button>'+
+  '<button class="ghost" id="camel-rest">⛺ Descansar</button></div>'+
+  '<button id="close" class="success">Voltar ao deserto</button>');
+  $('load-a').onclick=()=>{shiftLoad(1);openCaravanPanel();};
+  $('load-b').onclick=()=>{shiftLoad(-1);openCaravanPanel();};
+  document.querySelectorAll('[data-loadout]').forEach(b=>b.onclick=()=>{chooseLoadout(b.dataset.loadout);openCaravanPanel();});
+  $('camel-food').onclick=()=>{careCamels('food');openCaravanPanel();};
+  $('camel-water').onclick=()=>{careCamels('water');openCaravanPanel();};
+  $('camel-rest').onclick=()=>{careCamels('rest');openCaravanPanel();};
+  $('close').onclick=hidePanel;
+};
+openLoPanel=function(){
+  const v=ensureV23();
+  if(v.loDone){
+    showPanel('<h2>🤝 Ló</h2><p>Decisão tomada: <b>'+v.lo+'</b>. Ló segue para a campina do Jordão.</p>'+
+    '<div class="verse">“Não haja contenda entre mim e ti... porque somos irmãos.” — Gênesis 13:8</div>'+
+    '<button id="close" class="success">Voltar</button>');
+    $('close').onclick=hidePanel;return;
+  }
+  showPanel('<h2>🤝 Separação de Ló</h2><p>Os rebanhos cresceram e os pastores disputam os poços. O que fazer?</p>'+
+  '<button class="success" id="lo-generous">🎁 Dar 4 🍎 + 2 🏺 a Ló<br><small>poço do Jordão aberto · ovelhas calmas · +80 ⭐</small></button>'+
+  '<button class="sec" id="lo-negotiate">🪵 Negociar com 4 🪵 + 2 🪢<br><small>dois poços acessíveis · −30s do dia</small></button>'+
+  '<button class="danger" id="lo-guard">🧱 Guardar tudo<br><small>poços disputados · ovelhas agitadas</small></button>'+
+  '<button id="close" class="ghost">Pensar mais um pouco</button>');
+  $('lo-generous').onclick=()=>decideLo('generoso');
+  $('lo-negotiate').onclick=()=>decideLo('negociado');
+  $('lo-guard').onclick=()=>decideLo('guardado');
+  $('close').onclick=hidePanel;
+};
+openRoutePanel23=function(){
+  const v=ensureV23();
+  const card=(route,icon,title,desc,cls)=>{
+    const tc=travelConsequences(route);
+    return '<button class="'+cls+'" data-route24="'+route+'">'+icon+' '+title+
+    '<br><small>'+desc+' · risco '+tc.risk+'%</small></button>';
+  };
+  showPanel('<h2>🧭 Escolha a rota</h2>'+
+  '<p>Carga '+(loadBalanced()?'⚖️ equilibrada':'⚠️ torta')+' · camelos '+Math.round(camelAvg())+
+  '% · previsão: '+forecastText()+'</p>'+
+  card('curta','🌑','Cânion — curta','+45s e +80 ⭐ · sombras e −2 odres','danger')+
+  card('pocos','💧','Poços — estratégica','água no caminho se garantiu um poço','sec')+
+  card('longa','🌴','Oásis — longa','+frutas e água · −35s e rebanho espalha','success')+
+  '<button id="close" class="ghost">Preparar melhor antes</button>');
+  document.querySelectorAll('[data-route24]').forEach(b=>b.onclick=()=>{hidePanel();chooseRoute23(b.dataset.route24);});
+  $('close').onclick=hidePanel;
+};
+chooseRoutePanel=function(){openRoutePanel23();};
+/* ---------- desenho do deserto v24 ---------- */
+function v24Label(x,y,text,fill){
+  ctx.font='900 17px Nunito Sans,system-ui';ctx.textAlign='center';
+  const w=ctx.measureText(text).width+28;
+  ctx.fillStyle='rgba(12,24,39,.88)';rr(x-w/2,y-17,w,34,17);ctx.fill();
+  ctx.strokeStyle=fill||'#D5A64A';ctx.lineWidth=2;rr(x-w/2,y-17,w,34,17);ctx.stroke();
+  ctx.fillStyle='#F4F1E8';ctx.fillText(text,x,y+6);
+}
+function v24Path(points,color,width){
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(122,77,28,.42)';ctx.lineWidth=width+14;ctx.setLineDash([]);
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  ctx.strokeStyle='rgba(246,223,168,.92)';ctx.lineWidth=width;
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=5;ctx.setLineDash([3,24]);
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  ctx.setLineDash([]);
+}
+function v24Tent(x,y,s,color,dark){
+  ellipse(x,y+38*s,100*s,20*s,'rgba(90,55,20,.28)');
+  ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(x-92*s,y+38*s);ctx.lineTo(x,y-88*s);ctx.lineTo(x+92*s,y+38*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.20)';ctx.beginPath();
+  ctx.moveTo(x,y-88*s);ctx.lineTo(x+92*s,y+38*s);ctx.lineTo(x+18*s,y+38*s);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,243,214,.75)';ctx.lineWidth=4*s;
+  ctx.beginPath();ctx.moveTo(x-58*s,y-22*s);ctx.lineTo(x+58*s,y-22*s);ctx.stroke();
+  ctx.fillStyle=dark;ctx.beginPath();
+  ctx.moveTo(x-25*s,y+38*s);ctx.lineTo(x,y-30*s);ctx.lineTo(x+25*s,y+38*s);ctx.closePath();ctx.fill();
+}
+function v24Well(pos,key,label){
+  const v=ensureV23(),w=v.wells[key];
+  ellipse(pos.x,pos.y+34,104,28,'rgba(90,55,20,.30)');
+  ellipse(pos.x,pos.y+14,88,38,'rgba(66,122,85,.58)');
+  ctx.fillStyle='#8d9aa5';ellipse(pos.x,pos.y+8,70,34,'#8d9aa5');
+  ellipse(pos.x,pos.y,56,26,w.charges>0?'#2f9fd8':'#8a6a42');
+  ellipse(pos.x-14,pos.y-5,24,9,'rgba(255,255,255,.45)');
+  ctx.strokeStyle='#6b4218';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(pos.x-58,pos.y+24);ctx.lineTo(pos.x-58,pos.y-54);
+  ctx.moveTo(pos.x+58,pos.y+24);ctx.lineTo(pos.x+58,pos.y-54);
+  ctx.moveTo(pos.x-68,pos.y-54);ctx.lineTo(pos.x+68,pos.y-54);ctx.stroke();
+  ctx.strokeStyle='#795334';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(pos.x,pos.y-54);ctx.lineTo(pos.x,pos.y-10);ctx.stroke();
+  ellipse(pos.x,pos.y-2,14,17,'#a06a2c');
+  v24Label(pos.x,pos.y+78,label+' · '+(w.access==='aberto'?'✅ '+w.charges:'⚔️ disputado'),'#5299C5');
+}
+drawDesertBase=function(){
+  const night=S.aq>=5;
+  const sand=ctx.createLinearGradient(0,0,0,WORLD.h);
+  if(night){sand.addColorStop(0,'#26304f');sand.addColorStop(.55,'#4a4258');sand.addColorStop(1,'#6b563c');}
+  else{sand.addColorStop(0,'#f8e3ae');sand.addColorStop(.55,'#f0cf8d');sand.addColorStop(1,'#dda95e');}
+  ctx.fillStyle=sand;ctx.fillRect(0,0,WORLD.w,WORLD.h);
+  /* dunas grandes, poucas e com luz/sombra */
+  const dunes=[[260,250,360,74],[760,180,430,84],[1320,170,460,88],[420,560,390,76],[1120,560,430,80],[1640,560,360,74],[300,930,430,78],[900,960,480,82],[1560,940,420,76]];
+  dunes.forEach((d,i)=>{
+    ellipse(d[0],d[1]+18,d[2],d[3],night?'rgba(12,24,39,.28)':'rgba(190,128,55,.28)');
+    ellipse(d[0]-34,d[1]-12,d[2]*.82,d[3]*.72,night?'rgba(233,217,181,.13)':'rgba(255,242,196,.52)');
+    ctx.strokeStyle=night?'rgba(233,217,181,.20)':'rgba(166,95,67,.30)';ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(d[0],d[1],d[2]*.72,d[3]*.58,0,Math.PI*1.08,Math.PI*1.82);ctx.stroke();
+  });
+  /* cânion norte: paredões em camadas */
+  const rock=night?'#4a3b4a':'#b96f45',rock2=night?'#5d4a55':'#d18a55',rock3=night?'#382c3c':'#8f4f30';
+  [[850,118,300,120],[1120,92,360,140],[1390,118,320,124]].forEach(r=>{
+    ctx.fillStyle=rock3;rr(r[0]-r[2]/2,r[1]-r[3]/2+18,r[2],r[3],34);ctx.fill();
+    ctx.fillStyle=rock;rr(r[0]-r[2]/2,r[1]-r[3]/2,r[2],r[3],34);ctx.fill();
+    ctx.fillStyle=rock2;rr(r[0]-r[2]/2+18,r[1]-r[3]/2+14,r[2]-36,34,18);ctx.fill();
+    ctx.strokeStyle='rgba(90,45,25,.35)';ctx.lineWidth=4;
+    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(r[0]-r[2]/2+24,r[1]-r[3]/2+i*30);ctx.lineTo(r[0]+r[2]/2-24,r[1]-r[3]/2+i*30-8);ctx.stroke();}
+  });
+  /* rotas claras */
+  v24Path([[CARAVAN.x,CARAVAN.y+70],[SIGNPOST.x,SIGNPOST.y+46],[WELL_N.x,WELL_N.y+72],[ALTAR3.x-70,ALTAR3.y+92]],'#C6534D',30);
+  v24Path([[SIGNPOST.x,SIGNPOST.y+46],[WELL_S.x,WELL_S.y-40],[OASIS.x-120,OASIS.y+30],[ALTAR3.x+30,ALTAR3.y+110]],'#5299C5',30);
+  v24Path([[CARAVAN.x,CARAVAN.y+84],[LO_POS.x,LO_POS.y-30],[WELL_S.x-70,WELL_S.y+30]],'#A65F43',24);
+  v24Label(1040,405,'🌑 cânion · rota curta','#C6534D');
+  v24Label(1120,700,'💧 poços · rota estratégica','#5299C5');
+  v24Label(1320,845,'🌴 oásis · rota longa','#55A875');
+  /* acampamento de Abraão */
+  ellipse(390,845,300,92,'rgba(122,77,28,.20)');
+  v24Tent(TENT.x,TENT.y,1,'#b3542e','#4a2410');
+  v24Tent(TENT.x+205,TENT.y+34,.72,'#c96a35','#4a2410');
+  const fl=1+Math.sin(time*9)*.16;
+  ellipse(TENT.x+112,TENT.y+34,28,9,'rgba(0,0,0,.20)');
+  ctx.strokeStyle='#6b4218';ctx.lineWidth=6;ctx.beginPath();
+  ctx.moveTo(TENT.x+92,TENT.y+38);ctx.lineTo(TENT.x+132,TENT.y+27);
+  ctx.moveTo(TENT.x+132,TENT.y+38);ctx.lineTo(TENT.x+92,TENT.y+27);ctx.stroke();
+  ellipse(TENT.x+112,TENT.y+10,12*fl,21*fl,'#ff9f1a');
+  ellipse(TENT.x+112,TENT.y+16,7*fl,12*fl,'#ffd95e');
+  v24Label(390,930,'⛺ acampamento de Abraão');
+  /* caravana */
+  ellipse(CARAVAN.x,CARAVAN.y+82,225,42,'rgba(122,77,28,.24)');
+  [[-160,34],[158,46],[0,76]].forEach(o=>{
+    ctx.fillStyle='#a06a2c';rr(CARAVAN.x+o[0]-34,CARAVAN.y+o[1]-27,68,46,9);ctx.fill();
+    ctx.strokeStyle='#6b4218';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(CARAVAN.x+o[0]-34,CARAVAN.y+o[1]-4);ctx.lineTo(CARAVAN.x+o[0]+34,CARAVAN.y+o[1]-4);ctx.stroke();
+    ellipse(CARAVAN.x+o[0]+48,CARAVAN.y+o[1]+5,14,19,'#795334');
+  });
+  v24Label(CARAVAN.x,CARAVAN.y+142,'🐫 caravana · toque para equilibrar');
+  /* Ló */
+  v24Tent(LO_POS.x,LO_POS.y,.9,'#7c5a8a','#3d2747');
+  v24Label(LO_POS.x,LO_POS.y+82,'⛺ Ló · decisão dos poços','#c39bff');
+  /* placa central com três direções */
+  ellipse(SIGNPOST.x,SIGNPOST.y+42,48,13,'rgba(90,55,20,.30)');
+  ctx.fillStyle='#6b4218';rr(SIGNPOST.x-7,SIGNPOST.y-70,14,112,5);ctx.fill();
+  ctx.fillStyle='#a06a2c';rr(SIGNPOST.x-104,SIGNPOST.y-112,208,38,9);ctx.fill();
+  ctx.fillStyle='#fff3d6';ctx.font='900 17px Nunito Sans,system-ui';ctx.textAlign='center';
+  ctx.fillText('🧭 escolha a rota',SIGNPOST.x,SIGNPOST.y-87);
+  ctx.fillStyle='#8a5a24';rr(SIGNPOST.x-92,SIGNPOST.y-68,184,32,8);ctx.fill();
+  ctx.fillStyle='#fff3d6';ctx.font='900 14px Nunito Sans,system-ui';
+  ctx.fillText('cânion ↑ · poços ↓ · oásis →',SIGNPOST.x,SIGNPOST.y-47);
+  /* poços */
+  v24Well(WELL_N,'norte','🕳️ poço do cânion');
+  v24Well(WELL_S,'sul','💧 poço do Jordão');
+  /* oásis */
+  ellipse(OASIS.x,OASIS.y+24,250,104,'rgba(37,75,57,.58)');
+  ellipse(OASIS.x,OASIS.y+12,228,90,'rgba(85,168,117,.58)');
+  const pond=ctx.createRadialGradient(OASIS.x-40,OASIS.y-18,20,OASIS.x,OASIS.y,210);
+  pond.addColorStop(0,'#a5e3ff');pond.addColorStop(.55,'#38b6e8');pond.addColorStop(1,'#1479b8');
+  ellipse(OASIS.x,OASIS.y,205,76,pond);
+  ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=3;
+  for(let i=0;i<4;i++){
+    ctx.beginPath();
+    ctx.ellipse(OASIS.x,OASIS.y,58+i*38+Math.sin(time*2+i)*5,20+i*12,0,.25,2.75);
+    ctx.stroke();
+  }
+  v24Label(OASIS.x,OASIS.y+122,'🌴 oásis · toque para encher odres','#55A875');
+  /* altar em colina com terraços */
+  ellipse(ALTAR3.x,ALTAR3.y+104,250,48,'rgba(90,55,20,.30)');
+  ellipse(ALTAR3.x,ALTAR3.y+76,222,66,night?'rgba(90,80,105,.62)':'rgba(196,138,62,.56)');
+  ellipse(ALTAR3.x,ALTAR3.y+46,178,52,night?'rgba(110,96,120,.62)':'rgba(217,164,92,.62)');
+  ctx.fillStyle='#8d9aa5';rr(ALTAR3.x-98,ALTAR3.y+16,196,46,10);ctx.fill();
+  ctx.fillStyle='#aebac2';rr(ALTAR3.x-76,ALTAR3.y-20,152,42,9);ctx.fill();
+  const st=S.altarStage||0,v=ensureV23();
+  if(st>=2||v.altarDone||S.aq>=5){
+    ctx.fillStyle='#c3ced6';rr(ALTAR3.x-52,ALTAR3.y-54,104,40,9);ctx.fill();
+    ctx.strokeStyle='#6b4218';ctx.lineWidth=7;ctx.beginPath();
+    ctx.moveTo(ALTAR3.x-36,ALTAR3.y-58);ctx.lineTo(ALTAR3.x+36,ALTAR3.y-70);
+    ctx.moveTo(ALTAR3.x+36,ALTAR3.y-58);ctx.lineTo(ALTAR3.x-36,ALTAR3.y-70);ctx.stroke();
+    ellipse(ALTAR3.x,ALTAR3.y-90,14*fl,23*fl,'#ff9f1a');
+    ellipse(ALTAR3.x,ALTAR3.y-83,8*fl,14*fl,'#ffd95e');
+  }else{
+    ctx.strokeStyle='rgba(255,243,214,.85)';ctx.lineWidth=3;ctx.setLineDash([9,8]);
+    rr(ALTAR3.x-52,ALTAR3.y-54,104,40,9);ctx.stroke();ctx.setLineDash([]);
+  }
+  v24Label(ALTAR3.x,ALTAR3.y+138,'🪨 altar da promessa');
+  /* poucos detalhes, sem poluir */
+  ctx.strokeStyle=night?'rgba(233,217,181,.34)':'rgba(150,105,55,.52)';ctx.lineWidth=2;
+  [[180,300],[520,650],[900,900],[1260,300],[1740,760],[700,120]].forEach(p=>{
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-7,p[1]-13);
+    ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+2,p[1]-16);
+    ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+9,p[1]-11);ctx.stroke();
+  });
+};
+function v24DrawStars(){
+  if(!S||S.chapter!==3||S.aq<5)return;
+  const sc=viewScale();
+  ctx.save();ctx.scale(sc,sc);ctx.translate(-cam.x,-cam.y);
+  desertStars.forEach(st=>{
+    const got=S.starsGot.includes(st.id);
+    const tw=.82+.18*Math.sin(time*3.2+st.p);
+    const r=st.r*(got?.72:tw);
+    ctx.save();ctx.translate(st.x,st.y);
+    if(!got){
+      const glow=ctx.createRadialGradient(0,0,2,0,0,r*2.5);
+      glow.addColorStop(0,'rgba(255,233,176,.85)');
+      glow.addColorStop(.45,'rgba(255,217,94,.34)');
+      glow.addColorStop(1,'rgba(255,217,94,0)');
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*2.5,0,6.29);ctx.fill();
+      ctx.strokeStyle='rgba(255,233,176,.95)';ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(0,0,r+16+Math.sin(time*4+st.p)*4,0,6.29);ctx.stroke();
+    }
+    ctx.globalAlpha=got?.34:1;
+    ctx.fillStyle=got?'#9fd3ef':'#ffd95e';
+    ctx.strokeStyle=got?'#d9f2ff':'#fff3d6';ctx.lineWidth=3;
+    ctx.beginPath();
+    for(let i=0;i<10;i++){
+      const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.46:r;
+      i?ctx.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2):ctx.moveTo(Math.cos(a)*rr2,Math.sin(a)*rr2);
+    }
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+/* Usa a cadeia até v21 (visibilidade do Peregrino) e desenha só o necessário:
+   sem rotas duplicadas, sem barras sobre camelos, sem constelação. */
+drawWorld=function(){
+  _drawWorld23();
+  if(!S||S.chapter!==3)return;
+  const v=ensureV23(),sc=viewScale();
+  ctx.save();ctx.scale(sc,sc);ctx.translate(-cam.x,-cam.y);
+  ctx.font='900 17px Nunito Sans,system-ui';ctx.textAlign='center';
+  animals.forEach(a=>{
+    if(a.sp!=='cordeiro')return;
+    if(a.leader&&a.state==='wild')v24Label(a.x,a.y-86,'👑 ovelha líder','#D5A64A');
+    else if(a.state==='thirsty')v24Label(a.x,a.y-86,'🏺 sede!','#C6534D');
+  });
+  ctx.restore();
+  v24DrawStars();
+  if(S.weather==='areia'&&S.aq<5&&!meta.settings.reduceMotion){
+    ctx.fillStyle='rgba(217,164,65,.24)';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(246,223,168,.72)';ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<80;i++){
+      const x=(i*151+time*760)%(W+80)-40,y=(i*83+time*120)%H;
+      ctx.moveTo(x,y);ctx.lineTo(x+34,y+5);
+    }
+    ctx.stroke();
+    ctx.fillStyle='rgba(12,24,39,.88)';rr(W/2-190,76,380,34,17);ctx.fill();
+    ctx.fillStyle='#F4F1E8';ctx.font='900 15px Nunito Sans,system-ui';ctx.textAlign='center';
+    ctx.fillText(v.shelter?'⛺ Abrigado da tempestade':'💨 Tempestade de areia — busque abrigo!',W/2,98);
+  }
+};
+/* Minimapa do deserto limpo: areia, 3 rotas e lugares. */
+const _drawMinimap24=drawMinimap;
+drawMinimap=function(){
+  if(!S||S.chapter!==3){_drawMinimap24();return;}
+  const mm=$('minimap');if(!mm)return;
+  const c=mm.getContext('2d'),w=mm.width,h=mm.height;
+  const X=x=>x/WORLD.w*w,Y=y=>y/WORLD.h*h;
+  c.fillStyle=S.aq>=5?'#14283B':'#eccd8d';c.fillRect(0,0,w,h);
+  const line=(pts,col)=>{c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.beginPath();
+    pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();};
+  line([[CARAVAN.x,CARAVAN.y],[SIGNPOST.x,SIGNPOST.y],[WELL_N.x,WELL_N.y],[ALTAR3.x,ALTAR3.y]],'#C6534D');
+  line([[SIGNPOST.x,SIGNPOST.y],[WELL_S.x,WELL_S.y],[OASIS.x,OASIS.y],[ALTAR3.x,ALTAR3.y]],'#5299C5');
+  const dot=(x,y,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Y(y),r,0,6.29);c.fill();
+    c.strokeStyle='#fff';c.lineWidth=2;c.stroke();};
+  dot(TENT.x,TENT.y,'#A65F43',7);dot(CARAVAN.x,CARAVAN.y,'#D5A64A',7);
+  dot(LO_POS.x,LO_POS.y,'#7c5a8a',6);dot(WELL_N.x,WELL_N.y,'#5299C5',6);
+  dot(WELL_S.x,WELL_S.y,'#5299C5',6);dot(OASIS.x,OASIS.y,'#55A875',8);
+  dot(ALTAR3.x,ALTAR3.y,'#795334',7);
+  animals.forEach(a=>{if(a.state==='wild'||a.state==='follow')dot(a.x,a.y,'#fff',4);});
+  const t=objectiveTarget&&objectiveTarget();if(t)dot(t.x,t.y,'#ffd95e',7);
+  dot(P.x,P.y,'#F4F1E8',7);
+  c.strokeStyle='#14283B';c.lineWidth=3;c.beginPath();c.arc(X(P.x),Y(P.y),10,0,6.29);c.stroke();
+  c.fillStyle=S.aq>=5?'#F4F1E8':'#4a2f0d';c.font='900 16px Nunito Sans,system-ui';
+  c.fillText('Deserto',8,20);
+};
+/* HUD inferior curta no deserto. */
+const _refreshHUD24=refreshHUD;
+refreshHUD=function(){
+  _refreshHUD24();
+  if(S&&S.chapter===3){
+    const v=ensureV23(),pr=$('pairs');
+    pr.style.display='block';
+    pr.innerHTML=(S.aq>=5?'⭐ Estrelas '+S.starsCount+'/10':'🎯 '+v23ObjectiveCount()+'/8 objetivos')+
+      ' · 🏺 '+S.inv.water+'/'+waterCap()+' · 🐑 '+S.sheep+'/3';
+  }
+};
+
 /* ---------- laço ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);drawWorld();requestAnimationFrame(frame);}
@@ -3233,5 +3667,5 @@ applySettings();openMenu();refreshHUD();requestAnimationFrame(frame);
 window.GENESIS_TEST={get S(){return S;},get meta(){return meta;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,applySettings,openBible,openSettings,xpInfo,gainXP,drawMinimap,diffTimer,openJourney,openIntro,buySkill,skillPoints,skillRank,league,newExpedition,expeditionAdd,checkAchievements,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
  drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},safeRect,ensurePlayerVisible,playerScreen,animalPhase,loseAbraao,contractStatus,EXTRA_QUESTIONS_NOE,EXTRA_QUESTIONS_ABRAAO,ensureV23,v23Objectives,v23ObjectiveCount,openCaravanPanel,openLoPanel,decideLo,openWellPanel,fillWell,deliverAltar23,chooseRoute23,travelConsequences,collectStar23,simulateAbraaoStrategy,spawnDesertSheep,shiftLoad,chooseLoadout,careCamels,eatFruit23,drinkWater23,WELL_N,WELL_S,LO_POS,ALTAR_STEPS,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
+ setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},safeRect,ensurePlayerVisible,playerScreen,animalPhase,loseAbraao,contractStatus,EXTRA_QUESTIONS_NOE,EXTRA_QUESTIONS_ABRAAO,ensureV23,v23Objectives,v23ObjectiveCount,openCaravanPanel,openLoPanel,decideLo,openWellPanel,fillWell,deliverAltar23,chooseRoute23,travelConsequences,collectStar23,simulateAbraaoStrategy,v24Stars,v24ArrangeDesert,spawnDesertSheep,shiftLoad,chooseLoadout,careCamels,eatFruit23,drinkWater23,WELL_N,WELL_S,LO_POS,ALTAR_STEPS,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>

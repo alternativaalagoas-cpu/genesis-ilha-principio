@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v21</title>
+<title>GÊNESIS — A Jornada do Princípio v22</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital@0;1&family=Nunito+Sans:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -214,7 +214,7 @@ input{border-color:var(--dourado);background:#fffaf0;font-family:var(--font-ui)}
 <div id="questdots"></div>
 <canvas id="minimap" width="276" height="156" aria-label="Minimapa"></canvas>
 <div class="pill" id="weatherpill">🌤️ Calmaria</div>
-<div id="barwrap" style="position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:5"><div id="loadbar" title="Capacidade de carga"><div id="loadfill" style="width:0%"></div></div><div id="bar" style="position:static">
+<div id="barwrap" style="position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:5"><div id="loadbar" title="Peso carregado (só atrasa um pouco, nunca bloqueia)"><div id="loadfill" style="width:0%"></div></div><div id="bar" style="position:static">
  <div class="slot" id="slot-wood" title="Madeira"><span>🪵</span><small>Madeira</small><b>0</b></div>
  <div class="slot" id="slot-stone" title="Pedra"><span>🪨</span><small>Pedra</small><b>0</b></div>
  <div class="slot" id="slot-fiber" title="Corda"><span>🪢</span><small>Corda</small><b>0</b></div>
@@ -227,7 +227,7 @@ input{border-color:var(--dourado);background:#fffaf0;font-family:var(--font-ui)}
 </div>
 <script>
 "use strict";
-/* ================= GÊNESIS v21 — segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
+/* ================= GÊNESIS v22 — inventário sem limite; segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
    Mundo largo horizontal com câmera · animação 4 direções com
    pernas/braços distintos · coleta nas árvores visíveis do cenário */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -395,7 +395,7 @@ function costText(c){const ic={wood:'🪵',stone:'🪨',fiber:'🪢',fruit:'🍎
 function canPay(c){return Object.keys(c).every(k=>(S.paid[k]||0)+S.inv[k]>=c[k]);}
 function pay(c){Object.keys(c).forEach(k=>{const need=c[k]-(S.paid[k]||0),give=Math.min(need,S.inv[k]);S.inv[k]-=give;S.paid[k]=(S.paid[k]||0)+give;});}
 function loadWeight(){return S.inv.wood+S.inv.stone*1.6+S.inv.fiber*.7+S.inv.fruit*.4;}
-function loadFactor(){const cap=S.up&&S.up.pack?34:22;return clamp(1-Math.max(0,loadWeight()-8)*(S.up&&S.up.pack?.008:.014),.62,1);}
+function loadFactor(){return clamp(1-Math.max(0,loadWeight()-14)*(S.up&&S.up.pack?.003:.006),.72,1);} /* peso só atrasa suave; inventário sem limite */
 function zoneBonus(kind,x,y){if(kind==='tree'&&x<760)return 1;if(kind==='rock'&&x>1250)return 1;if(kind==='bush'&&y>620)return 1;return 0;}
 function pairsGot(){return animals.filter(a=>a.state==='ark').length;}
 function missingPairs(){const m=SPECIES.map(sp=>{const n=animals.filter(a=>a.sp===sp[0]&&a.state==='ark').length;return n<2?sp[1]+' '+(2-n):null;}).filter(Boolean);return m.length?m.join(' '):'nenhum';}
@@ -456,7 +456,7 @@ function refreshHUD(){
  if(S.energy===undefined)S.energy=100;
  const xi=xpInfo();$('lvl').textContent='Nv '+xi.level+' · '+xi.xp+' XP';
  $('energyfill').style.width=clamp(S.energy,0,100)+'%';
- $('loadfill').style.width=clamp(loadWeight()/(S.up&&S.up.pack?34:22)*100,0,100)+'%';
+ $('loadfill').style.width=clamp(loadWeight()/60*100,0,100)+'%'; /* barra de peso, sem capacidade/bloqueio */
  $('weatherpill').textContent=WEATHER_LABEL[S.weather]||'🌤️ Calmaria';
  drawMinimap();
  const o=objective();$('objt').textContent=o[0];$('objs').textContent=o[1];
@@ -671,8 +671,8 @@ function questLogHTML(){
  '<b>⚒️ Melhorias (escolha: gastar material ou guardar tempo?)</b>'+
  upBtn('axe2','Machado de bronze','4🪨+2🪢','coleta +1 por golpe')+
  upBtn('boots','Sandálias leves','4🪢+3🍎','anda 18% mais rápido')+
- upBtn('pack','Mochila grande','3🪵+4🪢','peso atrasa bem menos')+
- '<p><b>Estratégia:</b> madeira rende mais no oeste, pedra no leste, corda no sul. Entregue aos poucos para andar leve, ou junte tudo e ande pesado. Só vence com a <b>arca pronta</b> e <b>todos os pares</b> a bordo.</p>'+
+ upBtn('pack','Alforje leve','3🪵+4🪢','peso atrasa ainda menos')+
+ '<p><b>Estratégia:</b> madeira rende mais no oeste, pedra no leste, corda no sul. Junte quanto quiser: peso só atrasa um pouco, nunca impede coletar. Só vence com a <b>arca pronta</b> e <b>todos os pares</b> a bordo.</p>'+
  '<div class="verse">“Faze para ti uma arca de madeira de gofer.” — Gênesis 6:14</div></div></div><button id="close">Voltar ao jogo</button>';
 }
 function openQuests(){showPanel(questLogHTML());$('close').onclick=hidePanel;
@@ -1717,19 +1717,19 @@ function drawMonster(m){
 
 /* ===== v20: dificuldade estratégica — pensar, não só coletar =====
    Plano com trade-off (travado no capítulo), previsão do clima justa,
-   mochila com limite, nós ricos/pobres escassos, contratos de risco à
+   inventário sem limite (peso suave), nós ricos/pobres escassos, contratos de risco à
    escolha, etapas em ordem livre, animais com comportamento próprio,
    sombras com padrão e contra-jogo, pergunta com aposta. */
 const PLANS={
  2:[['carpinteiro','🔨 Carpinteiro','+1 madeira por golpe e arca monta mais rápido','pedra e corda rendem −1'],
     ['pastor','🐾 Guardião dos pares','animais esperam +25s, seguem e embarcam mais rápido','madeira rende −1 (sem pressa na coleta)'],
-    ['vigia','🌦️ Vigia do céu','previsão exata de 2 climas, pergaminho rende +10s, sombras 20% lentas','mochila menor (capacidade −4)']],
+    ['vigia','🌦️ Vigia do céu','previsão exata de 2 climas, pergaminho rende +10s, sombras 20% lentas','madeira rende −1']],
  3:[['guia','🌴 Guia do oásis','odres até 10, calor gasta metade, beber rende mais','frutas rendem −1'],
     ['pastor3','🐑 Pastor do deserto','ovelhas não se espalham e seguem de 3 em 3','pedra rende −1'],
     ['construtor3','🪨 Construtor do altar','+1 pedra por golpe e altar pede menos madeira','água máxima só 4 odres']]};
 let wagerMode='seguro',contractOffers=null;
 function planDef(){const list=PLANS[S&&S.chapter]||[];return list.find(p=>p[0]===S.plan)||null;}
-function invCap(){let c=S.up&&S.up.pack?34:22;if(S.plan==='vigia')c-=4;return c;}
+function invCap(){return Infinity;} /* v22: sem limite de mochila */
 function waterCap(){return S.plan==='guia'?10:S.plan==='construtor3'?4:6;}
 function seededWeather(n){let sd=(S&&S.seedRun)||12345;const pool=S&&S.chapter===3?['sol','vento','calmo','sol','vento']:['chuva','vento','calmo','sol','nublado','tempestade','neblina'];
  const out=[];for(let i=0;i<n;i++){sd=(sd*16807)%2147483647;out.push(pool[sd%pool.length]);}if(S)S.seedRun=sd;return out;}
@@ -1748,7 +1748,7 @@ function openPlanPanel(){
  const cur=planDef();
  const btns=PLANS[S.chapter].map(p=>'<button class="'+(S.plan===p[0]?'success':'sec')+'" data-plan="'+p[0]+'">'+p[1]+'<br><small>✅ '+p[2]+'<br>⚠️ '+p[3]+'</small></button>').join('');
  showPanel('<h2>♟️ Plano da jornada</h2><p>Escolha <b>como</b> vai jogar este capítulo. O plano fica <b>travado</b> até o fim'+(S.planChanged?'':' (trocar depois custa 60 ⭐, uma vez só)')+' — vantagem e desvantagem juntas, sem escolha óbvia.</p>'+
- '<div class="dscard"><span class="tag">ANTES DE DECIDIR</span><p>🌦️ Previsão do clima: <b>'+forecastText()+'</b> — planeje a rota antes da chuva/vento.<br>🎒 Mochila tem limite: encheu, precisa entregar. 🪵 Nós ✨ ricos rendem mais, mas atraem sombra e demoram a renascer.</p></div>'+
+ '<div class="dscard"><span class="tag">ANTES DE DECIDIR</span><p>🌦️ Previsão do clima: <b>'+forecastText()+'</b> — planeje a rota antes da chuva/vento.<br>🎒 Inventário sem limite: peso só atrasa um pouco. 🪵 Nós ✨ ricos rendem mais, mas atraem sombra e demoram a renascer.</p></div>'+
  btns+(cur?'<p style="text-align:center">Plano atual: <b>'+cur[1]+'</b></p>':'')+
  '<button id="planlater" class="ghost">Decidir depois (sem plano = sem vantagem nem desvantagem)</button>');
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
@@ -1795,7 +1795,7 @@ function strategyHTML(){
    :(contractOffers||makeContractOffers()).map((o,i)=>'<button class="sec" data-contract="'+i+'">📜 '+o.tier+': '+o.label+' '+o.goal+' em '+o.time+'s<br><small>recompensa +'+o.reward+'s'+(o.penalty?' · penalidade −'+o.penalty+'s':' · sem penalidade')+'</small></button>').join('')+
    '<button class="ghost" id="contractskip">Recusar contratos por agora</button>';
  return '<div class="dscard"><span class="tag">♟️ ESTRATÉGIA v20</span>'+
- '<p>Plano: <b>'+(cur?cur[1]:'nenhum')+'</b> · 🌦️ Previsão: <b>'+forecastText()+'</b><br>🎒 Carga '+Math.round(loadWeight())+'/'+invCap()+(S.chapter===3?' · 🏺 '+S.inv.water+'/'+waterCap():'')+'</p>'+
+ '<p>Plano: <b>'+(cur?cur[1]:'nenhum')+'</b> · 🌦️ Previsão: <b>'+forecastText()+'</b><br>🎒 Peso '+Math.round(loadWeight())+(S.chapter===3?' · 🏺 '+S.inv.water+'/'+waterCap():'')+'</p>'+
  '<button class="sec" id="planbtn">♟️ '+(cur?'Ver / trocar plano (60 ⭐, 1 vez)':'Escolher plano da jornada')+'</button>'+
  stages+'<b>📜 Contratos de risco (você escolhe)</b>'+offers+
  '<div class="btnrow"><button class="ghost" data-focus="materiais">🎯 Foco: materiais</button><button class="ghost" data-focus="animais">🎯 Foco: animais</button></div>'+
@@ -1820,17 +1820,15 @@ objective=function(){const o=_objective();if(!S||(S.chapter!==2&&S.chapter!==3))
  const cur=planDef();
  const extra=' · 🌦️ vem aí: '+forecastText()+(cur?' · '+cur[1]:' · ♟️ sem plano (📜)')+
    (S.contract?' · 📜 '+S.contract.got+'/'+S.contract.goal+' ⏳'+Math.ceil(S.contract.time)+'s':'')+
-   ' · 🎒 '+Math.round(loadWeight())+'/'+invCap();
+   ' · 🎒 peso '+Math.round(loadWeight());
  return[o[0],o[1]+extra];};
 const _loadFactor=loadFactor;
 loadFactor=function(){let f=_loadFactor();
  const ele=animals.some(a=>a.sp==='elefante'&&a.state==='follow');
- if(ele)f*=.88;
- const over=loadWeight()-invCap();if(over>0)f*=clamp(1-over*.03,.5,1);
- return clamp(f,.45,1);};
+ if(ele)f*=.94;
+ return clamp(f,.70,1);};
 const _hitNode=hitNode;
 hitNode=function(hit){
- if(loadWeight()>=invCap()&&hit.kind!=='bush'){toast('🎒 Mochila cheia ('+Math.round(loadWeight())+'/'+invCap()+')! Entregue para '+(S.chapter===3?'Abraão/caravana':'Noé')+' antes de coletar mais');SFX.bad();clearTarget();return;}
  const before={...S.inv};_hitNode(hit);
  const n=hit.n,kind=hit.kind;
  const key=kind==='tree'?'wood':kind==='rock'?'stone':'fiber';
@@ -1843,7 +1841,7 @@ hitNode=function(hit){
    collectCd+=.18;}
  if(n.q==='pobre'&&delta>1){S.inv[key]--;floater(n.x,n.y-150,'nó pobre −1','#cfd8dc');}
  if(S.plan==='carpinteiro'){if(kind==='tree')S.inv.wood++;else if(S.inv[key]>0)S.inv[key]--;}
- if(S.plan==='pastor'&&kind==='tree'&&S.inv.wood>0)S.inv.wood--;
+ if((S.plan==='pastor'||S.plan==='vigia')&&kind==='tree'&&S.inv.wood>0)S.inv.wood--;
  if(S.plan==='construtor3'&&kind==='rock')S.inv.stone++;
  if(S.plan==='pastor3'&&kind==='rock'&&S.inv.stone>0)S.inv.stone--;
  if(S.plan==='guia'&&n.kind==='frutifera'&&S.inv.fruit>before.fruit)S.inv.fruit--;
@@ -1991,7 +1989,7 @@ function openInventory(){
  if(!S)return;S.storage=S.storage||{wood:0,stone:0,fiber:0,fruit:0,water:0};
  const nearCamp=Math.hypot(P.x-TENT.x,P.y-TENT.y)<220||(S.chapter===3&&Math.hypot(P.x-CARAVAN.x,P.y-CARAVAN.y)<240);
  const row=(ic,name,key,w)=>'<div class="qrow"><div class="qnum">'+ic+'</div><div><b>'+name+': '+S.inv[key]+'</b> <small>peso '+(S.inv[key]*w).toFixed(1)+' · guardado: '+S.storage[key]+'</small></div></div>';
- showPanel('<h2>🎒 Inventário</h2><p>Carga <b>'+Math.round(loadWeight())+'/'+invCap()+'</b> — pesado anda devagar e a sombra ladra mira em você. '+(nearCamp?'Você está no acampamento: pode guardar/retirar.':'Guarde no acampamento (barraca/caravana) para andar leve sem perder material.')+'</p>'+
+ showPanel('<h2>🎒 Inventário sem limite</h2><p>Peso <b>'+Math.round(loadWeight())+'</b> — só atrasa um pouco e nunca impede coletar. '+(nearCamp?'Você está no acampamento: pode guardar/retirar.':'Guarde no acampamento (barraca/caravana) para andar leve sem perder material.')+'</p>'+
  row('🪵','Madeira','wood',1)+row('🪨','Pedra','stone',1.6)+row('🪢','Corda','fiber',.7)+row('🍎','Fruta','fruit',.4)+row('🏺','Água','water',.5)+
  '<div class="btnrow"><button class="success" id="inv-eat">🍎 Comer fruta (+energia)</button>'+
  '<button class="sec" id="inv-drink">🏺 Beber água (+energia)</button>'+
@@ -2007,15 +2005,15 @@ function openInventory(){
  const st=$('inv-store');if(st)st.onclick=()=>{['wood','stone','fiber','fruit'].forEach(k=>{S.storage[k]+=S.inv[k];S.inv[k]=0;});
    toast('⛺ Material guardado no acampamento');SFX.build();save();refreshHUD();openInventory();};
  const tk=$('inv-take');if(tk)tk.onclick=()=>{let moved=0;
-   ['wood','stone','fiber','fruit'].forEach(k=>{while(S.storage[k]>0&&loadWeight()<invCap()){S.storage[k]--;S.inv[k]++;moved++;}});
-   toast(moved?'⛺ Retirou '+moved+' itens (até encher a mochila)':'🎒 Mochila cheia ou acampamento vazio');save();refreshHUD();openInventory();};
+   ['wood','stone','fiber','fruit'].forEach(k=>{moved+=S.storage[k];S.inv[k]+=S.storage[k];S.storage[k]=0;});
+   toast(moved?'⛺ Retirou '+moved+' itens do acampamento':'⛺ Acampamento vazio');save();refreshHUD();openInventory();};
 }
 ['slot-wood','slot-stone','slot-fiber','slot-fruit','slot-pts'].forEach(id=>{const e=$(id);if(e){e.style.cursor='pointer';e.title='Toque: inventário';e.onclick=()=>{audio();openInventory();};}});
 
 
 /* ===== v21: correções de estratégia + Peregrino sempre visível =====
    Contratos sem farm, deserto com derrota, objetivo curto, sem plano
-   tem custo, perguntas variadas, mochila vale para arbusto, fase dos
+   tem custo, perguntas variadas, fase dos
    animais visível e câmera com área segura fora de HUD/botões. */
 const CONTRACT_LIMIT=3, CONTRACT_CD=70;
 function ensureV21(){
@@ -2129,12 +2127,6 @@ strategyHTML=function(){
  return html.replace(/<\/div>$/,'<p><b>📜 Contratos:</b> '+contractStatus()+'</p></div>');
 };
 /* sem plano não é grátis */
-const _invCap21=invCap;
-invCap=function(){
- let c=_invCap21();
- if(S&&(S.chapter===2||S.chapter===3)&&!S.plan)c-=3;
- return Math.max(12,c);
-};
 const _waterCap21=waterCap;
 waterCap=function(){
  if(S&&S.chapter===3&&!S.plan)return 5;
@@ -2144,7 +2136,7 @@ const _loadFactor21=loadFactor;
 loadFactor=function(){
  let f=_loadFactor21();
  if(S&&(S.chapter===2||S.chapter===3)&&!S.plan)f*=.92;
- return clamp(f,.4,1);
+ return clamp(f,.70,1);
 };
 const _forecastText21=forecastText;
 forecastText=function(){
@@ -2155,16 +2147,12 @@ const _openPlanPanel21=openPlanPanel;
 openPlanPanel=function(){
  _openPlanPanel21();
  const later=$('planlater');
- if(later)later.textContent='Sem plano: mochila −3, −8% velocidade, sem previsão do clima';
+ if(later)later.textContent='Sem plano: −8% velocidade, sem previsão do clima';
 };
-/* mochila cheia bloqueia TODA coleta, inclusive arbusto/corda */
+/* v22: coleta nunca bloqueia por peso */
 const _hitNode21=hitNode;
 hitNode=function(hit){
  ensureV21();
- if(S&&loadWeight()>=invCap()){
-  toast('🎒 Mochila cheia ('+Math.round(loadWeight())+'/'+invCap()+')! Entregue antes de coletar — arbusto também conta');
-  SFX.bad();clearTarget();return;
- }
  const before={...S.inv};
  _hitNode21(hit);
  const fruitDelta=(S.inv.fruit||0)-(before.fruit||0);
@@ -2188,7 +2176,7 @@ objective=function(){
    :q?costText(q.cost):'';
   sub+=' · 🌦️ '+forecastText().replace(/^[^ ]+ /,'');
   if(S.contract)sub+=' · 📜 '+S.contract.got+'/'+S.contract.goal;
-  sub+=' · 🎒 '+Math.round(loadWeight())+'/'+invCap();
+  sub+=' · 🎒 peso '+Math.round(loadWeight());
  }else{
   const q=ABRAAO_QUESTS[S.aq];
   if(S.doneAbraao)sub='⭐ Capítulo completo';

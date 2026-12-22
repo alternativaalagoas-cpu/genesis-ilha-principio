@@ -1,28 +1,45 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v35</title>
+<title>GÊNESIS — A Jornada do Princípio v36</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overscroll-behavior:none}
 body{margin:0;overflow:hidden;position:fixed;inset:0;background:#062e2b;font-family:Verdana,Arial,sans-serif;color:#f4f1e8}
 #wrap{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.card{background:linear-gradient(180deg,#9a683c,#6f4724 58%,#4e2e15);border:3px solid #2d1d0e;outline:2px solid #f0d49a;border-radius:18px;box-shadow:0 6px 0 rgba(45,29,14,.9),0 12px 24px rgba(0,0,0,.45),inset 0 2px rgba(255,244,205,.6)}
+.card{background:linear-gradient(180deg,#a97443,#795334 55%,#573a20);border:3px solid #2d1d0e;outline:2px solid #f0d49a;border-radius:18px;box-shadow:0 6px 0 rgba(45,29,14,.9),0 12px 24px rgba(0,0,0,.45),inset 0 2px rgba(255,244,205,.6)}
+#obj{background:linear-gradient(180deg,#fff3cf,#f0dcb2 62%,#dfc48d);border-color:#6b4210;outline-color:#fff7df;color:#3b2812;display:flex;gap:10px;align-items:center}
+#objMedal{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;background:radial-gradient(circle at 35% 30%,#fff,#ffe27a 55%,#c9821e);border:3px solid #6b4210;box-shadow:inset 0 2px #fff,0 3px 0 rgba(74,44,8,.8)}
+#objMain{flex:1;min-width:0}
+#obj b{color:#173d20}#obj small{color:#6b4a1d;font-weight:700}
+#bar{background:#573a20;border-color:#8a5a1d}
+#stats{display:flex;gap:7px;align-items:center;padding:7px 9px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-weight:900;font-size:13px;border:2px solid rgba(255,247,223,.85);box-shadow:inset 0 2px rgba(255,255,255,.5),0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
+#score{background:linear-gradient(180deg,#ffe27a,#f2b83b);color:#4a2c08;border-color:#6b4210}
+#weaponHud{background:linear-gradient(180deg,#6ee7df,#12847f);color:#06302d;border-color:#07524f}
+#hearts{display:inline-flex;gap:3px}
+.heartMedal{width:27px;height:27px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:radial-gradient(circle at 35% 30%,#fff,#ffb3ab 45%,#e63b2e);border:2px solid #7c1d18;color:#fff;text-shadow:0 1px #7c1d18;box-shadow:inset 0 2px #fff,0 2px 0 rgba(0,0,0,.35)}
+.heartMedal.off{background:radial-gradient(circle at 35% 30%,#8b93a1,#4a5260);border-color:#2d333d;color:#c9d1db;text-shadow:none}
+#bossBar{position:absolute;left:50%;top:calc(86px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;width:min(430px,72vw);padding:7px 14px 9px;text-align:center;pointer-events:none;display:none;background:linear-gradient(180deg,#5b2a4a,#33162c 60%,#200d1d);border:3px solid #170a15;outline:2px solid #e8a2c8;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.55),inset 0 2px rgba(255,255,255,.35)}
+#bossName{font-family:Georgia,serif;font-weight:900;letter-spacing:.14em;font-size:14px;color:#ffe3f2;text-shadow:0 2px #170a15}
+#bossTrack{height:13px;margin-top:5px;background:#12060f;border:2px solid #e8a2c8;border-radius:99px;overflow:hidden}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#e63b2e,#ff7b73,#ffc93c);transition:width .25s}
+#bossHearts{font-size:12px;color:#ffb3ab;letter-spacing:3px;margin-top:3px}
 #hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;gap:8px;align-items:flex-start;z-index:6;pointer-events:none}
-#obj{flex:0 1 390px;min-width:0;padding:8px 12px}#obj b{display:block;font-family:Georgia,serif;font-size:16px;color:#fff7df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#obj small{display:block;font-size:12px;color:#f3e3ba;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#obj{flex:0 1 410px;min-width:0;padding:7px 12px 7px 8px}#obj b{display:block;font-family:Georgia,serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#obj small{display:block;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar{height:8px;background:#08111d;border:1px solid #d5a64a;border-radius:99px;margin-top:6px;overflow:hidden}#fill{height:100%;width:0;background:linear-gradient(90deg,#58c94c,#ffc93c);transition:width .25s}
-#stats{padding:9px 11px;font-weight:800;font-size:14px;white-space:nowrap}.heart{color:#ff7b73;letter-spacing:2px;text-shadow:0 2px #7c1d18}
+#stats{font-weight:800;font-size:14px;white-space:nowrap}
 #spacer{flex:1}.iconbtn{pointer-events:auto;width:46px;height:46px;border-radius:15px;font-size:20px}
 button{font-family:Verdana,Arial,sans-serif;font-weight:900;color:#fff7df;background:linear-gradient(180deg,#71d95e,#35a544 58%,#247a35);border:3px solid #173d20;border-radius:16px;box-shadow:0 5px 0 #173d20,inset 0 2px rgba(255,255,255,.55);padding:12px 16px;cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #173d20}button.gold{background:linear-gradient(180deg,#ffe27a,#f2b83b 58%,#c9821e);color:#4a2c08;border-color:#6b4210;box-shadow:0 5px 0 #6b4210,inset 0 2px #fff}
 button.blue{background:linear-gradient(180deg,#6ee7df,#25b8b0 58%,#12847f);border-color:#07524f;box-shadow:0 5px 0 #07524f,inset 0 2px rgba(255,255,255,.6)}
 button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);border-color:#2d1d0e;box-shadow:0 5px 0 #2d1d0e,inset 0 2px rgba(255,244,205,.55)}
 #touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:7;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.pad{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}.tbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:68px;height:68px;border-radius:50%;font-size:28px;padding:0;background:rgba(20,40,59,.72);border:3px solid rgba(255,247,223,.85);box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 2px rgba(255,255,255,.45);backdrop-filter:blur(2px)}
+.pad{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}.tbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:68px;height:68px;border-radius:50%;font-size:28px;padding:0;background:radial-gradient(circle at 35% 28%,#c98a4b,#795334 58%,#4e2e15);border:3px solid #f0d49a;outline:2px solid #2d1d0e;box-shadow:0 6px 0 rgba(45,29,14,.9),inset 0 3px rgba(255,244,205,.65),inset 0 -8px rgba(0,0,0,.28);color:#fff7df;text-shadow:0 2px rgba(45,29,14,.8)}
 .tbtn.big{width:82px;height:82px;font-size:15px;background:linear-gradient(180deg,rgba(255,226,122,.94),rgba(242,184,59,.94));color:#4a2c08}
 .dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:3px;pointer-events:auto}
 .tbtn.sm{width:54px;height:54px;font-size:22px}.tbtn.mid{width:80px;height:80px;font-size:13px;line-height:1.1}
-#actionBtn{background:linear-gradient(180deg,rgba(255,176,102,.96),rgba(230,59,46,.96));color:#fff7df;border-color:rgba(255,247,223,.95);font-size:14px}
-#jumpBtn{font-size:15px;line-height:1.1}
+#actionBtn{background:radial-gradient(circle at 35% 28%,#ffb066,#e63b2e 62%,#9e1f16);color:#fff7df;border-color:#ffe3d9;outline:3px solid #7c1d18;font-size:14px;box-shadow:0 7px 0 #7c1d18,inset 0 3px rgba(255,255,255,.6),inset 0 -10px rgba(0,0,0,.25)}
+#jumpBtn{font-size:15px;line-height:1.1;background:radial-gradient(circle at 35% 28%,#fff3a6,#ffc93c 58%,#c9821e);border-color:#fff7df;outline:3px solid #6b4210;box-shadow:0 7px 0 #6b4210,inset 0 3px #fff,inset 0 -10px rgba(107,66,16,.35)}
 .tbtn:active{filter:brightness(1.2)}
 .tbtn.gold2{background:linear-gradient(180deg,rgba(110,231,223,.94),rgba(18,132,127,.94));color:#06302d}
 .tbtn.on{filter:brightness(1.25);transform:translateY(4px)}
@@ -40,7 +57,8 @@ button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);borde
 @media(orientation:portrait){
  #rotate{display:block}
  #hud{gap:6px}#obj{flex:1 1 auto;min-width:0;padding:6px 9px}#obj b{font-size:12px}#obj small{font-size:10px}
- #stats{font-size:11px;padding:7px 8px}.iconbtn{width:40px;height:40px;font-size:17px}
+ #stats{font-size:11px;padding:6px 7px;gap:5px}.pill{font-size:11px;padding:4px 7px}.heartMedal{width:21px;height:21px;font-size:12px}#objMedal{flex-basis:34px;width:34px;height:34px;font-size:18px}.iconbtn{width:40px;height:40px;font-size:17px}
+ #bossBar{top:calc(118px + env(safe-area-inset-top));width:82vw}
  #verse{top:calc(122px + env(safe-area-inset-top));max-width:94vw;font-size:12px;padding:8px 11px}
  #toast{bottom:calc(168px + env(safe-area-inset-bottom));font-size:12px;max-width:94vw;white-space:normal;text-align:center}
  #touch{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
@@ -51,9 +69,10 @@ button.wood{background:linear-gradient(180deg,#a97443,#795334 58%,#573a20);borde
 @media(max-height:430px){.sheet{padding:10px 16px}.sheet h1{font-size:38px}.sheet p{margin:6px}.chapters{margin:8px 0}.chap{min-height:76px;padding:8px}}
 </style></head><body><div id="wrap">
 <canvas id="cv"></canvas>
-<div id="hud"><div id="obj" class="card"><b id="objTitle">GÊNESIS</b><small id="objText">Plataforma da Jornada</small><div id="bar"><div id="fill"></div></div></div>
-<div id="stats" class="card"><span class="heart" id="hearts">♥♥♥♥♥</span> <span id="score">★ 0</span></div><div id="spacer"></div>
+<div id="hud"><div id="obj" class="card"><span id="objMedal">✦</span><div id="objMain"><b id="objTitle">GÊNESIS</b><small id="objText">Plataforma da Jornada</small><div id="bar"><div id="fill"></div></div></div></div>
+<div id="stats" class="card"><span id="hearts"></span><span class="pill" id="score">★ 0</span><span class="pill" id="weaponHud">✋ Sem arma</span></div><div id="spacer"></div>
 <button class="iconbtn wood" id="soundBtn" aria-label="Som">♪</button><button class="iconbtn wood" id="menuBtn" aria-label="Menu">☰</button></div>
+<div id="bossBar"><div id="bossName">CHEFE</div><div id="bossTrack"><div id="bossFill"></div></div><div id="bossHearts"></div></div>
 <div id="rotate">↻ Gire o iPhone para jogar melhor</div><div id="toast"></div><div id="verse"></div>
 <div id="touch"><div class="dpad"><span></span><button class="tbtn sm" id="upBtn" data-code="TouchUp" aria-label="Cima">▲</button><span></span><button class="tbtn sm" id="leftBtn" data-code="ArrowLeft" aria-label="Esquerda">◀</button><span></span><button class="tbtn sm" id="rightBtn" data-code="ArrowRight" aria-label="Direita">▶</button><span></span><button class="tbtn sm" id="downBtn" data-code="TouchDown" aria-label="Baixo">▼</button><span></span></div>
 <div class="pad"><button class="tbtn mid gold2" id="actionBtn" aria-label="Atirar">◎<br>ATIRAR</button><button class="tbtn big" id="jumpBtn" data-code="TouchJump" aria-label="Pular">⬆<br>PULAR</button></div></div>
@@ -79,7 +98,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 function P(x,y,w,h=34,type='grass'){return{x,y,w,h,type}}
 function M(x,y,w,dx,dy,range,speed){return{x,y,w,h:26,ox:x,oy:y,dx,dy,range,speed,t:Math.random()*6}}
 function C(x,y,kind){return{x,y,kind,got:false,bob:Math.random()*6}}
-function E(x,y,min,max,speed=55,type='sombra',hp=1){const big=type==='serpente'||type==='sombraGigante';return{x,y,baseY:y,w:big?86:44,h:big?64:42,min,max,vx:speed,speed,type,hp,maxhp:hp,dead:false,squash:0,ph:Math.random()*6,vy:0,groundY:y,flash:0,face:-1,state:'patrol',stateT:0,atkT:2.2,atkIdx:0,atkKind:'shot',chargeVx:0}}
+function E(x,y,min,max,speed=55,type='sombra',hp=1){const big=type==='serpente'||type==='sombraGigante';if(!big&&(type==='sombra'||type==='escorpiao')&&hp<2)hp=2;const sp=big?speed:Math.round(speed*1.18);return{x,y,baseY:y,w:big?86:44,h:big?64:42,min,max,vx:sp,speed:sp,type,hp,maxhp:hp,dead:false,squash:0,ph:Math.random()*6,vy:0,groundY:y,flash:0,face:-1,state:'patrol',stateT:0,atkT:1.1+Math.random()*1.5,atkIdx:0,atkKind:'shot',chargeVx:0,diveVx:0,diveVy:0}}
+function isBoss(e){return e.type==='serpente'||e.type==='sombraGigante'}
 function SC(x,y,ref,text){return{x,y,ref,text,got:false,bob:Math.random()*6}}
 function A(x,y,species){return{x,y,species,got:false,follow:false,entered:false,ph:Math.random()*6}}
 function BX(x,y){return{x,y,w:54,h:54,opened:false,bounceT:0,bob:Math.random()*6}}
@@ -103,14 +123,34 @@ const QUIZ=[
 {q:'Em que se transformou a mulher de Ló ao olhar para trás?',o:['Numa estátua de sal','Numa árvore','Numa pedra de ouro'],a:0,ref:'Gênesis 19:26'},
 {q:'Quem eram os filhos gêmeos de Isaque e Rebeca?',o:['Caim e Abel','Esaú e Jacó','José e Benjamim'],a:1,ref:'Gênesis 25:24-26'},
 {q:'O que Jacó viu em sonho, com anjos subindo e descendo?',o:['Um arco-íris','Uma escada até o céu','Uma sarça ardente'],a:1,ref:'Gênesis 28:12'},
-{q:'Por quantas moedas de prata José foi vendido pelos irmãos?',o:['10','20','50'],a:1,ref:'Gênesis 37:28'}];
+{q:'Por quantas moedas de prata José foi vendido pelos irmãos?',o:['10','20','50'],a:1,ref:'Gênesis 37:28'},
+{q:'Quem criou o céu e a terra?',o:['Deus','Adão','Noé'],a:0,ref:'Gênesis 1:1'},
+{q:'Em quantos dias Deus fez a criação antes de descansar?',o:['3 dias','6 dias','40 dias'],a:1,ref:'Gênesis 1–2:2'},
+{q:'De que parte de Adão Deus formou a mulher?',o:['Do braço','Da costela','Do pé'],a:1,ref:'Gênesis 2:22'},
+{q:'De qual árvore Adão e Eva não podiam comer?',o:['Da árvore do conhecimento do bem e do mal','Da oliveira','Da figueira'],a:0,ref:'Gênesis 2:17'},
+{q:'Quem matou Abel, seu irmão?',o:['Sete','Caim','Lameque'],a:1,ref:'Gênesis 4:8'},
+{q:'Quem andou com Deus e foi levado por Ele?',o:['Enoque','Matusalém','Ló'],a:0,ref:'Gênesis 5:24'},
+{q:'Quantos anos Noé tinha quando veio o dilúvio?',o:['100 anos','500 anos','600 anos'],a:2,ref:'Gênesis 7:6'},
+{q:'Sobre quais montes a arca pousou?',o:['Monte Sinai','Montes de Ararate','Monte Carmelo'],a:1,ref:'Gênesis 8:4'},
+{q:'Quem era o pai de Abraão?',o:['Terá','Nacor','Harã'],a:0,ref:'Gênesis 11:27'},
+{q:'Quem era o sobrinho que viajou com Abraão?',o:['Ismael','Ló','Esaú'],a:1,ref:'Gênesis 12:5'},
+{q:'Quem trouxe pão e vinho e abençoou Abraão?',o:['Melquisedeque','Faraó','Abimeleque'],a:0,ref:'Gênesis 14:18'},
+{q:'Qual cidade foi destruída com fogo e enxofre?',o:['Babel','Hebrom','Sodoma'],a:2,ref:'Gênesis 19:24'},
+{q:'Quem se tornou esposa de Isaque?',o:['Raquel','Rebeca','Lia'],a:1,ref:'Gênesis 24:67'},
+{q:'Para a casa de quem Jacó fugiu, seu tio?',o:['Labão','Esaú','José'],a:0,ref:'Gênesis 28:5'},
+{q:'Quantos anos Jacó trabalhou por Raquel da primeira vez?',o:['3 anos','7 anos','14 anos'],a:1,ref:'Gênesis 29:20'},
+{q:'Qual nome novo Jacó recebeu depois de lutar com o anjo?',o:['Israel','Judá','Benjamim'],a:0,ref:'Gênesis 32:28'},
+{q:'Quantos filhos Jacó teve?',o:['7','10','12'],a:2,ref:'Gênesis 35:22'},
+{q:'No sonho de José, o que se curvava diante do feixe dele?',o:['As estrelas','Os feixes dos irmãos','As ovelhas'],a:1,ref:'Gênesis 37:7'},
+{q:'No sonho do faraó, quantos anos de fartura e de fome viriam?',o:['3 e 3','7 e 7','10 e 10'],a:1,ref:'Gênesis 41:29-30'},
+{q:'O que José mandou esconder no saco de Benjamim?',o:['Um anel de ouro','O copo de prata','Um cajado'],a:1,ref:'Gênesis 44:2'}];
 const LEVELS=[
 {name:'1 · O Éden',sub:'Corra, pule e conheça os animais',theme:'eden',width:3600,spawn:[90,420],goalX:3350,
  intro:'Eva: “Peregrino, atravesse o jardim. Cuidado: a serpente ronda o caminho. Colete figo, mel, uvas e o cajado.”',
  win:'O jardim floresce. Você conheceu os animais pelo caminho.',
  platforms:[P(0,520,760,180),P(850,470,300),P(1240,405,280),P(1610,470,340),P(2040,390,300),P(2430,465,360),P(2880,400,300),P(3260,500,340,200)],
  moving:[M(1960,500,130,0,-1,65,.9),M(2795,505,130,1,0,55,.8)],
- coins:[C(420,450,'figo'),C(700,450,'trigo'),C(960,400,'uvas'),C(1360,335,'mel'),C(1760,400,'azeitona'),C(2160,320,'roma'),C(2580,395,'trigo'),C(3000,330,'cajado'),C(3340,430,'star')],
+ coins:[C(420,450,'figo'),C(700,450,'trigo'),C(960,400,'uvas'),C(1360,335,'uvas'),C(1760,400,'azeitona'),C(2160,320,'roma'),C(2580,395,'trigo'),C(3000,330,'cajado'),C(3340,430,'star')],
  enemies:[E(1020,428,880,1120,62,'sombra'),E(1450,363,1300,1480,68,'gafanhoto'),E(1820,428,1660,1920,66,'gafanhoto'),E(2250,300,2050,2380,92,'corvo'),E(2680,456,2480,2820,78,'serpente',6)],
  animals:[A(1010,425,'coelho'),A(2180,345,'passaro'),A(2980,355,'cordeiro')],
  scrolls:[SC(560,455,'Gênesis 1:31','Deus viu tudo o que tinha feito — e era muito bom. (paráfrase)'),SC(2620,400,'Gênesis 3:15','A promessa: a descendência da mulher venceria a serpente. (paráfrase)')],
@@ -130,7 +170,7 @@ const LEVELS=[
  win:'No altar, as estrelas contam a promessa: uma descendência incontável.',
  platforms:[P(0,520,720,180,'sand'),P(810,460,300,34,'sand'),P(1200,390,280,34,'sand'),P(1570,470,340,34,'sand'),P(2000,385,300,34,'sand'),P(2390,465,350,34,'sand'),P(2830,395,300,34,'sand'),P(3220,500,680,200,'sand')],
  moving:[M(1915,505,130,0,-1,70,1),M(2745,505,130,1,0,55,.9),M(3135,450,130,0,-1,50,1.1)],
- coins:[C(400,450,'agua'),C(650,450,'tamaras'),C(940,390,'tamaras'),C(1320,320,'mel'),C(1720,400,'azeite'),C(2130,315,'cajado'),C(2550,395,'uvas'),C(2960,325,'ouro'),C(1760,330,'star'),C(2960,255,'star'),C(3380,430,'star')],
+ coins:[C(400,450,'agua'),C(650,450,'tamaras'),C(940,390,'tamaras'),C(1320,320,'tamaras'),C(1720,400,'azeite'),C(2130,315,'cajado'),C(2550,395,'uvas'),C(2960,325,'ouro'),C(1760,330,'star'),C(2960,255,'star'),C(3380,430,'star')],
  enemies:[E(980,418,840,1080,72,'gafanhoto'),E(1340,348,1230,1440,100,'escorpiao'),E(2150,295,2020,2320,96,'corvo'),E(2540,423,2420,2700,78,'gafanhoto'),E(3050,353,2880,3100,106,'escorpiao'),E(3400,436,3260,3560,54,'sombraGigante',6)],
  animals:[A(950,415,'ovelha'),A(2140,340,'ovelha'),A(2970,350,'ovelha')],
  scrolls:[SC(560,455,'Gênesis 12:2','Farei de você uma grande nação e você será uma bênção. (paráfrase)'),SC(2550,400,'Gênesis 15:5','Conte as estrelas: assim será a sua descendência. (paráfrase)')],
@@ -159,32 +199,55 @@ const LEVELS=[
  LEVELS[0].coins.push(C(520,450,'funda'));LEVELS[1].coins.push(C(500,450,'arco'));LEVELS[2].coins.push(C(520,450,'funda'));
 })();
 let levelIdx=0,L=null,player=null,camX=0,camY=0,particles=[],floaters=[],projectiles=[],enemyShots=[],shockwaves=[],keys={},playing=false,paused=true,boarding=0,score=store.get('score',0),unlocked=clamp(store.get('unlocked',1)||1,1,3),checkpointX=90,time=0,shake=0,inLevel=false,levelStarted=false;
-let quizUsed=store.get('quizUsed35',[]),quizLast=store.get('quizLast35',-1);
-function nextQuiz(){if(!Array.isArray(quizUsed)||quizUsed.length>=QUIZ.length)quizUsed=[];let pool=QUIZ.map((_,i)=>i).filter(i=>!quizUsed.includes(i)&&i!==quizLast);if(!pool.length)pool=QUIZ.map((_,i)=>i).filter(i=>!quizUsed.includes(i));const qi=pool[Math.floor(Math.random()*pool.length)];quizUsed.push(qi);quizLast=qi;store.set('quizUsed35',quizUsed);store.set('quizLast35',quizLast);return QUIZ[qi]}
-function cloneLevel(i){const s=LEVELS[i];return{...s,drops:[],platforms:s.platforms.map(p=>({...p})),moving:s.moving.map(p=>({...p})),coins:s.coins.map(c=>({...c})),enemies:s.enemies.map(e=>({...e})),animals:s.animals.map(a=>({...a})),scrolls:s.scrolls.map(a=>({...a})),boxes:(s.boxes||[]).map(b=>({...b})),quizOrder:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5),quizPos:0,checkpoints:[...s.checkpoints]}}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let quizLast=store.get('quizLast36',store.get('quizLast35',-1));
+let quizBag=store.get('quizBag36',null);
+(function initQuizBag(){const valid=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<QUIZ.length)&&new Set(a).size===a.length;
+ if(!valid(quizBag)||!quizBag.length){const old=store.get('quizUsed35',[]);const seen=valid(old)?old:[];
+  quizBag=shuffleArr(QUIZ.map((_,i)=>i).filter(i=>!seen.includes(i)));
+  if(!quizBag.length)quizBag=shuffleArr(QUIZ.map((_,i)=>i));
+  if(quizBag.length>1&&quizBag[0]===quizLast)[quizBag[0],quizBag[1]]=[quizBag[1],quizBag[0]];
+  store.set('quizBag36',quizBag)}})();
+function nextQuiz(){if(!quizBag.length){quizBag=shuffleArr(QUIZ.map((_,i)=>i));
+   if(quizBag.length>1&&quizBag[0]===quizLast)[quizBag[0],quizBag[1]]=[quizBag[1],quizBag[0]]}
+ const qi=quizBag.shift();quizLast=qi;store.set('quizBag36',quizBag);store.set('quizLast36',quizLast);return QUIZ[qi]}
+function cloneLevel(i){const s=LEVELS[i];return{...s,drops:[],platforms:s.platforms.map(p=>({...p})),moving:s.moving.map(p=>({...p})),coins:s.coins.map(c=>({...c})),enemies:s.enemies.map(e=>({...e})),animals:s.animals.map(a=>({...a})),scrolls:s.scrolls.map(a=>({...a})),boxes:(s.boxes||[]).map(b=>({...b})),checkpoints:[...s.checkpoints]}}
 function startLevel(i){if(i>=unlocked){toast('Fase bloqueada — termine a anterior');showMenu();return}if(typeof resetInputs==='function')resetInputs();inLevel=true;levelStarted=false;levelIdx=i;L=cloneLevel(i);checkpointX=L.spawn[0];player={x:L.spawn[0],y:L.spawn[1],w:38,h:54,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuf:0,hearts:4,maxHearts:4,inv:0,anim:0,dead:0,actionCd:0,trail:[],weapon:null,ammo:0,bonusStars:0,shootT:0,grabT:0,hurtT:0,muzzleT:0,runTime:0,jumps:0,doubleT:0,buff:{speed:0,shield:0,staff:0}};boarding=0;projectiles=[];enemyShots=[];shockwaves=[];camX=0;camY=clamp(player.y-H*.62,0,280);particles=[];floaters=[];playing=true;paused=false;hidePanel();updateHUD();showIntro()}
 const STORY={eden:{inn:'No princípio, Deus fez o céu, a terra e um jardim cheio de vida. O Peregrino chegou para conhecer os animais — mas a serpente já rondava, sussurrando dúvidas.',vin:'“Deus colocou o homem no jardim para cuidar dele.” — Gênesis 2:15 (paráfrase)',out:'Mesmo depois da queda, ficou uma promessa: um dia o mal seria vencido. A jornada do Peregrino continua.',vout:'Gênesis 3:15 — a promessa contra a serpente.'},
 noah:{inn:'A maldade encheu a terra, mas Noé andava com Deus. Madeira, pares de animais e fé: a arca precisava ficar pronta antes da chuva.',vin:'“Noé fez tudo conforme Deus lhe ordenou.” — Gênesis 6:22 (paráfrase)',out:'As águas baixaram, os animais saíram de dois em dois e um arco coloriu o céu: Deus recomeçava com a humanidade.',vout:'“Ponho o meu arco nas nuvens.” — Gênesis 9:13 (paráfrase)'},
 abraao:{inn:'Deus chamou Abraão para deixar sua terra e confiar numa promessa impossível: uma família tão numerosa quanto as estrelas.',vin:'“Saia da sua terra... e farei de você uma grande nação.” — Gênesis 12:1-2 (paráfrase)',out:'No monte, Abraão confiou até o fim — e Deus proveu. A promessa seguiu viva, estrela após estrela.',vout:'“Deus mesmo proverá.” — Gênesis 22:8 (paráfrase)'}};
 function showVerse(ref,text){const e=$('verse');e.innerHTML='📜 <b>'+ref+'</b> — '+text;e.classList.add('show');clearTimeout(showVerse.t);showVerse.t=setTimeout(()=>e.classList.remove('show'),6500)}
 function scrollsGot(){return L?L.scrolls.filter(a=>a.got).length:0}
-function showIntro(){paused=true;sheet(`<h2>${L.name}</h2><p>${STORY[L.theme].inn}</p><p><i>${STORY[L.theme].vin}</i></p><p>${L.intro}</p><p><b>Objetivo:</b> resgatar ${L.needAnimals} animais, coletar ${L.needCoins} itens${L.needStars?` e ${L.needStars} estrelas`:''} e <b>vencer o chefe (${L.bossName})</b> — sem isso o fim da fase não abre. Itens, armas e animais são pegos ao passar por eles. Mire com ▲▼ e atire com ATIRAR. PULAR pula curto; aperte PULAR de novo no ar para o pulo duplo. Segure a direção para correr. Monstros dropam armas e munição — o chefe tem ataques diferentes: desvie do tiro, da investida e da onda no chão pulando! Colete os 📜 pergaminhos e bata por baixo (ou atire) nos 📦 baús: pergunta de Gênesis, acerto ganha atributo surpresa.</p><div class="row"><button id="goBtn" class="gold">▶ Começar a fase</button><button id="backBtn" class="wood">Menu</button></div>`);
+function showIntro(){paused=true;sheet(`<h2>${L.name}</h2><p>${STORY[L.theme].inn}</p><p><i>${STORY[L.theme].vin}</i></p><p>${L.intro}</p><p><b>Objetivo:</b> resgatar ${L.needAnimals} animais, coletar ${L.needCoins} itens${L.needStars?` e ${L.needStars} estrelas`:''} e <b>vencer o chefe (${L.bossName})</b> — sem isso o fim da fase não abre. Itens, armas e animais são pegos ao passar por eles. Mire com ▲▼ e atire com ATIRAR. PULAR pula curto; aperte PULAR de novo no ar para o pulo duplo. Segure a direção para correr. Os monstros atacam de verdade: quando aparecer o “!” sobre eles, desvie — sombra atira, corvo mergulha, gafanhoto salta em você e escorpião cospe veneno. O chefe tem tiro, investida e onda no chão: pule para desviar! Colete os 📜 pergaminhos e bata por baixo (ou atire) nos 📦 baús: pergunta de Gênesis, acerto ganha atributo surpresa.</p><div class="row"><button id="goBtn" class="gold">▶ Começar a fase</button><button id="backBtn" class="wood">Menu</button></div>`);
  $('goBtn').onclick=()=>{resetInputs();levelStarted=true;paused=false;hidePanel();beep(.8,.12)};$('backBtn').onclick=showMenu}
-function sheet(html){$('sheet').innerHTML=html;$('panel').classList.remove('hidden');$('touch').style.opacity=.22;$('touch').style.pointerEvents='none'}
-function hidePanel(){$('panel').classList.add('hidden');$('touch').style.opacity=1;$('touch').style.pointerEvents=''}
+function sheet(html){$('bossBar').style.display='none';$('sheet').innerHTML=html;$('panel').classList.remove('hidden');$('touch').style.opacity=.22;$('touch').style.pointerEvents='none'}
+function hidePanel(){$('panel').classList.add('hidden');$('touch').style.opacity=1;$('touch').style.pointerEvents='';if(L&&player)updateHUD()}
 function showMenu(){if(typeof resetInputs==='function')resetInputs();paused=true;/* mundo congelado: playing/inLevel preservados p/ Continuar retomar */sheet(`<h1>GÊNESIS</h1><h2>A JORNADA DO PRINCÍPIO</h2><p>Plataforma de aventura: corra, pule, vença monstros bíblicos, colete pergaminhos com versículos e viva a história.</p>
 <div class="chapters">${LEVELS.map((l,i)=>`<button class="chap ${i===1?'gold':i===2?'blue':''}" data-i="${i}" ${i>=unlocked?'disabled style="opacity:.45"':''}>${l.name}<small>${i>=unlocked?'Bloqueado — termine a fase anterior':l.sub}</small></button>`).join('')}</div>
 <div class="row"><button id="contBtn" class="gold">▶ ${inLevel?'Continuar a fase atual':'Continuar: '+LEVELS[Math.min(unlocked-1,2)].name}</button><button id="howBtn" class="wood">Como jogar</button></div>
 <p style="font-size:12px">← → andar/correr · ↑↓ mirar · Espaço pular (2x = pulo duplo) · X atirar</p>`);
  document.querySelectorAll('.chap').forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));
  $('contBtn').onclick=()=>{resetInputs();if(inLevel&&levelStarted&&player){paused=false;hidePanel()}else if(inLevel&&player){showIntro()}else startLevel(Math.min(unlocked-1,2))};
- $('howBtn').onclick=()=>{sheet(`<h2>Como jogar</h2><p>Direcional ◀ ▶ anda, segurar corre; ▲ mira para cima, ▼ abaixa/mira para baixo. PULAR pula curto e, apertado de novo no ar, faz o pulo duplo. Itens, armas e animais são pegos ao passar por eles. ATIRAR dispara a arma.</p><p>Pegue a funda, o arco ou o cajado e junte pedras/flechas de munição. Também dá para pular na cabeça dos monstros. Serpente e sombra gigante são chefes de 6 corações, com tiro, investida e onda no chão (pule para desviar), e precisam ser vencidos para abrir o fim da fase. Monstros dropam armas, munição e maná. Maná e mel curam, azeite acelera, tábuas protegem. Bandeiras são pontos de retorno. Resgate os animais: eles seguem sua trilha até o fim da fase.</p><div class="row"><button id="okBtn" class="gold">Entendi</button></div>`);$('okBtn').onclick=showMenu}}
-function bossAlive(){return L?L.enemies.some(e=>e.maxhp>1&&!e.dead):false}
+ $('howBtn').onclick=()=>{sheet(`<h2>Como jogar</h2><p>Direcional ◀ ▶ anda, segurar corre; ▲ mira para cima, ▼ abaixa/mira para baixo. PULAR pula curto e, apertado de novo no ar, faz o pulo duplo. Itens, armas e animais são pegos ao passar por eles. ATIRAR dispara a arma.</p><p>Pegue a funda, o arco ou o cajado e junte pedras/flechas de munição. Também dá para pular na cabeça dos monstros. Serpente e sombra gigante são chefes de 6 corações, com tiro, investida e onda no chão (pule para desviar), e precisam ser vencidos para abrir o fim da fase. Monstros atacam com aviso “!”: desvie do tiro da sombra, do mergulho do corvo, do salto do gafanhoto e do veneno do escorpião. Drops de arma/munição são raros e cura é escassa — maná cura, azeite acelera, tábuas protegem. Bandeiras são pontos de retorno. Resgate os animais: eles seguem sua trilha até o fim da fase.</p><div class="row"><button id="okBtn" class="gold">Entendi</button></div>`);$('okBtn').onclick=showMenu}}
+function bossAlive(){return L?L.enemies.some(e=>isBoss(e)&&!e.dead):false}
 function starsGot(){return L?L.coins.filter(c=>c.got&&c.kind==='star').length+(player?player.bonusStars||0:0):0}
 function rescued(){return L?L.animals.filter(a=>a.got).length:0}
 function collected(){return L?L.coins.filter(c=>c.got).length:0}
-function updateHUD(){if(!L||!player)return;$('objTitle').textContent=L.name;$('objText').textContent=`Animais ${rescued()}/${L.needAnimals} · Itens ${collected()}/${L.needCoins}${L.needStars?` · Estrelas ${starsGot()}/${L.needStars}`:''} · Chefe ${bossAlive()?'✗':'✓'} · 📜 ${scrollsGot()}/${L.scrolls.length} · 📦 ${(L.boxes||[]).filter(b=>b.opened).length}/${(L.boxes||[]).length}`;
- $('fill').style.width=clamp(player.x/L.goalX*100,0,100)+'%';$('hearts').textContent='♥'.repeat(Math.max(0,player.hearts))+'♡'.repeat(Math.max(0,(player.maxHearts||4)-player.hearts));$('actionBtn').style.opacity=player.actionCd>0?.45:1;$('score').textContent='★ '+score+(player.buff.staff>0?' · Cajado':'')+(player.buff.speed>0?' · Azeite':'')+(player.buff.shield>0?' · Escudo':'')+(player.weapon?' · '+({funda:'Funda',arco:'Arco',cajado:'Cajado'}[player.weapon])+(player.weapon==='cajado'?'':' ×'+player.ammo):' · Sem arma')}
+function updateHUD(){if(!L||!player)return;$('objTitle').textContent=L.name;$('objMedal').textContent={eden:'🌿',noah:'⛵',abraao:'⭐'}[L.theme]||'✦';
+ $('objText').textContent=`🐾 ${rescued()}/${L.needAnimals} · 🎒 ${collected()}/${L.needCoins}${L.needStars?` · ⭐ ${starsGot()}/${L.needStars}`:''} · Chefe ${bossAlive()?'✗':'✓'} · 📜 ${scrollsGot()}/${L.scrolls.length} · 📦 ${(L.boxes||[]).filter(b=>b.opened).length}/${(L.boxes||[]).length}`;
+ $('fill').style.width=clamp(player.x/L.goalX*100,0,100)+'%';
+ $('hearts').innerHTML=Array.from({length:player.maxHearts||4},(_,i)=>`<span class="heartMedal${i<player.hearts?'':' off'}">♥</span>`).join('');
+ $('actionBtn').style.opacity=player.actionCd>0?.45:1;$('score').textContent='★ '+score;
+ const wIcon={funda:'🪨',arco:'🏹',cajado:'🪄'}[player.weapon]||'✋';
+ const wName=player.weapon?({funda:'Funda',arco:'Arco',cajado:'Cajado'}[player.weapon])+(player.weapon==='cajado'?'':' ×'+player.ammo):'Sem arma';
+ const buffs=(player.buff.shield>0?' 🛡':'')+(player.buff.speed>0?' ⚡':'')+(player.buff.staff>0?' ✨':'');
+ $('weaponHud').textContent=wIcon+' '+wName+buffs;
+ const boss=L.enemies.find(e=>isBoss(e)&&!e.dead),bb=$('bossBar');
+ if(boss&&(Math.abs(boss.x-player.x)<780||boss.hp<boss.maxhp)){bb.style.display='block';
+  $('bossName').textContent='⚔ '+(boss.type==='serpente'?'A SERPENTE':'SOMBRA GIGANTE')+' ⚔';
+  $('bossFill').style.width=clamp(boss.hp/boss.maxhp*100,0,100)+'%';
+  $('bossHearts').textContent='♥'.repeat(Math.max(0,boss.hp))+'♡'.repeat(Math.max(0,boss.maxhp-boss.hp));
+ }else bb.style.display='none'}
 function burst(x,y,color,n=14){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*260-40,life:.7,color,r:3+Math.random()*4})}
 function floater(x,y,text,color='#ffc93c'){floaters.push({x,y,text,color,life:1.1})}
 function hurt(fromX){if(player.inv>0||player.dead)return;if(player.buff&&player.buff.shield>0){player.buff.shield=0;player.inv=1.4;toast('As tábuas protegeram você!');burst(player.x+19,player.y+20,'#8ff7ef',18);sfx.check();return}player.hearts--;player.inv=1.2;player.hurtT=.5;player.vy=-420;player.vx=(player.x<fromX?-260:260);shake=8;sfx.hurt();burst(player.x+19,player.y+20,'#ff7b73',12);updateHUD();if(player.hearts<=0)gameOver()}
@@ -207,10 +270,10 @@ function applyItem(c){const[name,pts]=ITEMS[c.kind]||['Item',20];score+=pts;
  player.grabT=.38;
  floater(c.x-20,c.y-26,name+' +'+pts);toast(name);return pts}
 function dropFromEnemy(e){if(!L.drops)L.drops=[];const mk=(kind,dx)=>L.drops.push({x:e.x+e.w/2+dx,y:e.y-10,kind,got:false,bob:Math.random()*6,vx:dx*2.2,vy:-300,life:16,drop:true});
- if(e.maxhp>1){const w=!player.weapon?'funda':player.weapon==='funda'?'arco':'cajado';mk(w,-26);mk('mana',30);floater(e.x+e.w/2-40,e.y-44,'Drop do chefe!','#8ff7ef');return}
- if(Math.random()<.5){const pool=player.weapon==='arco'?['flecha','flecha','mana','ouro']:player.weapon==='cajado'?['mana','ouro','incenso']:player.weapon==='funda'?['pedra','pedra','mana','arco']:['funda','mana','pedra'];mk(pool[Math.floor(Math.random()*pool.length)],0)}}
-function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.16;shake=Math.max(shake,e.maxhp>1?6:3.5);burst(e.x+e.w/2,e.y+16,'#ffffff',10);burst(e.x+e.w/2,e.y+16,'#8ff7ef',16);sfx.stomp();beep(1.35,.08,'square',.05);
- if(e.hp<=0){e.dead=true;e.squash=.45;dropFromEnemy(e);const pts=e.maxhp>1?100:25;score+=pts;floater(e.x,e.y-14,(e.type==='serpente'?'Serpente vencida! ':e.type==='sombraGigante'?'Sombra gigante vencida! ':'')+'+'+pts);if(e.maxhp>1)toast('Chefe vencido!')}else{floater(e.x+e.w/2-14,e.y-14,'♥'.repeat(e.hp),'#ff7b73');if(e.maxhp>1&&e.hp===3){toast('O chefe enfureceu! Ataques mais rápidos');e.atkT=Math.min(e.atkT,.7)}}updateHUD()}
+ if(isBoss(e)){const w=!player.weapon?'funda':player.weapon==='funda'?'arco':'cajado';mk(w,-26);mk(player.weapon==='arco'?'flecha':'pedra',30);floater(e.x+e.w/2-40,e.y-44,'Drop do chefe!','#8ff7ef');return}
+ if(Math.random()<.35){const pool=player.weapon==='arco'?['flecha','flecha','ouro','incenso']:player.weapon==='cajado'?['ouro','incenso','mirra']:player.weapon==='funda'?['pedra','pedra','arco','ouro']:['funda','pedra','ouro'];mk(pool[Math.floor(Math.random()*pool.length)],0)}}
+function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.16;shake=Math.max(shake,isBoss(e)?6:3.5);burst(e.x+e.w/2,e.y+16,'#ffffff',10);burst(e.x+e.w/2,e.y+16,'#8ff7ef',16);sfx.stomp();beep(1.35,.08,'square',.05);
+ if(e.hp<=0){e.dead=true;e.squash=.45;dropFromEnemy(e);const pts=isBoss(e)?100:25;score+=pts;floater(e.x,e.y-14,(e.type==='serpente'?'Serpente vencida! ':e.type==='sombraGigante'?'Sombra gigante vencida! ':'')+'+'+pts);if(isBoss(e))toast('Chefe vencido!')}else{floater(e.x+e.w/2-14,e.y-14,'♥'.repeat(e.hp),'#ff7b73');if(isBoss(e)&&e.hp===3){toast('O chefe enfureceu! Ataques mais rápidos');e.atkT=Math.min(e.atkT,.7)}}updateHUD()}
 const WEAPONS={funda:{cd:.38,speed:680,dmg:1,grav:300,kind:'pedra'},arco:{cd:.3,speed:820,dmg:1,grav:180,kind:'flecha'},cajado:{cd:.55,speed:700,dmg:2,grav:0,kind:'luz'}};
 function shoot(){if(!playing||paused||boarding>0||player.actionCd>0)return;
  if(!player.weapon){toast('Passe por uma arma para pegar: funda, arco ou cajado');player.grabT=.3;return}
@@ -222,7 +285,7 @@ function shoot(){if(!playing||paused||boarding>0||player.actionCd>0)return;
  const ang=aim*0.62;
  projectiles.push({x:player.x+19+player.face*30,y:player.y+22,vx:Math.cos(ang)*w.speed*player.face,vy:Math.sin(ang)*w.speed+(aim===1?190:0),dmg:w.dmg,kind:w.kind,grav:w.grav,life:1.6});
  beep(player.weapon==='cajado'?1.6:player.weapon==='arco'?1.15:.8,.13,'square',.055);setTimeout(()=>beep(player.weapon==='cajado'?2:.55,.09,'triangle',.04),35);updateHUD()}
-function quizReward(){const pool=['vida','municao','velocidade','escudo','estrelas','arma'];
+function quizReward(){const pool=['municao','velocidade','escudo','estrelas','arma','municao','arma','estrelas','vida'];
  const kind=pool[Math.floor(Math.random()*pool.length)];let label='';
  if(kind==='vida'){if(player.hearts<(player.maxHearts||4)){player.hearts++;label='+1 ♥ de vida'}else if(player.maxHearts<6){player.maxHearts++;player.hearts++;label='Coração extra! +1 ♥'}else{score+=60;label='+60 pontos'}}
  else if(kind==='municao'){player.ammo+=8;label='+8 de munição'}
@@ -233,7 +296,7 @@ function quizReward(){const pool=['vida','municao','velocidade','escudo','estrel
  burst(player.x+19,player.y,'#ffc93c',36);sfx.win();updateHUD();return label}
 function openBox(b){if(!b||b.opened||paused)return;b.opened=true;b.bounceT=.45;resetInputs();paused=true;
  const item=nextQuiz();
- const opts=item.o.map((t,i)=>({t,ok:i===item.a})).sort(()=>Math.random()-.5);
+ const opts=shuffleArr(item.o.map((t,i)=>({t,ok:i===item.a})));
  sheet(`<h2>📦 Baú da Pergunta</h2><p style="font-size:12px">${item.ref} · acerte e ganhe um atributo surpresa</p><p><b>${item.q}</b></p><div class="row" style="flex-direction:column;align-items:stretch">${opts.map((o,i)=>`<button class="quizOpt ${i===1?'gold':i===2?'blue':''}" data-ok="${o.ok?1:0}">${o.t}</button>`).join('')}</div>`);
  document.querySelectorAll('.quizOpt').forEach(btn=>btn.onclick=()=>{
    if(btn.dataset.ok==='1'){const label=quizReward();
@@ -341,26 +404,54 @@ function update(dt){if(!playing||paused||!player)return;time+=dt;
   L.platforms.concat(L.moving).forEach(p=>{if(d.x>p.x&&d.x<p.x+p.w&&d.vy>=0&&d.y>p.y-16&&d.y<p.y+26){d.y=p.y-20;d.vy=0;d.vx=0}});
   if(Math.abs(d.x-(player.x+19))<56&&Math.abs(d.y-(player.y+27))<66){d.got=true;sfx.coin();burst(d.x,d.y,'#8ff7ef',16);applyItem(d);updateHUD()}});
  L.enemies.forEach(e=>{e.flash=Math.max(0,(e.flash||0)-dt);if(e.dead){e.squash=Math.max(0,e.squash-dt);return}
-  if(e.type==='corvo'){e.x+=e.vx*dt;e.y=e.baseY+Math.sin(time*3.2+e.ph)*34;if(e.x<e.min||e.x>e.max)e.vx*=-1}
-  else if(e.type==='gafanhoto'){e.vy+=1500*dt;e.y+=e.vy*dt;e.x+=e.vx*dt*.55;if(e.y>=e.groundY){e.y=e.groundY;e.vy=-520}if(e.x<e.min||e.x>e.max)e.vx*=-1}
-  else if(e.maxhp>1){const enraged=e.hp<=3,dist=player.x-(e.x+e.w/2);e.face=dist<0?-1:1;
+  const distP=(player.x+19)-(e.x+e.w/2),faceP=distP<0?-1:1;
+  if(e.type==='corvo'){
+   if(e.state==='windup'){e.face=faceP;e.y=e.baseY+Math.sin(time*16+e.ph)*7;e.stateT-=dt;
+    if(e.stateT<=0){e.state='dive';e.stateT=.58;e.diveVx=faceP*445;e.diveVy=clamp((player.y-e.y)*1.7,120,380);beep(1.15,.14,'sawtooth',.045)}}
+   else if(e.state==='dive'){e.x+=e.diveVx*dt;e.y+=e.diveVy*dt;e.stateT-=dt;
+    particles.push({x:e.x+e.w/2,y:e.y+18,vx:-e.diveVx*.25,vy:30,life:.3,color:'rgba(90,70,160,.8)',r:4});
+    if(e.stateT<=0){e.state='recover';e.stateT=.85;e.atkT=2.5+Math.random()*.9}}
+   else if(e.state==='recover'){e.x+=e.vx*dt*.7;e.y=lerp(e.y,e.baseY+Math.sin(time*3.2+e.ph)*34,Math.min(1,dt*3.4));e.stateT-=dt;
+    if(e.x<e.min||e.x>e.max)e.vx*=-1;if(e.stateT<=0)e.state='patrol'}
+   else{e.x+=e.vx*dt;e.y=e.baseY+Math.sin(time*3.2+e.ph)*34;if(e.x<e.min||e.x>e.max)e.vx*=-1;
+    e.atkT-=dt;if(e.atkT<=0&&Math.abs(distP)<500){e.state='windup';e.stateT=.48;beep(.95,.12,'square',.045)}}}
+  else if(e.type==='gafanhoto'){
+   if(e.state==='windup'){e.face=faceP;e.y=e.groundY;e.stateT-=dt;
+    if(e.stateT<=0){e.state='leapAtk';e.vy=-655;e.chargeVx=faceP*315;beep(.85,.13,'square',.05)}}
+   else if(e.state==='leapAtk'){e.vy+=1500*dt;e.y+=e.vy*dt;e.x+=e.chargeVx*dt;
+    if(e.y>=e.groundY){e.y=e.groundY;e.state='recover';e.stateT=.7;e.atkT=2.4+Math.random()*.9;burst(e.x+e.w/2,e.y+e.h,'rgba(255,255,255,.8)',8)}}
+   else if(e.state==='recover'){e.stateT-=dt;if(e.stateT<=0)e.state='patrol'}
+   else{e.vy+=1500*dt;e.y+=e.vy*dt;e.x+=e.vx*dt*.55;if(e.y>=e.groundY){e.y=e.groundY;e.vy=-520}if(e.x<e.min||e.x>e.max)e.vx*=-1;
+    e.atkT-=dt;if(e.atkT<=0&&Math.abs(distP)<400&&e.y>=e.groundY-3){e.state='windup';e.stateT=.45;e.vy=0;beep(.95,.12,'square',.045)}}}
+  else if(isBoss(e)){const enraged=e.hp<=3,dist=player.x-(e.x+e.w/2);e.face=dist<0?-1:1;
    if(e.state==='windup'){e.stateT-=dt;e.x+=(Math.random()-.5)*3;
-    if(e.stateT<=0){if(e.atkKind==='shot'){const n=enraged?2:1;for(let i=0;i<n;i++)enemyShots.push({x:e.x+e.w/2+e.face*40,y:e.y+8,vx:e.face*(340+i*70),vy:-300-i*90,grav:640,kind:e.type==='serpente'?'veneno':'sombra',life:2.4});beep(.42,.2,'sawtooth',.06);e.state='recover';e.stateT=.8;e.atkT=enraged?1.5:2.3}
-     else if(e.atkKind==='charge'){e.state='charge';e.stateT=.55;e.chargeVx=e.face*(enraged?570:460);beep(.3,.25,'sawtooth',.07)}
+    if(e.stateT<=0){if(e.atkKind==='shot'){const n=enraged?2:1;for(let i=0;i<n;i++)enemyShots.push({x:e.x+e.w/2+e.face*40,y:e.y+8,vx:e.face*(360+i*70),vy:-300-i*90,grav:640,kind:e.type==='serpente'?'veneno':'sombra',life:2.4});beep(.42,.2,'sawtooth',.06);e.state='recover';e.stateT=.75;e.atkT=enraged?1.3:2.0}
+     else if(e.atkKind==='charge'){e.state='charge';e.stateT=.55;e.chargeVx=e.face*(enraged?590:480);beep(.3,.25,'sawtooth',.07)}
      else{e.state='leap';e.vy=-730;e.vx=e.face*250;beep(.5,.2,'square',.06)}}}
    else if(e.state==='charge'){e.x+=e.chargeVx*dt;e.x=clamp(e.x,e.min-170,e.max+170);e.y=e.groundY;e.stateT-=dt;particles.push({x:e.x+e.w/2,y:e.y+e.h,vx:-e.face*90,vy:-60,life:.4,color:'rgba(255,255,255,.8)',r:5});
-    if(e.stateT<=0){e.state='recover';e.stateT=.9;e.atkT=enraged?1.5:2.3}}
+    if(e.stateT<=0){e.state='recover';e.stateT=.85;e.atkT=enraged?1.3:2.0}}
    else if(e.state==='leap'){e.vy+=1650*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;
     if(e.y>=e.groundY){e.y=e.groundY;shake=Math.max(shake,9);sfx.stomp();burst(e.x+e.w/2,e.y+e.h,'#ffffff',26);
      [-1,1].forEach(d=>shockwaves.push({x:e.x+e.w/2+d*46,y:e.groundY+e.h,dir:d,life:1.15}));
-     toast('Onda no chão — pule para desviar!');e.state='recover';e.stateT=1;e.atkT=enraged?1.7:2.5}}
+     toast('Onda no chão — pule para desviar!');e.state='recover';e.stateT=.95;e.atkT=enraged?1.5:2.2}}
    else if(e.state==='recover'){e.stateT-=dt;if(e.stateT<=0)e.state='patrol'}
-   else{if(Math.abs(dist)<560){e.x+=Math.sign(dist)*(enraged?105:82)*dt;e.atkT-=dt;
-      if(e.atkT<=0){e.atkKind=['shot','charge','slam'][e.atkIdx++%3];e.state='windup';e.stateT=enraged?.45:.65;beep(.9,.14,'square',.05)}}
+   else{if(Math.abs(dist)<580){e.x+=Math.sign(dist)*(enraged?112:90)*dt;e.atkT-=dt;
+      if(e.atkT<=0){e.atkKind=['shot','charge','slam'][e.atkIdx++%3];e.state='windup';e.stateT=enraged?.42:.6;beep(.9,.14,'square',.05)}}
      else{e.x+=e.vx*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
      e.x=clamp(e.x,e.min-170,e.max+170);e.y=e.groundY+(e.type==='serpente'?Math.sin(time*6+e.ph)*4:0)}}
-  else if(e.type==='escorpiao'){const burst2=Math.sin(time*1.7+e.ph)>0.55?1.9:1;e.x+=e.vx*burst2*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
-  else{e.x+=e.vx*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
+  else if(e.type==='escorpiao'){
+   if(e.state==='windup'){e.face=faceP;e.stateT-=dt;
+    if(e.stateT<=0){enemyShots.push({x:e.x+e.w/2+faceP*30,y:e.y+6,vx:faceP*440,vy:-55,grav:280,kind:'veneno',life:1.7});beep(.55,.15,'sawtooth',.05);e.state='recover';e.stateT=.8;e.atkT=2.6+Math.random()*.9}}
+   else if(e.state==='recover'){e.stateT-=dt;if(e.stateT<=0)e.state='patrol'}
+   else{const burst2=Math.sin(time*1.7+e.ph)>0.55?1.9:1;e.x+=e.vx*burst2*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1;
+    e.atkT-=dt;if(e.atkT<=0&&Math.abs(distP)<470){e.state='windup';e.stateT=.5;beep(.95,.12,'square',.045)}}}
+  else{ // sombra: persegue de perto e atira
+   if(e.state==='windup'){e.face=faceP;e.stateT-=dt;
+    if(e.stateT<=0){enemyShots.push({x:e.x+e.w/2+faceP*30,y:e.y+10,vx:faceP*365,vy:-125,grav:500,kind:'sombra',life:2.1});beep(.5,.16,'sawtooth',.05);e.state='recover';e.stateT=.8;e.atkT=2.7+Math.random()*.9}}
+   else if(e.state==='recover'){e.stateT-=dt;if(e.stateT<=0)e.state='patrol'}
+   else{if(Math.abs(distP)<520)e.x+=faceP*e.speed*1.22*dt;else{e.x+=e.vx*dt;if(e.x<e.min||e.x>e.max)e.vx*=-1}
+    e.x=clamp(e.x,e.min-120,e.max+120);
+    e.atkT-=dt;if(e.atkT<=0&&Math.abs(distP)<500){e.state='windup';e.stateT=.52;beep(.95,.12,'square',.045)}}}
   if(player.x+player.w>e.x+4&&player.x<e.x+e.w-4&&player.y+player.h>e.y&&player.y<e.y+e.h){
    if(player.vy>180&&prevBottom<=e.y+26){player.vy=-560;hitEnemy(e,1)}
    else hurt(e.x+e.w/2)}});
@@ -377,7 +468,7 @@ function update(dt){if(!playing||paused||!player)return;time+=dt;
   return true});
  projectiles=projectiles.filter(pr=>{pr.life-=dt;pr.vy+=pr.grav*dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;particles.push({x:pr.x,y:pr.y,vx:0,vy:0,life:.22,color:pr.kind==='luz'?'#8ff7ef':'rgba(255,201,60,.8)',r:3});
   let alive=pr.life>0&&pr.y<760;
-  if(alive)L.enemies.forEach(e=>{if(alive&&!e.dead&&pr.x>e.x&&pr.x<e.x+e.w&&pr.y>e.y-(e.maxhp>1?58:30)&&pr.y<e.y+e.h){hitEnemy(e,pr.dmg);alive=false}});
+  if(alive)L.enemies.forEach(e=>{if(alive&&!e.dead&&pr.x>e.x&&pr.x<e.x+e.w&&pr.y>e.y-(isBoss(e)?58:30)&&pr.y<e.y+e.h){hitEnemy(e,pr.dmg);alive=false}});
   if(alive){const hitBox=(L.boxes||[]).find(b=>!b.opened&&pr.x>b.x-4&&pr.x<b.x+b.w+4&&pr.y>b.y-4&&pr.y<b.y+b.h+4);
   if(hitBox){alive=false;openBox(hitBox)}
   else if(solidList().some(p=>pr.x>p.x&&pr.x<p.x+p.w&&pr.y>p.y&&pr.y<p.y+p.h))alive=false}
@@ -501,7 +592,7 @@ function drawAnimal(a){const x=a.x-camX,y=a.y+Math.sin(time*5+a.ph)*3;if(x<-90||
  if(!drawSprite('ani_'+a.species,x,y+20,h,a.face<0,Math.sin(time*6+a.ph)*2)){
   circ(x,y-6,23,'#fff7df','#5b4632');circ(x+20,y-16,15,'#fff7df','#5b4632');circ(x+24,y-18,3.5,'#17202a')}
  if(!a.got){circ(x,y-62,13,'#ffc93c','#8a5a1d');ctx.fillStyle='#6b4210';ctx.font='900 15px Verdana';ctx.textAlign='center';ctx.fillText('!',x,y-57)}}
-function drawEnemy(e){const x=e.x-camX;if(x<-140||x>W+140)return;const big=e.maxhp>1;
+function drawEnemy(e){const x=e.x-camX;if(x<-140||x>W+140)return;const big=isBoss(e);
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x+e.w/2,e.y+e.h+2,e.w*.55,7,0,0,7);ctx.fill();
  const h=big?128:82,bob=e.type==='corvo'?Math.sin(time*10+e.ph)*5:e.type==='gafanhoto'?0:Math.sin(time*5+e.ph)*2;
  ctx.save();if(e.dead)ctx.globalAlpha=.55;
@@ -509,13 +600,15 @@ function drawEnemy(e){const x=e.x-camX;if(x<-140||x>W+140)return;const big=e.max
  ctx.restore();
  if(e.flash>0&&!e.dead){circ(x+e.w/2,e.y+e.h/2-18,(big?58:40),'rgba(255,255,255,.55)')}
  if(!ok){circ(x+e.w/2,e.y+e.h/2,e.w/2,'#3b2a63','#17102c');circ(x+e.w/2-9,e.y+e.h/2-6,5,'#fff');circ(x+e.w/2+10,e.y+e.h/2-6,5,'#fff')}
+ if(!big&&!e.dead&&e.maxhp>1){rr(x+e.w/2-24,e.y-40,48,8,4,'rgba(10,16,28,.85)','#fff7df',1.5);rr(x+e.w/2-22,e.y-38,44*clamp(e.hp/e.maxhp,0,1),4,2,'#ff7b73')}
+ if(!e.dead&&e.state==='windup'){const pul=1+Math.sin(time*22)*.18,ty=e.y-(big?84:64);circ(x+e.w/2,ty,16*pul,'#e63b2e','#fff7df');ctx.fillStyle='#fff';ctx.font='900 23px Verdana';ctx.textAlign='center';ctx.fillText('!',x+e.w/2,ty+8);
+  ctx.strokeStyle='rgba(230,59,46,.75)';ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(x+e.w/2,e.y+e.h/2-14,(big?66:48)+Math.sin(time*14)*5,0,7);ctx.stroke();ctx.setLineDash([])}
  if(big&&!e.dead){ctx.fillStyle='#fff7df';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=4;ctx.font='900 14px Verdana';ctx.textAlign='center';
   const label=e.type==='serpente'?'A SERPENTE':'SOMBRA GIGANTE';
   ctx.strokeText(label,x+e.w/2,e.y-52);ctx.fillText(label,x+e.w/2,e.y-52);
   rr(x+e.w/2-52,e.y-44,104,11,6,'rgba(10,16,28,.85)','#fff7df',2);
   rr(x+e.w/2-50,e.y-42,100*clamp(e.hp/e.maxhp,0,1),7,4,e.hp<=3?'#e63b2e':'#ffc93c');
-  if(e.state==='windup'){const pul=1+Math.sin(time*22)*.18;circ(x+e.w/2,e.y-84,17*pul,'#e63b2e','#fff7df');ctx.fillStyle='#fff';ctx.font='900 24px Verdana';ctx.fillText('!',x+e.w/2,e.y-76);
-   ctx.strokeStyle='rgba(230,59,46,.75)';ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(x+e.w/2,e.y+e.h/2-16,66+Math.sin(time*14)*6,0,7);ctx.stroke();ctx.setLineDash([])}}}
+ }}
 function drawRain(){ctx.save();ctx.strokeStyle='rgba(140,210,240,.55)';ctx.lineWidth=2;ctx.lineCap='round';
  for(let i=0;i<90;i++){const rx=((i*97+time*520)%(W+80))-40,ry=((i*61+time*760)%(H+60))-30;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-7,ry+20);ctx.stroke()}
  ctx.fillStyle='rgba(20,60,90,.14)';ctx.fillRect(0,0,W,H);ctx.restore()}
@@ -567,5 +660,5 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 showMenu();requestAnimationFrame(loop);
 // test hooks
-window.__genesis35={resetInputs,activePointers,keyboardDown,refreshKeys,LEVELS,startLevel,action,shoot,jump,poseOf,get state(){return{levelIdx,L,player,camX,camY,score,unlocked,playing,paused,boarding,projectiles,enemyShots,shockwaves,inLevel,levelStarted,time}},update,winLevel,applyItem,hitEnemy,scrollsGot,bossAlive,starsGot,STORY,ITEMS,keys,ASSETS,showMenu,showVerse,hidePanel,openBox,quizReward,QUIZ,nextQuiz,heldDir,dropFromEnemy,get quizUsed(){return quizUsed}};window.__genesis34=window.__genesis35;window.__genesis33=window.__genesis35;window.__genesis32=window.__genesis35;window.__genesis31=window.__genesis35;window.__genesis30=window.__genesis35;
+window.__genesis36={resetInputs,activePointers,keyboardDown,refreshKeys,LEVELS,startLevel,action,shoot,jump,poseOf,get state(){return{levelIdx,L,player,camX,camY,score,unlocked,playing,paused,boarding,projectiles,enemyShots,shockwaves,inLevel,levelStarted,time}},update,winLevel,applyItem,hitEnemy,scrollsGot,bossAlive,starsGot,STORY,ITEMS,keys,ASSETS,showMenu,showVerse,hidePanel,openBox,quizReward,QUIZ,nextQuiz,heldDir,dropFromEnemy,get quizBag(){return quizBag},get quizLast(){return quizLast}};window.__genesis35=window.__genesis36;window.__genesis34=window.__genesis36;window.__genesis33=window.__genesis36;window.__genesis32=window.__genesis36;window.__genesis31=window.__genesis36;window.__genesis30=window.__genesis36;
 </script></body></html>

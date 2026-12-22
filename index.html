@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v26</title>
+<title>GÊNESIS — A Jornada do Princípio v27</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overscroll-behavior:none}
 body{margin:0;overflow:hidden;position:fixed;inset:0;background:#0c1827;font-family:Georgia,'Times New Roman',serif;color:#f4f1e8}
@@ -8,7 +8,7 @@ body{margin:0;overflow:hidden;position:fixed;inset:0;background:#0c1827;font-fam
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
 #hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;gap:8px;align-items:flex-start;z-index:5;pointer-events:none}
 .card{background:linear-gradient(180deg,rgba(20,40,59,.94),rgba(12,24,39,.94));border:2px solid #d5a64a;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(233,217,181,.15)}
-#obj{flex:1;min-width:0;padding:8px 12px}#obj b{display:block;font-size:16px;letter-spacing:.02em;color:#fff7df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#obj{flex:0 1 430px;min-width:0;padding:8px 12px}#obj b{display:block;font-size:16px;letter-spacing:.02em;color:#fff7df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #obj small{display:block;font-family:Verdana,sans-serif;font-size:12px;color:#e9d9b5;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar{height:7px;background:#08111d;border:1px solid #795334;border-radius:99px;margin-top:6px;overflow:hidden}#fill{height:100%;width:0;background:linear-gradient(90deg,#427a55,#d5a64a);transition:width .3s}
 #stats{padding:8px 11px;font-family:Verdana,sans-serif;font-weight:700;font-size:14px;white-space:nowrap}.heart{color:#e86a6a;letter-spacing:2px}
@@ -18,8 +18,8 @@ button{font-family:Verdana,sans-serif;font-weight:800;cursor:pointer}
 #inv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:6px;pointer-events:none;max-width:96vw}
 .chip{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:11px;background:rgba(12,24,39,.9);border:1.5px solid rgba(213,166,74,.85);font-family:Verdana,sans-serif;font-size:12px;font-weight:800;white-space:nowrap}
 .dot{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 -3px rgba(0,0,0,.25)}.wood{background:repeating-linear-gradient(90deg,#795334 0 3px,#9a6a3d 3px 6px)}.stone{background:linear-gradient(135deg,#aeb8c2,#657080)}.rope{background:repeating-linear-gradient(45deg,#d5a64a 0 3px,#8a6425 3px 6px);border-radius:50%}.fruit{background:radial-gradient(circle at 35% 30%,#ffb1a1,#c6534d 65%)}.water{background:radial-gradient(circle at 35% 30%,#bdeaff,#5299c5 70%);border-radius:50% 50% 55% 55%}
-#dialog{position:absolute;left:50%;transform:translate(-50%,16px);bottom:calc(58px + env(safe-area-inset-bottom));width:min(620px,92vw);z-index:6;padding:12px 16px;background:linear-gradient(180deg,#f0dfba,#e0c892);color:#33220f;border:3px solid #795334;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s}
-#dialog.show{opacity:1;transform:translate(-50%,0)}#dialog b{color:#7a3f24;letter-spacing:.06em;text-transform:uppercase;font-size:13px}#dialog p{margin:3px 0 0;font-size:17px;line-height:1.35}
+#dialog{position:absolute;left:calc(10px + env(safe-area-inset-left));transform:translateY(16px);bottom:calc(58px + env(safe-area-inset-bottom));width:min(400px,86vw);max-height:118px;overflow:hidden;z-index:6;padding:10px 13px;background:linear-gradient(180deg,#f0dfba,#e0c892);color:#33220f;border:3px solid #795334;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s}
+#dialog.show{opacity:1;transform:translateY(0)}#dialog b{color:#7a3f24;letter-spacing:.06em;text-transform:uppercase;font-size:13px}#dialog p{margin:3px 0 0;font-size:15px;line-height:1.3}
 #choices{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(5,10,18,.45);padding:14px}
 .panel{width:min(760px,96vw);max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(180deg,#f3e5c2,#e4cd9c);color:#2d1d0e;border:4px solid #795334;outline:2px solid #d5a64a;border-radius:20px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .panel h1,.panel h2{margin:0;text-align:center;letter-spacing:.08em;color:#14283b}.panel h1{font-size:clamp(34px,7vw,58px)}.panel h2{font-size:clamp(22px,4vw,32px)}
@@ -62,16 +62,16 @@ addEventListener('resize',resize);resize();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
 const $=id=>document.getElementById(id);
 // ---------- áudio ----------
-let AC=null,soundOn=localStorage.getItem('gen26sound')!=='0',ambientTimer=0;
+let AC=null,soundOn=localStorage.getItem('gen27sound')!=='0',ambientTimer=0;
 function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function tone(f,d=.12,type='sine',v=.12,slide=0){if(!soundOn)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
 const sfx={step:()=>tone(180,.05,'triangle',.025,-60),chop:()=>{tone(120,.09,'square',.08,-50);tone(520,.05,'triangle',.04)},rock:()=>tone(240,.07,'square',.06,-100),pick:()=>{tone(660,.09,'sine',.09);setTimeout(()=>tone(880,.12,'sine',.09),70)},build:()=>{tone(180,.12,'square',.1,-60);setTimeout(()=>tone(140,.12,'square',.1,-40),130)},animal:()=>tone(740,.16,'sine',.09,260),good:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.11),i*110)),bad:()=>tone(220,.3,'sawtooth',.07,-90),rain:()=>tone(900,.4,'triangle',.025,-500),star:()=>tone(1180,.18,'sine',.1,500)};
 $('soundBtn').textContent=soundOn?'♪':'—';
-$('soundBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('gen26sound',soundOn?'1':'0');$('soundBtn').textContent=soundOn?'♪':'—';if(soundOn)sfx.good()};
+$('soundBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('gen27sound',soundOn?'1':'0');$('soundBtn').textContent=soundOn?'♪':'—';if(soundOn)sfx.good()};
 // ---------- estado ----------
 const WORLD={w:1500,h:860};
-let S=null,selectedChapter='eden',particles=[],floaters=[],keys={},last=performance.now(),shake=0;
-function fresh(ch,name){return{ch,name:name||'Peregrino',quest:0,score:0,hearts:5,inv:{wood:0,stone:0,rope:0,fruit:0,water:0},flags:{},timer:ch==='noah'?360:ch==='abraham'?420:0,night:false,stars:0,built:0,animalsIn:0,sheepIn:0,decision:0}}
+let S=null,selectedChapter='eden',particles=[],floaters=[],keys={},last=performance.now(),shake=0,saveTimer=0;
+function fresh(ch,name){return{ch,name:name||'Peregrino',quest:0,score:0,hearts:5,maxHearts:5,inv:{wood:0,stone:0,rope:0,fruit:0,water:0},flags:{},timer:ch==='noah'?360:ch==='abraham'?420:0,night:false,stars:0,built:0,animalsIn:0,sheepIn:0,decision:0}}
 let player={x:260,y:520,vx:0,vy:0,dir:'down',walk:0,swing:0,target:null,dest:null,actCd:0,speed:360};
 let nodes=[],animals=[],npcs=[],stars=[],shadow=null,cam={x:0,y:0};
 function node(type,x,y){return{type,x,y,hp:type==='tree'?3:2,maxhp:type==='tree'?3:2,r:type==='tree'?48:36,seed:Math.random()*10,respawn:0,shake:0}}
@@ -89,8 +89,8 @@ function setupWorld(){
   [[380,220],[560,170],[760,230],[980,180],[1220,240],[460,680],[760,700],[1080,680],[1320,560]].forEach(p=>nodes.push(node('tree',p[0],p[1])));
   [[620,430],[900,420],[1180,470],[350,430]].forEach(p=>nodes.push(node('rock',p[0],p[1])));
   [[520,540],[840,570],[1240,650]].forEach(p=>nodes.push(node('bush',p[0],p[1])));
-  const kinds=['rabbit','rabbit','bird','bird','lamb','lamb','lion','elephant'];
-  kinds.forEach((k,i)=>animals.push(animal(k,420+i*115,300+(i%3)*130)));
+  const kinds=['rabbit','rabbit','bird','bird','lamb','lamb','lion','lion','giraffe','giraffe','elephant','elephant'];
+  kinds.forEach((k,i)=>animals.push(animal(k,360+(i%6)*165,285+Math.floor(i/6)*285+(i%2)*55)));
   npcs=[{id:'noah',name:'Noé',x:1110,y:390,robe:'#31556e',hair:'#e8e2d4',beard:true}];
  }else{
   player.x=240;player.y=560;
@@ -101,31 +101,35 @@ function setupWorld(){
   npcs=[{id:'abraham',name:'Abraão',x:360,y:430,robe:'#a65f43',hair:'#cfc7b8',beard:true},{id:'lot',name:'Ló',x:760,y:390,robe:'#6b5a8a',hair:'#33220f'}];
   for(let i=0;i<14;i++)stars.push({x:120+i*100+rnd(-25,25),y:rnd(90,300),got:false,r:26});
  }
+ if(S.world){const w=S.world;if(w.player){player.x=w.player.x;player.y=w.player.y;player.speed=w.player.speed||360;player.dir=w.player.dir||'down'}
+  (w.nodes||[]).forEach((n,i)=>{if(nodes[i]){nodes[i].hp=n.hp;nodes[i].respawn=n.respawn||0;nodes[i].seed=n.seed}});
+  (w.animals||[]).forEach((a,i)=>{if(animals[i]&&animals[i].kind===a.kind)Object.assign(animals[i],a)});
+  (w.stars||[]).forEach((g,i)=>{if(stars[i])stars[i].got=!!g});}
  updateHUD();
 }
 const QUESTS={
  eden:[
   {t:'Conheça os animais',s:'Toque em 3 animais para dar nome a eles',need:3,key:'named'},
-  {t:'Cuide do jardim',s:'Colete 5 frutas das árvores e arbustos',need:5,get:()=>S.inv.fruit},
+  {t:'Cuide do jardim',s:'Colete 6 frutas das árvores e arbustos',need:6,get:()=>S.inv.fruit},
   {t:'Fale com Eva',s:'Toque em Eva e faça sua escolha',need:1,key:'eva'}],
  noah:[
-  {t:'Madeira para a arca',s:'Colete 12 madeiras e leve para Noé',need:12,get:()=>Math.min(12,S.inv.wood+S.flags.woodGiven||0)},
-  {t:'Pedra e corda',s:'Colete 5 pedras e 5 cordas',need:10,get:()=>Math.min(5,S.inv.stone)+Math.min(5,S.inv.rope)},
-  {t:'Reúna os pares',s:'Toque nos animais e leve-os até a arca',need:8,get:()=>S.animalsIn},
-  {t:'Entrega final',s:'Leve 6 madeiras para Noé fechar a arca',need:6,get:()=>S.inv.wood}],
+  {t:'Madeira para a arca',s:'Colete 16 madeiras e entregue a Noé (pode ser aos poucos)',need:16,get:()=>S.flags.woodGiven||0},
+  {t:'Pedra e corda',s:'Entregue a Noé 7 pedras e 7 cordas',need:14,get:()=>(S.flags.stoneGiven||0)+(S.flags.ropeGiven||0)},
+  {t:'Reúna os pares',s:'12 animais, 6 espécies em pares: leve-os até a arca',need:12,get:()=>S.animalsIn},
+  {t:'Entrega final',s:'Entregue 8 madeiras a Noé para fechar a arca',need:8,get:()=>S.flags.finalWoodGiven||0}],
  abraham:[
-  {t:'Provisões da jornada',s:'Colete 4 frutas e encha 4 odres no oásis',need:8,get:()=>Math.min(4,S.inv.fruit)+Math.min(4,S.inv.water)},
+  {t:'Provisões da jornada',s:'Entregue a Abraão 5 frutas e 5 águas',need:10,get:()=>(S.flags.provFruit||0)+(S.flags.provWater||0)},
   {t:'A decisão com Ló',s:'Toque em Ló e escolha como partilhar a terra',need:1,key:'lot'},
   {t:'Reúna as ovelhas',s:'Toque nas 3 ovelhas e leve-as a Abraão',need:3,get:()=>S.sheepIn},
-  {t:'Levante o altar',s:'Colete 5 pedras e 3 madeiras, toque no altar',need:8,get:()=>Math.min(5,S.inv.stone)+Math.min(3,S.inv.wood)},
+  {t:'Levante o altar',s:'Entregue no altar 7 pedras e 4 madeiras',need:11,get:()=>(S.flags.altarStone||0)+(S.flags.altarWood||0)},
   {t:'Conte as estrelas',s:'Toque em 10 estrelas grandes no céu',need:10,get:()=>S.stars}]
 };
 function qProgress(){const q=QUESTS[S.ch][S.quest];if(!q)return[1,1];const v=q.get?q.get():(S.flags[q.key]||0);return[Math.min(v,q.need),q.need]}
-function save(){try{localStorage.setItem('gen26save',JSON.stringify(S))}catch(e){}}
+function save(){if(!S)return;S.world={player:{x:player.x,y:player.y,speed:player.speed,dir:player.dir},nodes:nodes.map(n=>({hp:n.hp,respawn:n.respawn,seed:n.seed})),animals:animals.map(a=>({kind:a.kind,x:a.x,y:a.y,homeX:a.homeX,homeY:a.homeY,state:a.state,dir:a.dir,follow:a.follow,entered:a.entered,queue:a.queue})),stars:stars.map(st=>st.got)};try{localStorage.setItem('gen27save',JSON.stringify(S))}catch(e){}}
 function updateHUD(){
  if(!S)return;const q=QUESTS[S.ch][S.quest],[v,n]=qProgress();
  $('objTitle').textContent=q?q.t:'Jornada concluída';$('objSub').textContent=q?`${q.s} · ${v}/${n}`:'Capítulo completo';
- $('fill').style.width=(n?v/n*100:100)+'%';$('hearts').textContent='♥'.repeat(Math.max(0,S.hearts))+'♡'.repeat(Math.max(0,5-S.hearts));$('score').textContent=S.score;
+ $('fill').style.width=(n?v/n*100:100)+'%';$('hearts').textContent='♥'.repeat(Math.max(0,S.hearts))+'♡'.repeat(Math.max(0,(S.maxHearts||5)-S.hearts));$('score').textContent=S.score;
  const t=$('timer');if(S.timer>0){t.style.display='block';const m=Math.floor(S.timer/60),s=Math.floor(S.timer%60);t.textContent=m+':'+String(s).padStart(2,'0');t.className='card'+(S.timer<45?' low':'')}else t.style.display='none';
  const items=[['wood','Madeira'],['stone','Pedra'],['rope','Corda'],['fruit','Fruta'],['water','Água']];
  $('inv').innerHTML=items.map(i=>`<div class="chip"><span class="dot ${i[0]}"></span>${i[1]} ${S.inv[i[0]]}</div>`).join('');
@@ -140,13 +144,13 @@ function choose(title,text,options){return new Promise(res=>{$('choiceTitle').te
  $('choices').style.display='flex'})}
 // ---------- fluxo ----------
 async function startChapter(ch,name,keep){
- S=fresh(ch,name);if(keep&&keep.score)S.score=keep.score;setupWorld();$('menu').style.display='none';save();
+ S=fresh(ch,name);if(keep){S.score=keep.score||0;if(keep.flags&&keep.flags.song)S.flags.song=true}setupWorld();$('menu').style.display='none';save();
  if(ch==='eden'){say('O Éden','Peregrino, este jardim respira. Conheça os animais pelo nome e cuide dele sem pressa.',5200);
   const id=await choose('Como você entra no jardim?','Uma escolha muda seu dom neste capítulo.',[
    {id:'swift',title:'Passo leve',desc:'Você anda 18% mais rápido. Bom para explorar.'},
    {id:'gather',title:'Mãos generosas',desc:'Cada coleta rende +1. Bom para cuidar do jardim.'},
    {id:'heart',title:'Coração calmo',desc:'Você começa com fôlego extra e os animais confiam mais rápido.'}]);
-  S.flags.gift=id;if(id==='swift')player.speed=425;if(id==='heart')S.hearts=5;say('Peregrino',id==='swift'?'Vou conhecer cada canto.':id==='gather'?'Vou cuidar com as próprias mãos.':'Vou escutar antes de agir.');}
+  S.flags.gift=id;if(id==='swift')player.speed=425;if(id==='heart'){S.maxHearts=6;S.hearts=6}say('Peregrino',id==='swift'?'Vou conhecer cada canto.':id==='gather'?'Vou cuidar com as próprias mãos.':'Vou escutar antes de agir.');}
  if(ch==='noah'){player.speed=360;say('Noé','Peregrino, a chuva vem. Não preciso de pressa cega: preciso de madeira, pares reunidos e uma arca firme.',5600);
   const id=await choose('Por onde começar a arca?','A ordem muda a jornada.',[
    {id:'walls',title:'Paredes primeiro',desc:'A sombra zombadora quase não atrapalha, mas coletar madeira rende normal.'},
@@ -185,7 +189,7 @@ function pick(wx,wy){
  let best=null,bd=1e9;
  const consider=(kind,ref,x,y,r)=>{const d=Math.hypot(x-wx,y-wy);if(d<r+34&&d<bd){bd=d;best={kind,ref,x,y,r}}};
  nodes.forEach(n=>{if(n.hp>0)consider('node',n,n.x,n.y-20,n.r)});
- animals.forEach(a=>{if(!a.entered)consider('animal',a,a.x,a.y,42)});
+ animals.forEach(a=>{if(!a.entered)consider('animal',a,a.x,a.y,S.flags.gift==='heart'||S.flags.song?62:42)});
  npcs.forEach(n=>consider('npc',n,n.x,n.y,46));
  if(S.ch==='noah')consider('ark',null,1230,430,120);
  if(S.ch==='abraham'){consider('oasis',null,1180,650,105);consider('altar',null,1240,300,80)}
@@ -208,43 +212,63 @@ async function actOn(t){
   else{if(a.kind==='sheep'&&!a.follow&&a.state!=='done'){a.follow=true;a.state='follow';say('Abraão','Boa. A ovelha segue quem não grita.')}else if(a.kind==='camel')say('Peregrino','Calma, amigo. A carga está equilibrada.')}
   return}
  if(t.kind==='star'){const st=t.ref;if(!st.got){st.got=true;S.stars++;sfx.star();burst(st.x,st.y,'#fff3a6',20);addScore(25,st.x,st.y);checkQuest()}return}
- if(t.kind==='oasis'){sfx.pick();gain('water',4,1180,610);say('Peregrino','Água boa. O deserto fica menor assim.');checkQuest();return}
- if(t.kind==='altar'){if(S.quest===3&&S.inv.stone>=5&&S.inv.wood>=3){S.inv.stone-=5;S.inv.wood-=3;S.built=3;sfx.build();burst(1240,270,'#ffb35e',34);say('Abraão','O altar está de pé. Quando a noite cair, conte comigo.');S.night=true;completeQuest()}else say('Abraão','Pedra e madeira, Peregrino. Sem atalho no altar.');updateHUD();return}
+ if(t.kind==='oasis'){sfx.pick();const amt=S.flags.oasisBonus?5:S.flags.lotChoice==='keep'?2:3;gain('water',amt,1180,610);say('Peregrino',S.flags.oasisBonus?'O oásis rende mais desde a partilha com Ló.':'Água boa. O deserto fica menor assim.');return}
+ if(t.kind==='altar'){if(S.quest!==3){say('Abraão','Ainda não. Primeiro o caminho, depois o altar.');return}
+  const ds=Math.min(7-(S.flags.altarStone||0),S.inv.stone),dw=Math.min(4-(S.flags.altarWood||0),S.inv.wood);
+  if(ds+dw<=0){say('Abraão','Traga pedra e madeira e entregue aqui no altar. Coletar sozinho não levanta nada.');return}
+  S.inv.stone-=ds;S.inv.wood-=dw;S.flags.altarStone=(S.flags.altarStone||0)+ds;S.flags.altarWood=(S.flags.altarWood||0)+dw;sfx.build();burst(1240,270,'#ffb35e',26);save();
+  if(S.flags.altarStone>=7&&S.flags.altarWood>=4){S.built=3;say('Abraão','O altar está de pé. Quando a noite cair, conte comigo.');S.night=true;completeQuest()}
+  else say('Abraão',`Entregue no altar: pedra ${S.flags.altarStone}/7, madeira ${S.flags.altarWood}/4.`);updateHUD();return}
  if(t.kind==='ark'){deliverAnimals();return}
  if(t.kind==='npc'){const n=t.ref;
   if(n.id==='eva'){if(S.quest===2){const id=await choose('Eva pergunta','“O que você leva do jardim?”',[
     {id:'seed',title:'Uma semente',desc:'+60 pontos e frutas para a estrada.'},
-    {id:'song',title:'Uma canção',desc:'Animais confiam mais nos próximos capítulos.'},
+    {id:'song',title:'Uma canção',desc:'Animais seguem e embarcam mais rápido nos próximos capítulos.'},
     {id:'silence',title:'Um silêncio bom',desc:'Recupera o coração e acalma a jornada.'}]);
-    if(id==='seed'){S.inv.fruit+=3;addScore(60)}if(id==='song')S.flags.song=true;if(id==='silence')S.hearts=5;S.flags.eva=1;say('Eva','Então vá. O mundo lá fora também precisa de cuidado.');checkQuest()}
+    if(id==='seed'){S.inv.fruit+=3;addScore(60)}if(id==='song'){S.flags.song=true;addScore(30)}if(id==='silence'){S.hearts=S.maxHearts||5;addScore(20)}S.flags.eva=1;say('Eva','Então vá. O mundo lá fora também precisa de cuidado.');checkQuest()}
    else say('Eva','Toque nos animais, Peregrino. Nome é começo de cuidado.');}
-  if(n.id==='noah'){if(S.quest===0&&S.inv.wood>=12){S.inv.wood-=12;S.flags.woodGiven=12;S.built=1;sfx.build();burst(1230,360,'#c98f3d',36);say('Noé','Base pronta. Ouviu? A madeira já sabe o caminho.');completeQuest()}
-   else if(S.quest===1&&S.inv.stone>=5&&S.inv.rope>=5){S.inv.stone-=5;S.inv.rope-=5;S.built=2;sfx.build();burst(1230,340,'#ffd95e',36);say('Noé','Paredes firmes. Agora os pares, um a um.');completeQuest()}
-   else if(S.quest===3&&S.inv.wood>=6){S.inv.wood-=6;S.built=3;sfx.build();burst(1230,320,'#ffd95e',44);say('Noé','Fecha a porta, Peregrino. A promessa entra conosco.');completeQuest()}
+  if(n.id==='noah'){
+   const deliver=(invKey,flag,need)=>{const d=Math.min(need-(S.flags[flag]||0),S.inv[invKey]);S.inv[invKey]-=d;S.flags[flag]=(S.flags[flag]||0)+d;return d};
+   if(S.quest===0){const d=deliver('wood','woodGiven',16);if(!d)say('Noé','Colete madeira e entregue aqui. Na sua mão ela ainda não é arca.');
+    else if(S.flags.woodGiven>=16){S.built=1;sfx.build();burst(1230,360,'#c98f3d',36);say('Noé','Base pronta. Ouviu? A madeira já sabe o caminho.');completeQuest()}
+    else{sfx.build();say('Noé',`Recebi. Madeira entregue ${S.flags.woodGiven}/16. Continue.`)}}
+   else if(S.quest===1){const d=deliver('stone','stoneGiven',7)+deliver('rope','ropeGiven',7);if(!d)say('Noé','Pedra e corda precisam ser entregues aqui, Peregrino.');
+    else if(S.flags.stoneGiven>=7&&S.flags.ropeGiven>=7){S.built=2;sfx.build();burst(1230,340,'#ffd95e',36);say('Noé','Paredes firmes. Agora os pares, um a um.');completeQuest()}
+    else{sfx.build();say('Noé',`Entregue: pedra ${S.flags.stoneGiven||0}/7, corda ${S.flags.ropeGiven||0}/7.`)}}
+   else if(S.quest===3){const d=deliver('wood','finalWoodGiven',8);if(!d)say('Noé','Falta a madeira final, entregue aqui.');
+    else if(S.flags.finalWoodGiven>=8){S.built=3;sfx.build();burst(1230,320,'#ffd95e',44);say('Noé','Fecha a porta, Peregrino. A promessa entra conosco.');completeQuest()}
+    else{sfx.build();say('Noé',`Madeira final entregue ${S.flags.finalWoodGiven}/8.`)}}
    else if(S.quest===2){deliverAnimals()}
-   else say('Noé','Traga o que a quest pede. Eu construo enquanto você busca.');updateHUD()}
-  if(n.id==='abraham'){let delivered=0;animals.forEach(a=>{if(a.kind==='sheep'&&a.follow){a.follow=false;a.state='done';S.sheepIn++;delivered++}});
-   if(delivered){sfx.good();addScore(40*delivered,n.x,n.y-80);say('Abraão','Voltaram. Rebanho contado, coração quieto.');checkQuest()}
+   save();updateHUD()}
+  if(n.id==='abraham'){
+   if(S.quest===0){const df=Math.min(5-(S.flags.provFruit||0),S.inv.fruit),dw=Math.min(5-(S.flags.provWater||0),S.inv.water);
+    if(df+dw<=0)say('Abraão','Colete fruta e água e entregue aqui. Provisões na mão não alimentam a jornada.');
+    else{S.inv.fruit-=df;S.inv.water-=dw;S.flags.provFruit=(S.flags.provFruit||0)+df;S.flags.provWater=(S.flags.provWater||0)+dw;sfx.good();save();
+     if(S.flags.provFruit>=5&&S.flags.provWater>=5){say('Abraão','Provisões entregues. Agora a decisão com Ló.');completeQuest()}
+     else say('Abraão',`Entregue: fruta ${S.flags.provFruit}/5, água ${S.flags.provWater}/5.`)}updateHUD();return}
+   let delivered=0;animals.forEach(a=>{if(a.kind==='sheep'&&a.follow){a.follow=false;a.state='done';S.sheepIn++;delivered++}});
+   if(delivered){sfx.good();addScore(40*delivered,n.x,n.y-80);say('Abraão','Voltaram. Rebanho contado, coração quieto.');save();checkQuest()}
    else say('Abraão',S.quest===4?'Olhe para cima, Peregrino. Conte devagar.':'Água, Ló, ovelhas e altar. Nessa ordem ou na sua, mas com cabeça.')}
   if(n.id==='lot'){if(S.quest===1){const id=await choose('A partilha com Ló','A terra é grande, mas a água é pouca. Como decidir?',[
-    {id:'generous',title:'Deixar Ló escolher',desc:'Generosidade: +80 pontos e o oásis rende mais.'},
+    {id:'generous',title:'Deixar Ló escolher',desc:'Generosidade: +80 pontos e o oásis rende 5 águas.'},
     {id:'share',title:'Partilhar os poços',desc:'Equilíbrio: +4 águas agora e paz no acampamento.'},
-    {id:'keep',title:'Guardar o melhor',desc:'+4 frutas agora, mas Ló fica magoado e nada rende extra.'}]);
+    {id:'keep',title:'Guardar o melhor',desc:'+4 frutas agora, mas o oásis rende só 2 águas.'}]);
     if(id==='generous'){addScore(80);S.flags.oasisBonus=true;say('Ló','Você me deixou escolher... Obrigado, Peregrino.')}
     if(id==='share'){S.inv.water+=4;say('Ló','Poço partilhado, briga evitada.')}
     if(id==='keep'){S.inv.fruit+=4;say('Ló','Entendi. Cada um por si, então.')}
-    S.flags.lot=1;updateHUD();checkQuest()}else say('Ló','O deserto ensina rápido quem divide e quem guarda.')}
+    S.flags.lot=1;S.flags.lotChoice=id;save();updateHUD();checkQuest()}else say('Ló','O deserto ensina rápido quem divide e quem guarda.')}
  }
 }
 function deliverAnimals(){
  let list=animals.filter(a=>a.follow&&!a.entered);if(!list.length){say('Noé','Toque num animal e traga o par até aqui.');return}
- list.forEach((a,i)=>{a.state='boarding';a.queue=i*.55;a.follow=false});
+ list.forEach((a,i)=>{a.state='boarding';a.queue=i*(S.flags.plan==='pairs'||S.flags.song?.32:.55);a.follow=false});save();
  say('Noé','Um a um pela rampa. Sem empurrar, Peregrino.');
 }
 // ---------- atualização ----------
 function update(dt){
  if(!S||$('menu').style.display==='flex'||$('choices').style.display==='flex')return;
  if(S.timer>0&&S.quest<QUESTS[S.ch].length){S.timer-=dt;if(S.timer<=0){S.timer=0;updateHUD();defeat(S.ch==='noah'?'A chuva chegou e a água cobriu o caminho. Planeje a ordem e tente de novo.':'A noite fechou o deserto. Poupe tempo nas rotas e tente de novo.');return}updateHUD()}
+ saveTimer-=dt;if(saveTimer<=0){saveTimer=2;save()}
  ambientTimer-=dt;if(ambientTimer<=0){ambientTimer=rnd(2.5,5);tone(rnd(500,900),.25,'sine',.018,rnd(-100,200))}
  // movimento por teclado cancela alvo
  let kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
@@ -260,8 +284,8 @@ function update(dt){
  nodes.forEach(n=>{n.shake=Math.max(0,n.shake-dt*5);if(n.hp<=0){n.respawn-=dt;if(n.respawn<=0)n.hp=n.maxhp}});
  // animais
  animals.forEach((a,i)=>{a.t+=dt;
-  if(a.state==='boarding'){a.queue-=dt;if(a.queue<=0){const tx=1195,ty=430;const d=Math.hypot(tx-a.x,ty-a.y);if(d>24){a.x+=(tx-a.x)/d*210*dt;a.y+=(ty-a.y)/d*210*dt;a.dir=tx>a.x?1:-1}else{a.entered=true;a.state='in';S.animalsIn++;sfx.animal();burst(tx,ty-45,'#ffd95e',18);floatText(tx,ty-95,'Entrou '+S.animalsIn+'/8');addScore(35);checkQuest()}}}
-  else if(a.follow){const back=58+i*8,tx=player.x-back*(player.dir==='left'?-1:1),ty=player.y+34+(i%3)*16,d=Math.hypot(tx-a.x,ty-a.y);if(d>26){a.x+=(tx-a.x)/d*Math.min(330,d*4)*dt;a.y+=(ty-a.y)/d*Math.min(330,d*4)*dt;a.dir=tx>a.x?1:-1}}
+  if(a.state==='boarding'){a.queue-=dt;if(a.queue<=0){const tx=1195,ty=430;const d=Math.hypot(tx-a.x,ty-a.y);if(d>24){const bs=S.flags.plan==='pairs'||S.flags.song?275:210;a.x+=(tx-a.x)/d*bs*dt;a.y+=(ty-a.y)/d*bs*dt;a.dir=tx>a.x?1:-1}else{a.entered=true;a.state='in';S.animalsIn++;sfx.animal();burst(tx,ty-45,'#ffd95e',18);floatText(tx,ty-95,'Entrou '+S.animalsIn+'/12');addScore(35);checkQuest()}}}
+  else if(a.follow){const back=58+i*8,tx=player.x-back*(player.dir==='left'?-1:1),ty=player.y+34+(i%3)*16,d=Math.hypot(tx-a.x,ty-a.y);if(d>26){const fs=(S.flags.plan==='pairs'||S.flags.song?430:S.flags.gift==='heart'?390:330);a.x+=(tx-a.x)/d*Math.min(fs,d*4)*dt;a.y+=(ty-a.y)/d*Math.min(fs,d*4)*dt;a.dir=tx>a.x?1:-1}}
   else if(a.state==='wild'||a.state==='named'){a.x=a.homeX+Math.sin(a.t*.55+i)*34;a.y=a.homeY+Math.cos(a.t*.42+i*2)*20;a.dir=Math.cos(a.t*.55+i)>0?1:-1}});
  // sombra só no Noé, pouca e com contra-jogo: encostar rouba 8s e some
  if(S.ch==='noah'&&S.quest>=1&&S.flags.plan!=='walls'&&!shadow&&Math.random()<dt*.025)shadow={x:player.x+rnd(-420,420),y:clamp(player.y+rnd(-260,260),100,760),t:9};
@@ -271,7 +295,7 @@ function update(dt){
  floaters=floaters.filter(f=>{f.life-=dt;f.y-=34*dt;return f.life>0});
  shake=Math.max(0,shake-dt*22);
  // câmera: boneco sempre na área segura, fora da HUD
- const safeL=78,safeR=W-78,safeT=118,safeB=H-158;
+ const dlg=document.getElementById('dialog'),dlgH=dlg.classList.contains('show')?dlg.offsetHeight+74:158;const safeL=78,safeR=W-78,safeT=118,safeB=H-Math.max(158,dlgH);
  cam.x=clamp(player.x-W/2,0,Math.max(0,WORLD.w-W));cam.y=clamp(player.y-H/2,0,Math.max(0,WORLD.h-H));
  let sx=player.x-cam.x,sy=player.y-cam.y;
  if(sx<safeL)cam.x=clamp(player.x-safeL,0,Math.max(0,WORLD.w-W));if(sx>safeR)cam.x=clamp(player.x-safeR,0,Math.max(0,WORLD.w-W));
@@ -367,6 +391,7 @@ function drawAnimal(a){if(a.entered)return;const x=a.x,y=a.y+Math.sin(a.t*7)*2,d
  else if(a.kind==='lion'){body('#d9a84e',66,38);circ(x+34*d,y-16,27,'#a65f43');circ(x+38*d,y-16,19,'#e7bd68');circ(x+45*d,y-20,3,'#222');R(x-22,y+15,10,20,'#b9832f');R(x+16,y+15,10,20,'#b9832f');ctx.strokeStyle='#a65f43';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x-32*d,y);ctx.quadraticCurveTo(x-52*d,y-24,x-42*d,y-38);ctx.stroke()}
  else if(a.kind==='elephant'){body('#9aa7b4',78,50);circ(x+40*d,y-18,25,'#aeb9c5');ell(x+28*d,y-16,17,24,'#8794a2');ctx.strokeStyle='#9aa7b4';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x+58*d,y-8);ctx.quadraticCurveTo(x+72*d,y+22,x+58*d,y+38);ctx.stroke();circ(x+47*d,y-24,3,'#222');R(x-26,y+18,14,24,'#7d8794');R(x+18,y+18,14,24,'#7d8794')}
  else if(a.kind==='deer'){body('#b98355',60,34);R(x+24*d,y-42,13,38,'#b98355');circ(x+34*d,y-46,15,'#c99a68');ctx.strokeStyle='#6b4326';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+28*d,y-58);ctx.lineTo(x+16*d,y-82);ctx.moveTo(x+40*d,y-58);ctx.lineTo(x+52*d,y-82);ctx.stroke();R(x-20,y+14,8,24,'#8a5f3a');R(x+16,y+14,8,24,'#8a5f3a')}
+ else if(a.kind==='giraffe'){body('#e0aa4e',62,36);for(let i=0;i<6;i++)circ(x-22+i*10,y-8+(i%2)*14,7,'#a65f43');R(x+24*d,y-72,14,58,'#e0aa4e');circ(x+40*d,y-76,16,'#eec06a');R(x+30*d,y-96,5,16,'#8a5a2e');R(x+42*d,y-96,5,16,'#8a5a2e');circ(x+46*d,y-80,3,'#222');R(x-22,y+14,9,30,'#c98f3d');R(x+16,y+14,9,30,'#c98f3d')}
  else if(a.kind==='camel'){body('#c99a5b',76,42);circ(x-8,y-28,22,'#d9ad6d');circ(x+18,y-24,19,'#c99a5b');R(x+34*d,y-48,13,42,'#c99a5b');circ(x+45*d,y-52,15,'#d9ad6d');R(x-24,y-38,42,18,'#a65f43');R(x-26,y+16,10,30,'#a67c44');R(x+20,y+16,10,30,'#a67c44')}
  if(a.state==='named'||a.follow){ctx.strokeStyle='#ffd95e';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y+24,40,13,0,0,7);ctx.stroke()}}
 function drawShadow(){if(!shadow)return;ell(shadow.x,shadow.y+34,42,13,'rgba(0,0,0,.35)');ctx.fillStyle='rgba(20,16,36,.88)';ctx.beginPath();ctx.moveTo(shadow.x-34,shadow.y+34);ctx.quadraticCurveTo(shadow.x-38,shadow.y-52,shadow.x,shadow.y-66);ctx.quadraticCurveTo(shadow.x+40,shadow.y-48,shadow.x+34,shadow.y+34);ctx.quadraticCurveTo(shadow.x,shadow.y+14,shadow.x-34,shadow.y+34);ctx.fill();
@@ -398,9 +423,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 // ---------- menu ----------
 document.querySelectorAll('.chap').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chap').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selectedChapter=b.dataset.ch;S=fresh(selectedChapter,$('name').value.trim()||'Peregrino');setupWorld()});
 $('newBtn').onclick=()=>startChapter(selectedChapter,$('name').value.trim()||'Peregrino');
-$('contBtn').onclick=()=>{try{const raw=localStorage.getItem('gen26save');if(raw){S=JSON.parse(raw);setupWorld();$('menu').style.display='none';say('Peregrino','Continuei de onde parei.');updateHUD();return}}catch(e){}startChapter(selectedChapter,$('name').value.trim()||'Peregrino')};
+$('contBtn').onclick=()=>{try{const raw=localStorage.getItem('gen27save')||localStorage.getItem('gen26save');if(raw){S=JSON.parse(raw);setupWorld();$('menu').style.display='none';say('Peregrino','Continuei de onde parei.');updateHUD();return}}catch(e){}startChapter(selectedChapter,$('name').value.trim()||'Peregrino')};
 $('menuBtn').onclick=e=>{e.stopPropagation();$('menu').style.display='flex'};
 S=fresh('eden','Peregrino');setupWorld();requestAnimationFrame(loop);
 // expõe para teste automatizado
-window.__GEN26={get S(){return S},get player(){return player},get animals(){return animals},get nodes(){return nodes},startChapter,actOn,pick,setupWorld,QUESTS};
+window.__GEN27={get S(){return S},get player(){return player},get animals(){return animals},get nodes(){return nodes},startChapter,actOn,pick,setupWorld,QUESTS,save,checkQuest,qProgress};
 </script></body></html>

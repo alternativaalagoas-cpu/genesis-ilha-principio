@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v19</title>
+<title>GÊNESIS — A Jornada do Princípio v20</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital@0;1&family=Nunito+Sans:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -226,7 +226,7 @@ input{border-color:var(--dourado);background:#fffaf0;font-family:var(--font-ui)}
 </div>
 <script>
 "use strict";
-/* ================= GÊNESIS v19 — segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
+/* ================= GÊNESIS v20 — segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
    Mundo largo horizontal com câmera · animação 4 direções com
    pernas/braços distintos · coleta nas árvores visíveis do cenário */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -501,7 +501,7 @@ function menuHTML(){
  const chap=(n,name,sub,cls)=>'<div class="chap '+cls+'">Cap. '+n+'<small>'+name+'</small><small>'+sub+'</small></div>';
  const st=n=>'★'.repeat((meta.stars||{})[n]||0)+'☆'.repeat(3-((meta.stars||{})[n]||0));
  return '<div class="menu"><div class="orn">✦ 📖 ✦</div><h1>GÊNESIS</h1><div class="sub">A JORNADA DO PRINCÍPIO</div><div class="tagline">No princípio, você constrói. Na jornada, você descobre. A cada escolha, você evolui.</div>'+
- '<div class="chapters">'+chap(1,'O Éden · Gn 1–3',st(1),sv&&sv.chapter>1?'done':'cur')+chap(2,'Noé · Gn 6–9',st(2),sv&&sv.chapter===2?'cur':'')+chap(3,'Abraão · Gn 12–22',meta.unlockedAbraao?'deserto e estrelas ★':'deserto e estrelas',sv&&sv.chapter===3?'cur':meta.unlockedAbraao?'done':'lock')+chap(4,'Jacó · Gn 25–35','rebanhos e reconciliação','lock')+chap(5,'José · Gn 37–50','celeiros e perdão','lock')+'</div>'+
+ '<div class="chapters">'+chap(1,'O Éden · Gn 1–3',st(1),sv&&sv.chapter>1?'done':'cur')+chap(2,'Noé · Gn 6–9',st(2),sv&&sv.chapter===2?'cur':'')+chap(3,'Abraão · Gn 12–22',meta.unlockedAbraao?'deserto e estrelas ★':'deserto e estrelas',sv&&sv.chapter===3?'cur':meta.unlockedAbraao?'done':'lock')+chap(4,'Jacó · Gn 25–35','🔒 em construção','lock')+chap(5,'José · Gn 37–50','🔒 em construção','lock')+'</div>'+
  '<div class="mcols"><div><p>Você é o <b>Peregrino</b>, um viajante ajudante. No Éden, dê nome aos animais e cuide do jardim. Depois ajude <b>Noé</b> na arca e atravesse o <b>deserto com Abraão</b>: oásis, caravana, rotas, rebanho, altar e as estrelas da promessa.</p>'+
  '<div class="verse">“De dois em dois entraram na arca.” — Gênesis 7:9</div>'+
  '<div class="daily"><b>🎯 Missão do dia:</b> '+d.label+' · '+d.got+'/'+d.goal+'<div class="dbar"><i style="width:'+(d.got/d.goal*100)+'%"></i></div>'+
@@ -1713,6 +1713,304 @@ function drawMonster(m){
  ctx.restore();
 }
 
+
+/* ===== v20: dificuldade estratégica — pensar, não só coletar =====
+   Plano com trade-off (travado no capítulo), previsão do clima justa,
+   mochila com limite, nós ricos/pobres escassos, contratos de risco à
+   escolha, etapas em ordem livre, animais com comportamento próprio,
+   sombras com padrão e contra-jogo, pergunta com aposta. */
+const PLANS={
+ 2:[['carpinteiro','🔨 Carpinteiro','+1 madeira por golpe e arca monta mais rápido','pedra e corda rendem −1'],
+    ['pastor','🐾 Guardião dos pares','animais esperam +25s, seguem e embarcam mais rápido','madeira rende −1 (sem pressa na coleta)'],
+    ['vigia','🌦️ Vigia do céu','previsão exata de 2 climas, pergaminho rende +10s, sombras 20% lentas','mochila menor (capacidade −4)']],
+ 3:[['guia','🌴 Guia do oásis','odres até 10, calor gasta metade, beber rende mais','frutas rendem −1'],
+    ['pastor3','🐑 Pastor do deserto','ovelhas não se espalham e seguem de 3 em 3','pedra rende −1'],
+    ['construtor3','🪨 Construtor do altar','+1 pedra por golpe e altar pede menos madeira','água máxima só 4 odres']]};
+let wagerMode='seguro',contractOffers=null;
+function planDef(){const list=PLANS[S&&S.chapter]||[];return list.find(p=>p[0]===S.plan)||null;}
+function invCap(){let c=S.up&&S.up.pack?34:22;if(S.plan==='vigia')c-=4;return c;}
+function waterCap(){return S.plan==='guia'?10:S.plan==='construtor3'?4:6;}
+function seededWeather(n){let sd=(S&&S.seedRun)||12345;const pool=S&&S.chapter===3?['sol','vento','calmo','sol','vento']:['chuva','vento','calmo','sol','nublado','tempestade','neblina'];
+ const out=[];for(let i=0;i<n;i++){sd=(sd*16807)%2147483647;out.push(pool[sd%pool.length]);}if(S)S.seedRun=sd;return out;}
+function assignNodeQuality(){let i=0;TREES.concat(ROCKS,BUSHES).forEach(n=>{i++;n.q=i%5===0?'rico':i%4===0?'pobre':'normal';n.charges=n.q==='rico'?4:n.q==='pobre'?2:3;});}
+function initStrategy(fresh){
+ if(!S)return;
+ if(fresh||S.planChapter!==S.chapter){S.plan=null;S.planChanged=false;S.planChapter=S.chapter;S.contract=null;S.focus='materiais';
+   S.stageDone={};S.paidByStage={};S.stageDoneA={};S.seedRun=1000+Math.floor(Math.random()*90000);
+   S.forecast=seededWeather(3);assignNodeQuality();}
+ if(!S.forecast||!S.forecast.length)S.forecast=seededWeather(3);
+ if(S.stageDone===undefined){S.stageDone={};S.paidByStage={};S.stageDoneA={};}
+}
+function forecastText(){return (S.forecast||[]).slice(0,S.plan==='vigia'?2:1).map(w=>WEATHER_LABEL[w]||w).join(' → ');}
+function openPlanPanel(){
+ if(!S||!PLANS[S.chapter])return;
+ const cur=planDef();
+ const btns=PLANS[S.chapter].map(p=>'<button class="'+(S.plan===p[0]?'success':'sec')+'" data-plan="'+p[0]+'">'+p[1]+'<br><small>✅ '+p[2]+'<br>⚠️ '+p[3]+'</small></button>').join('');
+ showPanel('<h2>♟️ Plano da jornada</h2><p>Escolha <b>como</b> vai jogar este capítulo. O plano fica <b>travado</b> até o fim'+(S.planChanged?'':' (trocar depois custa 60 ⭐, uma vez só)')+' — vantagem e desvantagem juntas, sem escolha óbvia.</p>'+
+ '<div class="dscard"><span class="tag">ANTES DE DECIDIR</span><p>🌦️ Previsão do clima: <b>'+forecastText()+'</b> — planeje a rota antes da chuva/vento.<br>🎒 Mochila tem limite: encheu, precisa entregar. 🪵 Nós ✨ ricos rendem mais, mas atraem sombra e demoram a renascer.</p></div>'+
+ btns+(cur?'<p style="text-align:center">Plano atual: <b>'+cur[1]+'</b></p>':'')+
+ '<button id="planlater" class="ghost">Decidir depois (sem plano = sem vantagem nem desvantagem)</button>');
+ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
+   const id=b.dataset.plan;
+   if(S.plan&&S.plan!==id){if(S.planChanged){toast('♟️ Plano já foi trocado uma vez — agora é até o fim do capítulo');return;}
+     if(S.pts<60){toast('♟️ Trocar de plano custa 60 ⭐');return;}S.pts-=60;S.planChanged=true;}
+   S.plan=id;save();SFX.quest();toast('♟️ Plano: '+planDef()[1]+' — boa jornada, peregrino!');hidePanel();refreshHUD();});
+ $('planlater').onclick=hidePanel;
+}
+/* contratos: risco à escolha, com prazo e penalidade — nada automático */
+function makeContractOffers(){
+ const base=[['wood','Colete madeiras',10,'🪵'],['rope','Colete cordas',6,'🪢'],['shadow','Vença sombras',1,'🌑'],['animal','Colecione animais',2,'🐾']];
+ contractOffers=base.slice(0,3).map((b,i)=>{
+   const tier=[['Seguro',1,25,0,150],['Arriscado',1.6,45,10,110],['Ousado',2.2,80,25,80]][i];
+   return{kind:b[0],label:b[3]+' '+b[1],goal:Math.ceil(b[2]*tier[1]),got:0,tier:tier[0],
+     reward:tier[2],penalty:tier[3],time:tier[4]};});
+ return contractOffers;
+}
+function acceptContract(i){const o=(contractOffers||makeContractOffers())[i];if(!o)return;
+ S.contract=Object.assign({},o);contractOffers=null;save();SFX.quest();
+ toast('📜 Contrato '+o.tier+': '+o.label+' '+o.goal+' em '+o.time+'s → +'+o.reward+'s'+(o.penalty?' · falhar: −'+o.penalty+'s':''));refreshHUD();}
+function contractProgress(kind,n){const c=S&&S.contract;if(!c||c.kind!==kind)return;c.got+=n;
+ if(c.got>=c.goal){if(S.chapter===2)S.timer+=c.reward;S.pts+=c.reward;gainXP(15);
+   toast('📜 Contrato cumprido! +'+c.reward+(S.chapter===2?'s':' ⭐'));SFX.quest();S.contract=null;save();refreshHUD();}}
+/* etapas em ordem livre (Noé 1–5, Abraão 0/1/4) com banco de entregas parciais */
+function selectStage(q){
+ if(S.chapter===2){if(q<1||q>5||S.stageDone[q])return;
+   if(q===5&&Object.keys(S.stageDone).filter(k=>+k>=1&&+k<=4).length<3){toast('🚢 A porta precisa de pelo menos 3 partes da arca prontas');return;}
+   S.paidByStage[S.quest]=S.paid;S.quest=q;S.paid=S.paidByStage[q]||{};}
+ else if(S.chapter===3){if(![0,1,4].includes(q)||S.stageDoneA[q])return;
+   S.paidByStage['a'+S.aq]=S.paid;S.aq=q;S.paid=S.paidByStage['a'+q]||{};}
+ save();toast('🎯 Objetivo escolhido: '+(S.chapter===2?QUESTS[S.quest].t:ABRAAO_QUESTS[S.aq].t));refreshHUD();}
+function strategyHTML(){
+ if(!S||(S.chapter!==2&&S.chapter!==3))return'';
+ const cur=planDef();
+ let stages='';
+ if(S.chapter===2&&S.quest>=1&&S.quest<=7){stages='<b>🚢 Partes da arca — ordem livre</b><div class="btnrow">'+[1,2,3,4,5].map(q=>
+   '<button class="'+(S.stageDone[q]?'success':S.quest===q?'':'sec')+'" data-stage="'+q+'" '+(S.stageDone[q]?'disabled':'')+'>'+(S.stageDone[q]?'✓ ':'')+QUESTS[q].t+'</button>').join('')+'</div>'+
+   '<small>A porta (quest 6) abre com 3 partes prontas. Animais podem ser reunidos a qualquer hora — foque onde o clima e a rota mandarem.</small>';}
+ if(S.chapter===3&&S.aq<=4){stages='<b>🏜️ Preparativos — ordem livre</b><div class="btnrow">'+[0,1,4].map(q=>
+   '<button class="'+(S.stageDoneA[q]?'success':S.aq===q?'':'sec')+'" data-stage="'+q+'" '+(S.stageDoneA[q]?'disabled':'')+'>'+(S.stageDoneA[q]?'✓ ':'')+ABRAAO_QUESTS[q].t+'</button>').join('')+'</div>'+
+   '<small>Depois: rota → rebanho → estrelas. Água é escassa: no máximo '+waterCap()+' odres.</small>';}
+ const offers=S.contract?'<p>📜 Contrato ativo: <b>'+S.contract.label+' '+S.contract.got+'/'+S.contract.goal+'</b> · ⏳ '+Math.ceil(S.contract.time)+'s · +'+S.contract.reward+'s'+(S.contract.penalty?' · falhar −'+S.contract.penalty+'s':'')+'</p>'
+   :(contractOffers||makeContractOffers()).map((o,i)=>'<button class="sec" data-contract="'+i+'">📜 '+o.tier+': '+o.label+' '+o.goal+' em '+o.time+'s<br><small>recompensa +'+o.reward+'s'+(o.penalty?' · penalidade −'+o.penalty+'s':' · sem penalidade')+'</small></button>').join('')+
+   '<button class="ghost" id="contractskip">Recusar contratos por agora</button>';
+ return '<div class="dscard"><span class="tag">♟️ ESTRATÉGIA v20</span>'+
+ '<p>Plano: <b>'+(cur?cur[1]:'nenhum')+'</b> · 🌦️ Previsão: <b>'+forecastText()+'</b><br>🎒 Carga '+Math.round(loadWeight())+'/'+invCap()+(S.chapter===3?' · 🏺 '+S.inv.water+'/'+waterCap():'')+'</p>'+
+ '<button class="sec" id="planbtn">♟️ '+(cur?'Ver / trocar plano (60 ⭐, 1 vez)':'Escolher plano da jornada')+'</button>'+
+ stages+'<b>📜 Contratos de risco (você escolhe)</b>'+offers+
+ '<div class="btnrow"><button class="ghost" data-focus="materiais">🎯 Foco: materiais</button><button class="ghost" data-focus="animais">🎯 Foco: animais</button></div>'+
+ '<button class="ghost" id="baitbtn">🍎 Jogar 1 fruta: distrai as sombras por 6s</button>'+
+ (S.chapter===3?'<button class="ghost" id="drinkbtn">🏺 Beber 1 odre (+energia)</button>':'')+
+ '<small>Dicas: ✨ nó rico rende +1 mas chama sombra · 🦁 leão quer 1 🍎 · 🦒 girafa pede 1s parado perto · 🐰 coelho só pega na pausa do salto · 🦜 arara só quando desce · perto da fogueira/barraca a sombra recua.</small></div>';
+}
+function bindStrategy(){
+ const pb=$('planbtn');if(pb)pb.onclick=openPlanPanel;
+ document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{selectStage(+b.dataset.stage);openQuests();});
+ document.querySelectorAll('[data-contract]').forEach(b=>b.onclick=()=>{acceptContract(+b.dataset.contract);openQuests();});
+ document.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{S.focus=b.dataset.focus;save();toast('🎯 Foco: '+S.focus+' — a seta dourada mudou');hidePanel();refreshHUD();});
+ const cs=$('contractskip');if(cs)cs.onclick=()=>{contractOffers=null;makeContractOffers();toast('📜 Contratos recusados — novas ofertas no painel');openQuests();};
+ const bb=$('baitbtn');if(bb)bb.onclick=()=>{if(S.inv.fruit<1){toast('🍎 Sem fruta para distrair');return;}
+   S.inv.fruit--;monsters.forEach(m=>m.stun=6);toast('🍎 As sombras foram atrás da fruta! Corre!');SFX.good();save();refreshHUD();hidePanel();};
+ const db=$('drinkbtn');if(db)db.onclick=()=>{if((S.inv.water||0)<1){toast('🏺 Sem água — oásis fica no leste');return;}
+   S.inv.water--;S.energy=Math.min(100,S.energy+(S.plan==='guia'?55:40));toast('🏺 Água fresca! Energia recuperada');SFX.good();save();refreshHUD();hidePanel();};
+}
+/* ---- ganchos sobre o jogo base ---- */
+const _objective=objective;
+objective=function(){const o=_objective();if(!S||(S.chapter!==2&&S.chapter!==3))return o;
+ const cur=planDef();
+ const extra=' · 🌦️ vem aí: '+forecastText()+(cur?' · '+cur[1]:' · ♟️ sem plano (📜)')+
+   (S.contract?' · 📜 '+S.contract.got+'/'+S.contract.goal+' ⏳'+Math.ceil(S.contract.time)+'s':'')+
+   ' · 🎒 '+Math.round(loadWeight())+'/'+invCap();
+ return[o[0],o[1]+extra];};
+const _loadFactor=loadFactor;
+loadFactor=function(){let f=_loadFactor();
+ const ele=animals.some(a=>a.sp==='elefante'&&a.state==='follow');
+ if(ele)f*=.88;
+ const over=loadWeight()-invCap();if(over>0)f*=clamp(1-over*.03,.5,1);
+ return clamp(f,.45,1);};
+const _hitNode=hitNode;
+hitNode=function(hit){
+ if(loadWeight()>=invCap()&&hit.kind!=='bush'){toast('🎒 Mochila cheia ('+Math.round(loadWeight())+'/'+invCap()+')! Entregue para '+(S.chapter===3?'Abraão/caravana':'Noé')+' antes de coletar mais');SFX.bad();clearTarget();return;}
+ const before={...S.inv};_hitNode(hit);
+ const n=hit.n,kind=hit.kind;
+ const key=kind==='tree'?'wood':kind==='rock'?'stone':'fiber';
+ let delta=S.inv[key]-before[key];
+ /* escassez: nó tem cargas; esgotou, rende só 1 e demora a renascer */
+ if(n.charges!==undefined){n.charges--;if(n.charges<0&&delta>1){S.inv[key]-=(delta-1);delta=1;floater(n.x,n.y-140,'nó esgotado: rende pouco','#ffd9a0');}}
+ if(n.q==='rico'&&delta>0){S.inv[key]++;floater(n.x,n.y-150,'✨ nó rico +1','#ffe27a');
+   if(Math.random()<.45&&S.chapter===2&&S.quest>=2&&monsters.length<2){monsters.push({x:n.x+(Math.random()<.5?-380:380),y:n.y,hp:2,phase:0,cool:0,type:'ladrao'});
+     toast('🌑 O nó rico chamou uma sombra ladra!');}
+   collectCd+=.18;}
+ if(n.q==='pobre'&&delta>1){S.inv[key]--;floater(n.x,n.y-150,'nó pobre −1','#cfd8dc');}
+ if(S.plan==='carpinteiro'){if(kind==='tree')S.inv.wood++;else if(S.inv[key]>0)S.inv[key]--;}
+ if(S.plan==='pastor'&&kind==='tree'&&S.inv.wood>0)S.inv.wood--;
+ if(S.plan==='construtor3'&&kind==='rock')S.inv.stone++;
+ if(S.plan==='pastor3'&&kind==='rock'&&S.inv.stone>0)S.inv.stone--;
+ if(S.plan==='guia'&&n.kind==='frutifera'&&S.inv.fruit>before.fruit)S.inv.fruit--;
+ if(n.respawn>0){n.respawn=n.q==='rico'?110:80;n.charges=n.q==='rico'?4:n.q==='pobre'?2:3;}
+ contractProgress(kind==='tree'?'wood':kind==='bush'?'rope':'stone',Math.max(0,S.inv[key]-before[key]));
+ save();refreshHUD();};
+const _collectAnimal=collectAnimal;
+collectAnimal=function(a){
+ const spd=Math.hypot(P.vx,P.vy);
+ if(S.chapter===3&&a.sp==='cordeiro'){
+   const fol=animals.filter(x=>x.state==='follow').length,cap=S.plan==='pastor3'?3:2;
+   if(fol>=cap){toast('🐑 O rebanho se espalha com mais de '+cap+' seguindo — entregue essas primeiro'+(S.plan==='pastor3'?'':' (plano Pastor leva 3)'));return;}}
+ if(a.sp==='leao'&&S.chapter===2){
+   if(S.inv.fruit>=1){S.inv.fruit--;toast('🦁 O leão aceitou a fruta e veio de bom grado (−1 🍎)');}
+   else{a.hx=clamp(a.x+(a.x-P.x)*1.6,120,WORLD.w-120);a.hy=clamp(a.y+(a.y-P.y)*1.6,160,WORLD.h-140);
+     toast('🦁 O leão rosnou! Traga 1 🍎 das árvores frutíferas para ele vir de bom grado');SFX.bad();return;}}
+ if(a.sp==='girafa'&&(S.stillT||0)<1){a.hx=clamp(a.x+(a.x-P.x)*1.8,120,WORLD.w-120);a.hy=clamp(a.y+(a.y-P.y)*1.8,160,WORLD.h-140);
+   toast('🦒 A girafa disparou! Fique parado perto dela por 1 segundo e toque de novo');return;}
+ if(a.sp==='coelho'&&Math.sin(time*2.2+a.phase)<=0){a.hx=clamp(a.x+(Math.random()-.5)*260,120,WORLD.w-120);a.hy=clamp(a.y+(Math.random()-.5)*200,160,WORLD.h-140);
+   toast('🐰 O coelho saltou! Pegue na pausa entre os saltos');return;}
+ if(a.sp==='passaro'&&Math.sin(time*1.7+a.phase)<=0){toast('🦜 A arara está alta demais — espere ela descer (asa baixa)');return;}
+ _collectAnimal(a);
+ if(S.plan==='pastor')a.wildT=999;
+ contractProgress('animal',1);};
+const _bonusProgress=bonusProgress;
+bonusProgress=function(kind,n){_bonusProgress(kind,n);contractProgress(kind,n);};
+newBonus=function(){makeContractOffers();toast('📜 Novos contratos no painel 📜 — escolha o risco, ou recuse');refreshHUD();};
+const _completeQuest=completeQuest;
+completeQuest=function(){const q=S.quest;_completeQuest();
+ if(q>=1&&q<=5){S.stageDone[q]=true;S.arkStage=Object.keys(S.stageDone).filter(k=>+k>=1&&+k<=5).length;
+   const next=[1,2,3,4,5].find(x=>!S.stageDone[x]);
+   if(next!==undefined){S.quest=next;S.paid=S.paidByStage[next]||{};
+     toast('🚢 Parte pronta! Próxima sugerida: '+QUESTS[next].t+' (ou escolha outra no 📜)');}
+   else if(S.quest<6)S.quest=6;}
+ save();refreshHUD();};
+const _completeAbraaoQuest=completeAbraaoQuest;
+completeAbraaoQuest=function(){const q=S.aq;_completeAbraaoQuest();
+ if([0,1,4].includes(q)){S.stageDoneA[q]=true;
+   const next=[0,1,4].find(x=>!S.stageDoneA[x]);
+   if(next!==undefined&&S.aq<5){S.aq=next;S.paid=S.paidByStage['a'+next]||{};
+     toast('🏜️ Preparativo pronto! Falta: '+ABRAAO_QUESTS[next].t);}
+   else if(next===undefined&&S.aq<2){S.aq=2;toast('🧭 Preparativos prontos! Toque na placa e escolha a rota com calma');}}
+ save();refreshHUD();};
+const _chooseRoutePanel=chooseRoutePanel;
+chooseRoutePanel=function(){_chooseRoutePanel();
+ const sh=$('route-short'),lo=$('route-long');
+ if(sh)sh.innerHTML='🌑 Rota curta pelo cânion<br><small>sombras ladras no caminho, +80 ⭐ e o altar pede −2 🪨 (pedra do cânion)</small>';
+ if(lo)lo.innerHTML='🌴 Rota longa pelo oásis<br><small>segura, +4 🍎 +água até o limite, mas o rebanho se espalha mais e a noite cai com estrelas mais fracas</small>';};
+const _chooseRoute=chooseRoute;
+chooseRoute=function(r){_chooseRoute(r);
+ if(r==='curta'){S.routeStoneBonus=true;monsters.forEach(m=>m.type='ladrao');}
+ else{S.inv.water=Math.min(waterCap(),S.inv.water);S.sheepScatter=true;}
+ save();refreshHUD();};
+const _tryDeliverAbraao=tryDeliverAbraao;
+tryDeliverAbraao=function(where){
+ if(S.aq===4&&S.routeStoneBonus&&!S.routeStoneUsed){S.paid.stone=(S.paid.stone||0)+2;S.routeStoneUsed=true;
+   toast('🪨 Pedra do cânion: altar já ganhou 2 pedras da rota curta');}
+ _tryDeliverAbraao(where);};
+const _askQuestion=askQuestion;
+askQuestion=function(){wagerMode='seguro';_askQuestion();
+ const body=$('cardbody');if(!body)return;
+ const bar=document.createElement('div');bar.className='btnrow';
+ bar.innerHTML='<button class="ghost" id="wag-safe">🛡️ Seguro<br><small>+10s / −5s</small></button>'+
+ '<button class="ghost" id="wag-bet">🎲 Apostar<br><small>+35s / −25s</small></button>'+
+ '<button class="ghost" id="wag-hint">💡 Consultar −15 ⭐<br><small>errar não custa tempo</small></button>';
+ body.insertBefore(bar,body.children[2]||null);
+ const mark=()=>{$('wag-safe').className=wagerMode==='seguro'?'success':'ghost';$('wag-bet').className=wagerMode==='aposta'?'danger':'ghost';};
+ $('wag-safe').onclick=()=>{wagerMode='seguro';mark();};
+ $('wag-bet').onclick=()=>{wagerMode='aposta';mark();toast('🎲 Aposta feita: vale muito, custa caro');};
+ $('wag-hint').onclick=()=>{if(S.pts<15){toast('⭐ Sem pontos para a dica');return;}S.pts-=15;S.hintShield=true;
+   toast('💡 Consulta ao pergaminho: se errar, não perde tempo');refreshHUD();};
+ mark();
+ document.querySelectorAll('#cardbody button[data-i]').forEach(b=>{
+   const orig=b.onclick;b.onclick=()=>{const t0=S.timer;orig();
+     if(S.chapter===2&&S.timerOn){const d=S.timer-t0;
+       if(d>0)S.timer=t0+(wagerMode==='aposta'?35:10)+(S.plan==='vigia'?10:0);
+       else if(d<-6)S.timer=t0+(S.hintShield?0:wagerMode==='aposta'?-25:-5);S.hintShield=false;
+       refreshHUD();}};});};
+const _questLogHTML=questLogHTML;
+questLogHTML=function(){return _questLogHTML().replace('<button id="close">',strategyHTML()+'<button id="close">');};
+const _openQuests=openQuests;
+openQuests=function(){_openQuests();bindStrategy();};
+const _setupNoah=setupNoah;
+setupNoah=function(announce){initStrategy(!!announce&&S.quest===0);_setupNoah(announce);
+ if(announce)panelCb=openPlanPanel;save();refreshHUD();};
+const _setupAbraao=setupAbraao;
+setupAbraao=function(announce){initStrategy(!!announce&&S.aq===0);_setupAbraao(announce);
+ if(announce)panelCb=openPlanPanel;save();refreshHUD();};
+const _startGame=startGame;
+startGame=function(state){_startGame(state);initStrategy(false);
+ if((S.chapter===2||S.chapter===3)&&!S.plan&&!panelOpen)setTimeout(openPlanPanel,350);};
+const _objectiveTarget=objectiveTarget;
+objectiveTarget=function(){
+ if(S&&S.focus==='animais'){
+   if(S.chapter===2){const w=animals.find(a=>a.state==='wild');if(w)return w;
+     const t=TREES.find(t=>t.hidden&&t.respawn<=0);if(t)return t;}
+   if(S.chapter===3&&S.aq===3){const w=animals.find(a=>a.sp==='cordeiro'&&a.state==='wild');if(w)return w;}}
+ return _objectiveTarget();};
+const _update=update;
+update=function(dt){
+ const weatherBefore=S?S.weather:null,wtBefore=weatherT;
+ if(S)S.stillT=Math.hypot(P.vx,P.vy)<24?(S.stillT||0)+dt:0;
+ _update(dt);
+ if(!S||panelOpen)return;
+ /* previsão justa: o clima que chega é o anunciado */
+ if((S.chapter===2||S.chapter===3)&&wtBefore-dt<=0&&S.weather!==weatherBefore&&S.forecast&&S.forecast.length){
+   const promised=S.forecast.shift();S.forecast.push(seededWeather(1)[0]);
+   if(S.chapter===3&&S.aq>=5){/* noite manda */}else{S.weather=promised;
+     toast('🌦️ Previsão se cumpriu: '+(WEATHER_LABEL[promised]||promised)+' · vem aí: '+forecastText());}
+   refreshHUD();}
+ /* contrato com prazo */
+ if(S.contract){S.contract.time-=dt;
+   if(S.contract.time<=0){const c=S.contract;S.contract=null;
+     if(S.chapter===2&&c.penalty)S.timer-=c.penalty;S.pts=Math.max(0,S.pts-c.penalty);
+     toast('📜 Contrato venceu sem cumprir'+(c.penalty?' −'+c.penalty+'s':'')+' — risco escolhido, lição aprendida');SFX.bad();save();refreshHUD();}}
+ /* água escassa e calor com consequência */
+ if(S.chapter===3){if(S.inv.water>waterCap()){S.inv.water=waterCap();toast('🏺 Odres no limite ('+waterCap()+') — água não se estoca sem plano');}
+   if(S.aq<5&&S.energy<=0&&S.inv.water>0){S.inv.water--;S.energy=45;toast('🏺 Bebeu 1 odre automaticamente no calor extremo');refreshHUD();}
+   if(S.sheepScatter&&S.aq===3)animals.forEach(a=>{if(a.state==='wild'&&Math.random()<dt*.15){a.hx=clamp(a.x+(Math.random()-.5)*420,120,WORLD.w-120);a.hy=clamp(a.y+(Math.random()-.5)*300,160,WORLD.h-140);}});}
+ /* sombras com padrão: tipo, distração e zona segura da fogueira */
+ monsters.forEach((m,i)=>{if(!m.type)m.type=['ladrao','zombador','chuva'][i%3];
+   if(m.stun>0){m.stun-=dt;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;m.x+=dx/d*200*dt;m.y+=dy/d*200*dt;return;}
+   const nearFire=Math.hypot(P.x-TENT.x,P.y-TENT.y)<190;
+   if(nearFire){const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;m.x+=dx/d*150*dt;m.y+=dy/d*150*dt;}
+   if(m.type==='ladrao'&&loadWeight()>14){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;m.x+=dx/d*38*dt;m.y+=dy/d*38*dt;}
+   if(m.type==='chuva'&&Math.hypot(P.x-m.x,P.y-m.y)<220)collectCd=Math.max(collectCd,.25);});
+ /* pares seguem mais rápido com o Guardião */
+ if(S.plan==='pastor')animals.forEach(a=>{if(a.state==='follow'){const dx=P.x-a.x,dy=P.y+30-a.y,d=Math.hypot(dx,dy);
+   if(d>70){a.x+=dx/d*60*dt;a.y+=dy/d*60*dt;}}});
+};
+const _drawWorld=drawWorld;
+drawWorld=function(){_drawWorld();if(!S)return;
+ const SC=viewScale();ctx.save();ctx.scale(SC,SC);ctx.translate(-cam.x,-cam.y);
+ ctx.font='900 17px system-ui';ctx.textAlign='center';
+ TREES.concat(ROCKS,BUSHES).forEach(n=>{if(n.respawn>0)return;
+   if(n.q==='rico')ctx.fillText('✨',n.x+34,n.y-86);
+   else if(n.q==='pobre'){ctx.globalAlpha=.55;ctx.fillText('·',n.x+30,n.y-104);ctx.globalAlpha=1;}});
+ monsters.forEach(m=>{const ic=m.type==='ladrao'?'🎒':m.type==='chuva'?'🌧️':'😝';
+   ctx.fillText(m.stun>0?'🍎':ic,m.x,m.y-66);});
+ ctx.restore();};
+
+
+/* inventário funcional: usar, largar e guardar no acampamento */
+function openInventory(){
+ if(!S)return;S.storage=S.storage||{wood:0,stone:0,fiber:0,fruit:0,water:0};
+ const nearCamp=Math.hypot(P.x-TENT.x,P.y-TENT.y)<220||(S.chapter===3&&Math.hypot(P.x-CARAVAN.x,P.y-CARAVAN.y)<240);
+ const row=(ic,name,key,w)=>'<div class="qrow"><div class="qnum">'+ic+'</div><div><b>'+name+': '+S.inv[key]+'</b> <small>peso '+(S.inv[key]*w).toFixed(1)+' · guardado: '+S.storage[key]+'</small></div></div>';
+ showPanel('<h2>🎒 Inventário</h2><p>Carga <b>'+Math.round(loadWeight())+'/'+invCap()+'</b> — pesado anda devagar e a sombra ladra mira em você. '+(nearCamp?'Você está no acampamento: pode guardar/retirar.':'Guarde no acampamento (barraca/caravana) para andar leve sem perder material.')+'</p>'+
+ row('🪵','Madeira','wood',1)+row('🪨','Pedra','stone',1.6)+row('🪢','Corda','fiber',.7)+row('🍎','Fruta','fruit',.4)+row('🏺','Água','water',.5)+
+ '<div class="btnrow"><button class="success" id="inv-eat">🍎 Comer fruta (+energia)</button>'+
+ '<button class="sec" id="inv-drink">🏺 Beber água (+energia)</button>'+
+ '<button class="ghost" id="inv-drop">🎒 Largar 5 do mais pesado</button></div>'+
+ (nearCamp?'<div class="btnrow"><button class="sec" id="inv-store">⛺ Guardar tudo no acampamento</button><button class="sec" id="inv-take">⛺ Retirar do acampamento</button></div>':'')+
+ '<button id="close">Voltar ao jogo</button>');
+ $('close').onclick=hidePanel;
+ $('inv-eat').onclick=()=>{if(S.inv.fruit<1){toast('🍎 Sem fruta');return;}S.inv.fruit--;S.energy=Math.min(100,S.energy+30);S.hearts=Math.min(5,S.hearts+.5);toast('🍎 Fruta comida: energia e vida recuperadas');SFX.good();save();refreshHUD();openInventory();};
+ $('inv-drink').onclick=()=>{if((S.inv.water||0)<1){toast('🏺 Sem água');return;}S.inv.water--;S.energy=Math.min(100,S.energy+40);toast('🏺 Água bebida');SFX.good();save();refreshHUD();openInventory();};
+ $('inv-drop').onclick=()=>{const k=['wood','stone','fiber'].sort((a,b)=>S.inv[b]-S.inv[a])[0];
+   if(S.inv[k]<1){toast('🎒 Nada pesado para largar');return;}const n=Math.min(5,S.inv[k]);S.inv[k]-=n;
+   toast('🎒 Largou '+n+' de '+k+' — leve de novo (material perdido)');save();refreshHUD();openInventory();};
+ const st=$('inv-store');if(st)st.onclick=()=>{['wood','stone','fiber','fruit'].forEach(k=>{S.storage[k]+=S.inv[k];S.inv[k]=0;});
+   toast('⛺ Material guardado no acampamento');SFX.build();save();refreshHUD();openInventory();};
+ const tk=$('inv-take');if(tk)tk.onclick=()=>{let moved=0;
+   ['wood','stone','fiber','fruit'].forEach(k=>{while(S.storage[k]>0&&loadWeight()<invCap()){S.storage[k]--;S.inv[k]++;moved++;}});
+   toast(moved?'⛺ Retirou '+moved+' itens (até encher a mochila)':'🎒 Mochila cheia ou acampamento vazio');save();refreshHUD();openInventory();};
+}
+['slot-wood','slot-stone','slot-fiber','slot-fruit','slot-pts'].forEach(id=>{const e=$(id);if(e){e.style.cursor='pointer';e.title='Toque: inventário';e.onclick=()=>{audio();openInventory();};}});
+
 /* ---------- laço ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);drawWorld();requestAnimationFrame(frame);}
@@ -1722,5 +2020,5 @@ applySettings();openMenu();refreshHUD();requestAnimationFrame(frame);
 window.GENESIS_TEST={get S(){return S;},get meta(){return meta;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,applySettings,openBible,openSettings,xpInfo,gainXP,drawMinimap,diffTimer,openJourney,openIntro,buySkill,skillPoints,skillRank,league,newExpedition,expeditionAdd,checkAchievements,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
  drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
+ setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>

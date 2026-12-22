@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v20</title>
+<title>GÊNESIS — A Jornada do Princípio v21</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital@0;1&family=Nunito+Sans:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -194,6 +194,7 @@ input{border-color:var(--dourado);background:#fffaf0;font-family:var(--font-ui)}
  .qrow{padding:2px 6px;margin:2px 0;font-size:11px}.qrow small{font-size:10.5px}.setrow{margin:4px 0;font-size:12.5px}
  #vitals{min-width:104px}.iconbtn{width:38px;height:38px}
 }
+#obj small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
 <div id="wrap">
 <canvas id="cv"></canvas>
@@ -226,7 +227,7 @@ input{border-color:var(--dourado);background:#fffaf0;font-family:var(--font-ui)}
 </div>
 <script>
 "use strict";
-/* ================= GÊNESIS v20 — segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
+/* ================= GÊNESIS v21 — segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
    Mundo largo horizontal com câmera · animação 4 direções com
    pernas/braços distintos · coleta nas árvores visíveis do cenário */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2011,6 +2012,449 @@ function openInventory(){
 }
 ['slot-wood','slot-stone','slot-fiber','slot-fruit','slot-pts'].forEach(id=>{const e=$(id);if(e){e.style.cursor='pointer';e.title='Toque: inventário';e.onclick=()=>{audio();openInventory();};}});
 
+
+/* ===== v21: correções de estratégia + Peregrino sempre visível =====
+   Contratos sem farm, deserto com derrota, objetivo curto, sem plano
+   tem custo, perguntas variadas, mochila vale para arbusto, fase dos
+   animais visível e câmera com área segura fora de HUD/botões. */
+const CONTRACT_LIMIT=3, CONTRACT_CD=70;
+function ensureV21(){
+ if(!S)return;
+ if(S.contractsDone===undefined)S.contractsDone=0;
+ if(S.contractAttempts===undefined)S.contractAttempts=0;
+ if(S.contractCd===undefined)S.contractCd=0;
+ if(S.desertTime===undefined||S.desertTime===null)S.desertTime=diffTimer()+90;
+ if(S.nightTime===undefined||S.nightTime===null)S.nightTime=100;
+ if(S.oasisCharges===undefined)S.oasisCharges=5;
+ if(S.oasisRegen===undefined)S.oasisRegen=0;
+ if(S.heatWarnT===undefined)S.heatWarnT=0;
+}
+const _initStrategy21=initStrategy;
+initStrategy=function(fresh){
+ const reset=S&&(fresh||S.planChapter!==S.chapter);
+ _initStrategy21(fresh);ensureV21();
+ if(reset){S.contractsDone=0;S.contractAttempts=0;S.contractCd=0;contractOffers=null;
+  S.desertTime=diffTimer()+90;S.nightTime=100;S.oasisCharges=5;S.desertLost=false;}
+};
+const _setupAbraao21=setupAbraao;
+setupAbraao=function(announce){
+ const freshStart=announce&&S&&S.aq===0;
+ _setupAbraao21(announce);ensureV21();
+ if(freshStart){S.desertTime=diffTimer()+90;S.nightTime=100;S.oasisCharges=5;S.desertLost=false;}
+ if(S&&S.aq>=5&&(S.nightTime===undefined||S.nightTime<=0))S.nightTime=100;
+ save();refreshHUD();
+};
+const _completeAbraaoQuest21=completeAbraaoQuest;
+completeAbraaoQuest=function(){
+ _completeAbraaoQuest21();ensureV21();
+ if(S&&S.aq===5){S.nightTime=100;toast('🌙 A noite tem limite: conte 10 estrelas em 100s!');}
+ save();refreshHUD();
+};
+function contractStatus(){
+ ensureV21();
+ if(!S)return'';
+ if(S.contract)return'ativo '+S.contract.got+'/'+S.contract.goal;
+ if(S.contractAttempts>=CONTRACT_LIMIT)return'limite do capítulo atingido ('+CONTRACT_LIMIT+'/'+CONTRACT_LIMIT+')';
+ if(S.contractCd>0)return'novas ofertas em '+Math.ceil(S.contractCd)+'s · usados '+S.contractAttempts+'/'+CONTRACT_LIMIT;
+ return'usados '+S.contractAttempts+'/'+CONTRACT_LIMIT+' · recompensa cai a cada contrato';
+}
+/* contratos variados, com cooldown, limite e recompensa decrescente: sem farm */
+makeContractOffers=function(){
+ ensureV21();
+ if(!S||S.contract||S.contractAttempts>=CONTRACT_LIMIT||S.contractCd>0){contractOffers=[];return contractOffers;}
+ if(contractOffers&&contractOffers.length)return contractOffers;
+ const pool=[
+  ['wood','Colete madeiras',12,'🪵'],['rope','Colete cordas',8,'🪢'],
+  ['stone','Colete pedras',8,'🪨'],['fruit','Colete frutas',6,'🍎'],
+  ['animal',S.chapter===3?'Reúna ovelhas/animais':'Colecione animais',2,'🐾'],
+  ['shadow','Vença sombras',1,'🌑']];
+ const start=(S.contractAttempts*2+(S.chapter===3?1:0))%pool.length;
+ const kinds=[pool[start],pool[(start+2)%pool.length],pool[(start+4)%pool.length]];
+ const rewardScale=[1,.65,.4][Math.min(2,S.contractsDone)]||.4;
+ const tiers=[['Seguro',1,18,0,120],['Arriscado',1.5,32,12,95],['Ousado',2.1,55,28,75]];
+ contractOffers=kinds.map((b,i)=>{
+  const tier=tiers[i];
+  return{kind:b[0],label:b[3]+' '+b[1],goal:Math.max(1,Math.ceil(b[2]*tier[1])),got:0,tier:tier[0],
+   reward:Math.max(5,Math.round(tier[2]*rewardScale)),penalty:tier[3],time:tier[4]};
+ });
+ return contractOffers;
+};
+acceptContract=function(i){
+ ensureV21();
+ if(S.contract){toast('📜 Já há um contrato ativo');return;}
+ if(S.contractAttempts>=CONTRACT_LIMIT){toast('📜 Limite de contratos deste capítulo atingido — sem farm de tempo');SFX.bad();return;}
+ if(S.contractCd>0){toast('📜 Contratos em espera: '+Math.ceil(S.contractCd)+'s');SFX.bad();return;}
+ const o=(contractOffers&&contractOffers.length?contractOffers:makeContractOffers())[i];
+ if(!o){toast('📜 Nenhuma oferta agora');return;}
+ S.contract=Object.assign({},o);contractOffers=null;save();SFX.quest();
+ toast('📜 Contrato '+o.tier+': '+o.label+' '+o.goal+' em '+o.time+'s → +'+o.reward+(S.chapter===2?'s':' ⭐')+(o.penalty?' · falhar: −'+o.penalty:''));
+ refreshHUD();
+};
+const _contractProgress21=contractProgress;
+contractProgress=function(kind,n){
+ ensureV21();
+ const had=!!(S&&S.contract);
+ _contractProgress21(kind,n);
+ if(had&&S&&!S.contract){
+  S.contractAttempts++;S.contractsDone++;S.contractCd=CONTRACT_CD;contractOffers=null;
+  toast('📜 Contratos usados '+S.contractAttempts+'/'+CONTRACT_LIMIT+' · próximo em '+CONTRACT_CD+'s');
+  save();refreshHUD();
+ }
+};
+newBonus=function(){
+ ensureV21();
+ if(S&&!S.contract&&S.contractAttempts<CONTRACT_LIMIT&&S.contractCd<=0){
+  contractOffers=null;makeContractOffers();
+  toast('📜 Novos contratos no painel 📜 — escolha o risco, ou recuse');
+ }else if(S&&S.contractAttempts>=CONTRACT_LIMIT){
+  toast('📜 Contratos do capítulo esgotados — o tempo agora é só estratégia');
+ }
+ refreshHUD();
+};
+const _bindStrategy21=bindStrategy;
+bindStrategy=function(){
+ _bindStrategy21();
+ const cs=$('contractskip');
+ if(cs)cs.onclick=()=>{
+  ensureV21();contractOffers=[];
+  if(!S.contract&&S.contractAttempts<CONTRACT_LIMIT)S.contractCd=Math.max(S.contractCd,35);
+  toast('📜 Contratos recusados — novas ofertas em '+Math.ceil(S.contractCd)+'s');
+  save();openQuests();
+ };
+};
+const _strategyHTML21=strategyHTML;
+strategyHTML=function(){
+ const html=_strategyHTML21();
+ if(!html)return html;
+ return html.replace(/<\/div>$/,'<p><b>📜 Contratos:</b> '+contractStatus()+'</p></div>');
+};
+/* sem plano não é grátis */
+const _invCap21=invCap;
+invCap=function(){
+ let c=_invCap21();
+ if(S&&(S.chapter===2||S.chapter===3)&&!S.plan)c-=3;
+ return Math.max(12,c);
+};
+const _waterCap21=waterCap;
+waterCap=function(){
+ if(S&&S.chapter===3&&!S.plan)return 5;
+ return _waterCap21();
+};
+const _loadFactor21=loadFactor;
+loadFactor=function(){
+ let f=_loadFactor21();
+ if(S&&(S.chapter===2||S.chapter===3)&&!S.plan)f*=.92;
+ return clamp(f,.4,1);
+};
+const _forecastText21=forecastText;
+forecastText=function(){
+ if(S&&(S.chapter===2||S.chapter===3)&&!S.plan)return'♟️ sem previsão';
+ return _forecastText21();
+};
+const _openPlanPanel21=openPlanPanel;
+openPlanPanel=function(){
+ _openPlanPanel21();
+ const later=$('planlater');
+ if(later)later.textContent='Sem plano: mochila −3, −8% velocidade, sem previsão do clima';
+};
+/* mochila cheia bloqueia TODA coleta, inclusive arbusto/corda */
+const _hitNode21=hitNode;
+hitNode=function(hit){
+ ensureV21();
+ if(S&&loadWeight()>=invCap()){
+  toast('🎒 Mochila cheia ('+Math.round(loadWeight())+'/'+invCap()+')! Entregue antes de coletar — arbusto também conta');
+  SFX.bad();clearTarget();return;
+ }
+ const before={...S.inv};
+ _hitNode21(hit);
+ const fruitDelta=(S.inv.fruit||0)-(before.fruit||0);
+ if(fruitDelta>0)contractProgress('fruit',fruitDelta);
+ if(S&&(S.chapter===2||S.chapter===3)&&!S.plan){
+  const key=hit.kind==='tree'?'wood':hit.kind==='rock'?'stone':'fiber';
+  if(S.inv[key]-before[key]>2){S.inv[key]--;floater(hit.n.x,hit.n.y-158,'sem plano −1','#ffd9a0');}
+ }
+ save();refreshHUD();
+};
+/* objetivo curto e legível */
+const _objective21=objective;
+objective=function(){
+ const base=_objective21();
+ if(!S||(S.chapter!==2&&S.chapter!==3))return base;
+ ensureV21();
+ let sub='';
+ if(S.chapter===2){
+  const q=QUESTS[S.quest];
+  sub=S.quest===6?'🐾 Pares '+pairsGot()+'/12 · faltam '+missingPairs()
+   :q?costText(q.cost):'';
+  sub+=' · 🌦️ '+forecastText().replace(/^[^ ]+ /,'');
+  if(S.contract)sub+=' · 📜 '+S.contract.got+'/'+S.contract.goal;
+  sub+=' · 🎒 '+Math.round(loadWeight())+'/'+invCap();
+ }else{
+  const q=ABRAAO_QUESTS[S.aq];
+  if(S.doneAbraao)sub='⭐ Capítulo completo';
+  else if(S.aq===3)sub='🐑 Ovelhas '+S.sheep+'/3 · 🏺 '+S.inv.water+'/'+waterCap();
+  else if(S.aq===5)sub='⭐ Estrelas '+S.starsCount+'/10 · 🌙 '+Math.ceil(Math.max(0,S.nightTime))+'s';
+  else sub=(q?costText(q.cost):'')+' · 🏺 '+S.inv.water+'/'+waterCap()+' · ☀️ '+Math.ceil(Math.max(0,S.desertTime))+'s';
+  if(S.contract)sub+=' · 📜 '+S.contract.got+'/'+S.contract.goal;
+ }
+ const title=base[0].length>44?base[0].slice(0,43)+'…':base[0];
+ return[title,sub.length>82?sub.slice(0,81)+'…':sub];
+};
+/* perguntas: banco maior, alternativas embaralhadas, sem repetir seguida */
+const EXTRA_QUESTIONS_NOE=[
+ ['Quem eram os filhos de Noé?',['Sem, Cam e Jafé','Abraão, Isaque e Jacó','Caim, Abel e Sete'],0,'Gn 6:10'],
+ ['Quantos pares dos animais limpos Noé levou?',['Um par','Sete pares','Doze pares'],1,'Gn 7:2'],
+ ['Qual ave Noé soltou primeiro?',['Uma pomba','Um corvo','Uma águia'],1,'Gn 8:7'],
+ ['Por quantos dias as águas prevaleceram?',['40 dias','100 dias','150 dias'],2,'Gn 7:24'],
+ ['O que Noé fez ao sair da arca?',['Construiu um altar','Plantou uma cidade','Fez uma torre'],0,'Gn 8:20'],
+ ['Com o que a arca foi calafetada?',['Areia','Betume','Barro'],1,'Gn 6:14'],
+ ['Quantos andares tinha a arca?',['Um','Dois','Três'],2,'Gn 6:16'],
+ ['Qual era o comprimento da arca?',['100 côvados','300 côvados','500 côvados'],1,'Gn 6:15'],
+ ['Quantos anos Noé tinha quando veio o dilúvio?',['500 anos','600 anos','700 anos'],1,'Gn 7:6'],
+ ['O que Deus proibiu comer depois do dilúvio?',['Frutas','Carne com sangue','Peixe'],1,'Gn 9:4'],
+ ['Quem era o pai de Canaã?',['Sem','Jafé','Cam'],2,'Gn 9:18'],
+ ['Onde ficava a janela da arca?',['Na porta','Perto do teto','No casco'],1,'Gn 6:16']];
+const EXTRA_QUESTIONS_ABRAAO=[
+ ['Com quantos anos Abraão saiu de Harã?',['60 anos','75 anos','90 anos'],1,'Gn 12:4'],
+ ['Para onde Ló foi ao se separar de Abraão?',['Para o Egito','Para a campina do Jordão','Para Nínive'],1,'Gn 13:11'],
+ ['Quem trouxe pão e vinho a Abraão?',['Melquisedeque','Faraó','Abimeleque'],0,'Gn 14:18'],
+ ['O que Abraão deu a Melquisedeque?',['O dízimo de tudo','Um rebanho inteiro','Uma cidade'],0,'Gn 14:20'],
+ ['Quem era a serva de Sara?',['Rebeca','Agar','Raquel'],1,'Gn 16:1'],
+ ['Qual sinal da aliança Deus deu a Abraão?',['A circuncisão','Um arco-íris','Uma escada'],0,'Gn 17:10'],
+ ['Por qual cidade Abraão intercedeu?',['Babel','Sodoma','Jericó'],1,'Gn 18:23'],
+ ['Onde Abraão ofereceria Isaque?',['Monte Sinai','Terra de Moriá','Betel'],1,'Gn 22:2'],
+ ['O que apareceu preso no arbusto em Moriá?',['Um cordeiro','Um carneiro','Um boi'],1,'Gn 22:13'],
+ ['O que Abraão comprou para sepultar Sara?',['Um campo','A caverna de Macpela','Uma casa'],1,'Gn 23:16'],
+ ['Quem Abraão mandou buscar esposa para Isaque?',['Seu servo','Ló','Esaú'],0,'Gn 24:2'],
+ ['Como Deus se apresentou a Abraão em Gn 17?',['Deus Todo-Poderoso','Rei dos reis','Senhor dos exércitos'],0,'Gn 17:1']];
+const EXTRA_QUESTIONS_EDEN=[
+ ['Quem deu nome aos animais?',['Adão','Noé','Eva'],0,'Gn 2:19'],
+ ['Quantos rios saíam do Éden?',['Dois','Quatro','Sete'],1,'Gn 2:10'],
+ ['O que Deus fez no sétimo dia?',['Criou o homem','Descansou','Fez a arca'],1,'Gn 2:2'],
+ ['De que material o homem foi formado?',['Pó da terra','Pedra','Madeira'],0,'Gn 2:7']];
+askQuestion=function(){
+ ensureV21();wagerMode='seguro';
+ const chapter=S?S.chapter:1;
+ const pool=chapter===3?ABRAAO_QUESTIONS.concat(EXTRA_QUESTIONS_ABRAAO)
+  :chapter===2?QUESTIONS.concat(EXTRA_QUESTIONS_NOE)
+  :EXTRA_QUESTIONS_EDEN.concat(QUESTIONS.slice(4,6));
+ const prefix=chapter===3?'a21-':chapter===2?'n21-':'e21-';
+ const now=Date.now();
+ let candidates=pool.map((qq,i)=>i).filter(i=>(prefix+i)!==S.lastQKey);
+ const due=candidates.filter(i=>meta.review[prefix+i]&&meta.review[prefix+i].due<=now);
+ const fresh=candidates.filter(i=>!meta.review[prefix+i]);
+ const bag=due.length?due:(fresh.length?fresh:candidates);
+ const qi=bag[Math.floor(Math.random()*bag.length)];
+ const q=pool[qi],rkey=prefix+qi;
+ S.lastQKey=rkey;
+ const order=q[1].map((a,i)=>({a,ok:i===q[2]})).sort(()=>Math.random()-.5);
+ const box=(meta.review[rkey]||{}).box||0;
+ const mastered=box>=3;
+ questionOpen=true;
+ showPanel('<h2>📖 Pergunta de Gênesis</h2><p><b>'+q[0]+'</b></p>'+
+  '<p id="qtimer">⏳ O tempo continua correndo…'+(mastered?' · já dominada: aposta rende menos':'')+'</p>'+
+  '<div class="btnrow"><button class="success" id="wag-safe">🛡️ Seguro<br><small>'+(mastered?'+6s / −5s':'+10s / −5s')+'</small></button>'+
+  '<button class="ghost" id="wag-bet">🎲 Apostar<br><small>'+(mastered?'+15s / −25s':'+35s / −25s')+'</small></button>'+
+  '<button class="ghost" id="wag-hint">💡 Consultar −15 ⭐<br><small>errar não custa tempo</small></button></div>'+
+  order.map((o,i)=>'<button class="sec" data-i="'+i+'">'+o.a+'</button>').join('')+
+  '<button class="sec" data-i="-1">🤔 Não sei — pular</button>');
+ const mark=()=>{
+  const a=$('wag-safe'),b=$('wag-bet');
+  if(a)a.className=wagerMode==='seguro'?'success':'ghost';
+  if(b)b.className=wagerMode==='aposta'?'danger':'ghost';
+ };
+ $('wag-safe').onclick=()=>{wagerMode='seguro';mark();};
+ $('wag-bet').onclick=()=>{wagerMode='aposta';mark();toast('🎲 Aposta feita: vale muito, custa caro');};
+ $('wag-hint').onclick=()=>{
+  if(S.pts<15){toast('⭐ Sem pontos para a dica');return;}
+  S.pts-=15;S.hintShield=true;toast('💡 Consulta feita: errar não perde tempo');refreshHUD();
+ };
+ mark();
+ document.querySelectorAll('#cardbody button[data-i]').forEach(b=>b.onclick=()=>{
+  const skip=+b.dataset.i===-1,ok=!skip&&order[+b.dataset.i].ok;
+  hidePanel();
+  const reward=mastered?(wagerMode==='aposta'?15:6):(wagerMode==='aposta'?35:10);
+  const penalty=S.hintShield?0:(wagerMode==='aposta'?25:5);
+  S.hintShield=false;
+  if(skip){
+   if(S.chapter===2&&S.timerOn)S.timer-=5;
+   else S.energy=Math.max(0,S.energy-8);
+   toast('🤔 Pulou a pergunta');save();refreshHUD();return;
+  }
+  if(S.chapter===2&&S.timerOn){
+   S.timer+=ok?reward+(S.plan==='vigia'?10:0):-penalty;
+   toast(ok?'✅ Certo! +'+reward+'s ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” −'+penalty+'s ('+q[3]+')');
+  }else{
+   S.energy=clamp(S.energy+(ok?18:-Math.max(6,penalty)),0,100);
+   toast(ok?'✅ Certo! +energia ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” ('+q[3]+')');
+  }
+  const rv=meta.review[rkey]||{box:0,due:0};
+  rv.box=ok?Math.min(4,rv.box+1):0;
+  rv.due=Date.now()+[60000,180000,600000,1800000,86400000][rv.box];
+  meta.review[rkey]=rv;
+  if(ok&&!meta.library.includes(q[3])){meta.library.push(q[3]);addDiscovery('📜 Pergaminho '+q[3]);}
+  saveMeta();
+  if(ok){S.pts+=25;dailyAdd('quiz',1);gainXP(meta.mode==='sabedoria'?24:12);SFX.good();}else SFX.bad();
+  save();refreshHUD();
+ });
+};
+/* oásis não é fonte infinita */
+const _performTarget21=performTarget;
+performTarget=function(dt){
+ ensureV21();
+ if(targetAction&&targetAction.type==='oasis'&&S&&S.chapter===3){
+  const d=Math.hypot(OASIS.x-P.x,OASIS.y+70-P.y);
+  if(d<=95){
+   if(S.oasisCharges<=0){
+    clearTarget();toast('🌴 O oásis baixou! Espere ele encher de novo e economize os odres');SFX.bad();return[0,0];
+   }
+   S.oasisCharges--;
+   const v=_performTarget21(dt);
+   toast('🌴 Oásis: restam '+S.oasisCharges+'/5 enchimentos');
+   save();refreshHUD();return v;
+  }
+ }
+ return _performTarget21(dt);
+};
+function loseAbraao(reason){
+ if(!S||S.desertLost||S.doneAbraao)return;
+ S.desertLost=true;SFX.bad();hidePanel();
+ showPanel('<h2>🏜️ O deserto venceu desta vez</h2><p>'+reason+'</p>'+
+ '<p>Abraão: “Levanta, peregrino. A promessa continua — mas água, rota e tempo precisam de plano.”</p>'+
+ '<button id="retry3">↩ Tentar o capítulo de novo</button><button id="tomenu3" class="sec">Menu</button>');
+ $('retry3').onclick=()=>{
+  S.aq=0;S.doneAbraao=false;S.desertLost=false;S.route=null;S.sheep=0;S.starsCount=0;S.starsGot=[];
+  S.altarStage=0;S.paid={};S.hearts=5;S.energy=100;S.inv.water=Math.min(S.inv.water||0,waterCap());
+  S.desertTime=diffTimer()+90;S.nightTime=100;S.oasisCharges=5;
+  S.contract=null;S.contractAttempts=0;S.contractsDone=0;S.contractCd=0;contractOffers=null;
+  P.x=380;P.y=820;setupAbraao(true);save();refreshHUD();
+ };
+ $('tomenu3').onclick=openMenu;
+ save();refreshHUD();
+}
+const _refreshHUD21=refreshHUD;
+refreshHUD=function(){
+ _refreshHUD21();ensureV21();
+ if(S&&S.chapter===3&&!S.doneAbraao){
+  const tm=$('timer');tm.style.display='block';
+  const left=S.aq>=5?S.nightTime:S.desertTime;
+  const m=Math.floor(Math.max(0,left)/60),s=Math.floor(Math.max(0,left)%60);
+  tm.textContent=(S.aq>=5?'🌙 ':'☀️ ')+m+':'+String(s).padStart(2,'0');
+  tm.classList.toggle('low',left<60);
+ }
+};
+/* área segura: o Peregrino nunca fica fora do mapa nem atrás da HUD */
+let _safeCache=null,_safeCacheAt=0,_safeCacheWH='';
+function safeRect(){
+ const now=performance.now(),wh=W+'x'+H;
+ if(_safeCache&&_safeCacheWH===wh&&now-_safeCacheAt<600)return _safeCache;
+ const rects=['topbar','minimap','barwrap','pairs'].map(id=>$(id))
+  .filter(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')
+  .map(e=>e.getBoundingClientRect());
+ let top=76,bottom=H-76;
+ rects.forEach(r=>{
+  if(r.top<H*.45)top=Math.max(top,r.bottom+8);
+  if(r.bottom>H*.55)bottom=Math.min(bottom,r.top-8);
+ });
+ if(bottom-top<170){top=Math.min(top,H*.34);bottom=Math.max(bottom,H*.78);}
+ _safeCache={left:44,right:W-44,top,bottom,width:W,height:H};_safeCacheAt=now;_safeCacheWH=wh;return _safeCache;
+}
+function playerScreen(){
+ const sc=viewScale();
+ return{x:(P.x-cam.x)*sc,y:(P.y-cam.y)*sc,sc,
+  left:(P.x-36-cam.x)*sc,right:(P.x+36-cam.x)*sc,
+  top:(P.y-96-cam.y)*sc,bottom:(P.y+18-cam.y)*sc};
+}
+function ensurePlayerVisible(){
+ if(!S)return playerScreen();
+ P.x=clamp(P.x,56,WORLD.w-56);
+ P.y=clamp(P.y,104,WORLD.h-56);
+ const sc=viewScale(),safe=safeRect();
+ const minX=safe.left+38,maxX=safe.right-38;
+ const minY=safe.top+98*sc,maxY=safe.bottom-18*sc;
+ let ps=playerScreen();
+ const wantX=clamp(ps.x,minX,maxX),wantY=clamp(ps.y,minY,maxY);
+ cam.x+=(ps.x-wantX)/sc;
+ cam.y+=(ps.y-wantY)/sc;
+ return playerScreen();
+}
+function animalPhase(a){
+ if(a.sp==='coelho')return{ready:Math.sin(time*2.2+a.phase)>0,label:Math.sin(time*2.2+a.phase)>0?'💤 pegue agora':'🐇 saltando'};
+ if(a.sp==='passaro')return{ready:Math.sin(time*1.7+a.phase)>0,label:Math.sin(time*1.7+a.phase)>0?'⬇️ desceu: pegue':'⬆️ alta demais'};
+ if(a.sp==='girafa')return{ready:(S.stillT||0)>=1,label:(S.stillT||0)>=1?'✅ pode tocar':'⏸️ pare '+(Math.max(0,1-(S.stillT||0))).toFixed(1)+'s'};
+ if(a.sp==='leao')return{ready:S.inv.fruit>=1,label:S.inv.fruit>=1?'🍎 pode tocar':'🍎 traga fruta'};
+ return{ready:true,label:'✅ pode tocar'};
+}
+const _update21=update;
+update=function(dt){
+ ensureV21();
+ const hadContract=!!(S&&S.contract);
+ _update21(dt);
+ if(!S)return;
+ if(hadContract&&!S.contract&&!panelOpen){
+  /* venceu o prazo dentro do update base */
+  S.contractAttempts++;S.contractCd=CONTRACT_CD;contractOffers=null;
+  toast('📜 Contratos usados '+S.contractAttempts+'/'+CONTRACT_LIMIT+' · próximo em '+CONTRACT_CD+'s');
+ }
+ if(S.contractCd>0&&!panelOpen){
+  S.contractCd=Math.max(0,S.contractCd-dt);
+  if(S.contractCd===0)contractOffers=null;
+ }
+ if(S.chapter===3&&!S.doneAbraao&&!S.desertLost&&(!panelOpen||questionOpen)){
+  if(S.aq<5){
+   S.desertTime-=dt*(S.weather==='sol'?1.25:1);
+   if(S.oasisCharges<5){S.oasisRegen+=dt;if(S.oasisRegen>=90){S.oasisRegen=0;S.oasisCharges++;toast('🌴 O oásis encheu um pouco ('+S.oasisCharges+'/5)');}}
+   if(S.energy<=0&&(S.inv.water||0)<=0){
+    S.hearts-=dt*.08;S.heatWarnT-=dt;
+    if(S.heatWarnT<=0){S.heatWarnT=8;toast('🥵 Sem água e sem energia: o calor está vencendo! Vá ao oásis');SFX.bad();}
+    if(S.hearts<=0){S.hearts=0;loseAbraao('O calor e a sede derrubaram o Peregrino antes do altar.');}
+   }
+   if(S.desertTime<=0&&!S.desertLost)loseAbraao('A noite caiu antes de a caravana, o rebanho e o altar ficarem prontos.');
+  }else{
+   S.nightTime-=dt;
+   if(S.nightTime<=0)loseAbraao('As nuvens cobriram o céu antes de contar as 10 estrelas.');
+  }
+  if(Math.floor(time*2)!==Math.floor((time-dt)*2))refreshHUD();
+ }
+ ensurePlayerVisible();
+};
+const _drawWorld21=drawWorld;
+drawWorld=function(){
+ ensurePlayerVisible();
+ _drawWorld21();
+ if(!S)return;
+ const sc=viewScale();
+ /* fase visível dos animais difíceis */
+ ctx.save();ctx.scale(sc,sc);ctx.translate(-cam.x,-cam.y);
+ ctx.font='900 15px system-ui';ctx.textAlign='center';
+ animals.forEach(a=>{
+  if(a.state!=='wild'||S.chapter!==2)return;
+  const ph=animalPhase(a);
+  ctx.strokeStyle=ph.ready?'#55A875':'#E5A442';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(a.x,a.y+8,42,18,0,0,6.29);ctx.stroke();
+  const tw=ctx.measureText(ph.label).width+18;
+  ctx.fillStyle=ph.ready?'rgba(37,75,57,.94)':'rgba(90,55,10,.94)';
+  rr(a.x-tw/2,a.y-118,tw,26,13);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(ph.label,a.x,a.y-100);
+ });
+ ctx.restore();
+ /* marcador por cima do cenário + indicador de borda, se um dia sair da área segura */
+ const ps=playerScreen(),safe=safeRect();
+ const inside=ps.left>=safe.left&&ps.right<=safe.right&&ps.top>=safe.top&&ps.bottom<=safe.bottom;
+ ctx.save();
+ ctx.strokeStyle=inside?'rgba(213,166,74,.95)':'#C6534D';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(ps.x,ps.y+8*sc,40*sc,17*sc,0,0,6.29);ctx.stroke();
+ ctx.fillStyle=inside?'rgba(213,166,74,.95)':'#C6534D';
+ ctx.beginPath();ctx.moveTo(ps.x,ps.y-94*sc);ctx.lineTo(ps.x-9,ps.y-78*sc);ctx.lineTo(ps.x+9,ps.y-78*sc);ctx.closePath();ctx.fill();
+ if(!inside){
+  const ex=clamp(ps.x,safe.left+54,safe.right-54),ey=clamp(ps.y,safe.top+54,safe.bottom-54);
+  ctx.fillStyle='#C6534D';rr(ex-52,ey-18,104,36,18);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 14px system-ui';ctx.textAlign='center';
+  ctx.fillText('🧭 Peregrino',ex,ey+5);
+ }
+ ctx.restore();
+};
+
 /* ---------- laço ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);drawWorld();requestAnimationFrame(frame);}
@@ -2020,5 +2464,5 @@ applySettings();openMenu();refreshHUD();requestAnimationFrame(frame);
 window.GENESIS_TEST={get S(){return S;},get meta(){return meta;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,applySettings,openBible,openSettings,xpInfo,gainXP,drawMinimap,diffTimer,openJourney,openIntro,buySkill,skillPoints,skillRank,league,newExpedition,expeditionAdd,checkAchievements,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
  drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
+ setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},safeRect,ensurePlayerVisible,playerScreen,animalPhase,loseAbraao,contractStatus,EXTRA_QUESTIONS_NOE,EXTRA_QUESTIONS_ABRAAO,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>

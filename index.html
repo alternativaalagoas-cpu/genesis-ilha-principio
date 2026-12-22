@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v18</title>
+<title>GÊNESIS — A Jornada do Princípio v19</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital@0;1&family=Nunito+Sans:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -226,7 +226,7 @@ input{border-color:var(--dourado);background:#fffaf0;font-family:var(--font-ui)}
 </div>
 <script>
 "use strict";
-/* ================= GÊNESIS v18 — Design System Oficial + GDD 2.0 sobre a v15 =================
+/* ================= GÊNESIS v19 — segundo mapa: Abraão e a Promessa (deserto) sobre a v18 enxuta — Design System Oficial + GDD 2.0 sobre a v15 =================
    Mundo largo horizontal com câmera · animação 4 direções com
    pernas/braços distintos · coleta nas árvores visíveis do cenário */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -240,6 +240,9 @@ addEventListener('resize',resize);resize();
 /* ---------- mundo ---------- */
 const WORLD={w:1900,h:1050};
 const ARK={x:1520,y:300}, TENT={x:330,y:800}, ALTAR={x:950,y:760};
+/* segundo mapa — deserto de Abraão */
+const OASIS={x:1480,y:740}, CARAVAN={x:640,y:600}, ALTAR3={x:1540,y:300}, SIGNPOST={x:980,y:520}, ABRAAO_POS={x:470,y:760};
+let desertStars=[];
 /* árvores VISÍVEIS = pontos de coleta (mesmo objeto desenhado e coletado) */
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
 const TREES=[],ROCKS=[],BUSHES=[],DECOR=[];
@@ -281,6 +284,22 @@ const QUESTS=[
  {t:'Animais de dois em dois',d:'Derrube árvores: os animais aparecem de dentro delas. Colecione os pares e leve à arca.',cost:{},where:'ark'},
  {t:'Quest Final — sair com a arca',d:'Leve o último material para Noé, com todos os pares a bordo.',cost:{wood:6,stone:2,fiber:2},where:'ark'},
 ];
+const ABRAAO_QUESTS=[
+ {t:'Provisões da jornada',d:'Colete frutas nas palmeiras e encha os odres no oásis. Leve para Abraão.',cost:{fruit:6,water:4},where:'abraao'},
+ {t:'Montar a caravana',d:'Madeira e corda para as tendas e cargas dos camelos. Entregue na caravana.',cost:{wood:8,fiber:4},where:'caravan'},
+ {t:'Escolher a rota',d:'Toque na placa: rota curta e perigosa pelo cânion, ou longa e segura pelo oásis.',cost:{},where:'sign'},
+ {t:'Reunir o rebanho',d:'Toque nas 3 ovelhas perdidas no deserto e leve-as de volta para Abraão.',cost:{},where:'abraao'},
+ {t:'Levantar o altar',d:'Pedras e madeira para o altar da promessa, no alto da colina.',cost:{stone:8,wood:6},where:'altar3'},
+ {t:'Contar as estrelas',d:'A noite caiu. Toque em 10 estrelas no céu, como Abraão contou.',cost:{},where:'stars'},
+];
+const ABRAAO_QUESTIONS=[
+ ['Para onde Deus chamou Abraão a sair?',['Do Egito','De Ur dos caldeus','De Nínive'],1,'Gn 12:1'],
+ ['O que Deus prometeu a Abraão sobre sua descendência?',['Seria como as estrelas do céu','Seria um só filho','Não teria filhos'],0,'Gn 15:5'],
+ ['Como se chamava a esposa de Abraão?',['Rebeca','Raquel','Sara'],2,'Gn 17:15'],
+ ['Quem era o sobrinho que viajou com Abraão?',['Ló','Jacó','Isaque'],0,'Gn 12:5'],
+ ['O que Abraão construiu ao chegar à terra prometida?',['Uma torre','Um altar','Um palácio'],1,'Gn 12:7'],
+ ['Qual filho Deus prometeu a Abraão e Sara?',['Ismael','Esaú','Isaque'],2,'Gn 17:19'],
+];
 const QUESTIONS=[
  ['Quantos animais de cada espécie Noé levou?',['Um só','Dois, um par','Dez'],1,'Gn 7:9'],
  ['Qual madeira Deus mandou usar na arca?',['Madeira de gofer','Cedro do Líbano','Palmeira'],0,'Gn 6:14'],
@@ -293,7 +312,7 @@ const QUESTIONS=[
 ];
 let S=null;
 function newState(name){return{name:name||'Peregrino',chapter:1,phase:0,quest:0,pts:0,hearts:5,
- inv:{wood:0,stone:0,fiber:0,fruit:0},axe:false,named:[],fruitGot:0,
+ inv:{wood:0,stone:0,fiber:0,fruit:0,water:0},axe:false,named:[],fruitGot:0,aq:0,route:null,sheep:0,starsCount:0,starsGot:[],altarStage:0,doneAbraao:false,
  animals:[],timer:390,timerOn:false,energy:100,xp:0,done:false,stars:{},px:430,py:760,paid:{},arkStage:0,up:{},bonus:null,weather:'calmo'};}
 let meta=JSON.parse(localStorage.getItem('genesis_meta')||'{"collection":[],"stars":{},"daily":null,"sound":true}');
 meta.settings=Object.assign({vol:.9,music:.7,sfx:.9,text:1,contrast:false,reduceMotion:false,difficulty:'estrategista'},meta.settings||{});
@@ -326,6 +345,7 @@ const cam={x:0,y:0};
 const npcs=[
  {id:'eva',name:'Eva',x:560,y:640,hx:560,hy:640,dir:'down',phase:0,t:0,chapter:1},
  {id:'noe',name:'Noé',x:1315,y:430,hx:1315,hy:430,dir:'down',phase:0,t:2,chapter:2},
+ {id:'abraao',name:'Abraão',x:ABRAAO_POS.x,y:ABRAAO_POS.y,hx:ABRAAO_POS.x,hy:ABRAAO_POS.y,dir:'down',phase:0,t:1,chapter:3},
 ];
 let animals=[],monsters=[],particles=[],floaters=[],scroll=null;
 let joy=null,keys={},toastT=0,windT=0,windOn=0,qT=55,shake=0,time=0,flood=0,flooding=false,noeBuild=0,monsterCd=18;
@@ -370,7 +390,7 @@ function music(dt){if(!AC||!meta.sound)return;musicT-=dt;
  if(Math.random()<dt*.25)SFX.bird();}
 
 /* ---------- objetivos ---------- */
-function costText(c){const ic={wood:'🪵',stone:'🪨',fiber:'🪢',fruit:'🍎'};return Object.keys(c).map(k=>ic[k]+' '+Math.min(c[k],(S.paid[k]||0)+S.inv[k])+'/'+c[k]+((S.paid[k]||0)?' (entregue '+S.paid[k]+')':'')).join('  ');}
+function costText(c){const ic={wood:'🪵',stone:'🪨',fiber:'🪢',fruit:'🍎',water:'🏺'};return Object.keys(c).map(k=>ic[k]+' '+Math.min(c[k],(S.paid[k]||0)+S.inv[k])+'/'+c[k]+((S.paid[k]||0)?' (entregue '+S.paid[k]+')':'')).join('  ');}
 function canPay(c){return Object.keys(c).every(k=>(S.paid[k]||0)+S.inv[k]>=c[k]);}
 function pay(c){Object.keys(c).forEach(k=>{const need=c[k]-(S.paid[k]||0),give=Math.min(need,S.inv[k]);S.inv[k]-=give;S.paid[k]=(S.paid[k]||0)+give;});}
 function loadWeight(){return S.inv.wood+S.inv.stone*1.6+S.inv.fiber*.7+S.inv.fruit*.4;}
@@ -381,6 +401,15 @@ function missingPairs(){const m=SPECIES.map(sp=>{const n=animals.filter(a=>a.sp=
 function viewScale(){return clamp(Math.min(W/1180,H/680),.60,.88);}
 function objective(){
  if(!S)return['GÊNESIS',''];
+ if(S.chapter===3){
+   if(S.doneAbraao)return['⭐ A promessa foi contada!','Abraão olhou para o céu e creu. Capítulo completo!'];
+   const q=ABRAAO_QUESTS[S.aq];if(!q)return['⭐ Abraão e a Promessa',''];
+   const extra=(S.weather&&S.weather!=='calmo'?' · '+S.weather:'')+(S.energy<35?' · 🥵 calor: beba no oásis':'');
+   if(S.aq===2)return['🧭 Quest 3/6 — '+q.t,q.d+extra];
+   if(S.aq===3)return['🐑 Quest 4/6 — '+q.t,'Ovelhas reunidas '+S.sheep+'/3 · seguindo: '+animals.filter(a=>a.sp==='cordeiro'&&a.state==='follow').length+extra];
+   if(S.aq===5)return['🌙 Quest 6/6 — '+q.t,'Estrelas contadas '+S.starsCount+'/10'+extra];
+   return['🏜️ Quest '+(S.aq+1)+'/6 — '+q.t,q.d+'  ·  '+costText(q.cost)+extra];
+ }
  if(S.done)return['🌈 A arca partiu!','Você ajudou Noé e os pares estão a bordo.'];
  if(S.chapter===1){
    if(S.phase===0)return['🪢 Capítulo 1 — O Éden','Toque nos 3 animais para dar nome a eles · '+S.named.length+'/3'];
@@ -394,6 +423,9 @@ function objective(){
 }
 function progress(){
  if(!S)return 0;
+ if(S.chapter===3){if(S.doneAbraao)return 1;const q=ABRAAO_QUESTS[S.aq];if(!q)return 1;
+   if(S.aq===3)return S.sheep/3;if(S.aq===5)return S.starsCount/10;if(S.aq===2)return 0;
+   const ks=Object.keys(q.cost);return ks.length?ks.reduce((a,k)=>a+Math.min(1,((S.paid[k]||0)+S.inv[k])/q.cost[k]),0)/ks.length:0;}
  if(S.chapter===1)return S.phase===0?S.named.length/3:S.phase===1?S.fruitGot/5:1;
  const q=QUESTS[S.quest];if(!q)return['🌈 A arca partiu!',''];
  if(S.quest===6)return pairsGot()/12;
@@ -411,7 +443,7 @@ function drawMinimap(){const mm=$('minimap');if(!mm||!S)return;const c=mm.getCon
  c.fillStyle='#427A55';c.beginPath();c.ellipse(w/2,h/2,w*.47,h*.44,0,0,6.29);c.fill();
  c.strokeStyle='#5299C5';c.lineWidth=5;c.beginPath();c.moveTo(X(700),Y(120));c.quadraticCurveTo(X(900),Y(520),X(760),Y(980));c.stroke();
  const dot=(x,y,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Y(y),r||5,0,6.29);c.fill();};
- dot(TENT.x,TENT.y,'#E9D9B5',6);dot(ARK.x,ARK.y,'#795334',8);dot(ALTAR.x,ALTAR.y,'#A65F43',5);
+ dot(TENT.x,TENT.y,'#E9D9B5',6);if(S&&S.chapter===3){dot(OASIS.x,OASIS.y,'#5299C5',8);dot(CARAVAN.x,CARAVAN.y,'#D5A64A',7);dot(ALTAR3.x,ALTAR3.y,'#A65F43',7);}else{dot(ARK.x,ARK.y,'#795334',8);dot(ALTAR.x,ALTAR.y,'#A65F43',5);}
  animals.forEach(a=>{if(a.state==='wild'||a.state==='follow')dot(a.x,a.y,'#55A875',4);});
  monsters.forEach(m=>dot(m.x,m.y,'#C6534D',5));
  const t=objectiveTarget&&objectiveTarget();if(t)dot(t.x,t.y,'#D5A64A',7);
@@ -430,7 +462,7 @@ function refreshHUD(){
  $('progfill').style.width=(progress()*100)+'%';
  ['wood','stone','fiber','fruit'].forEach(k=>{$('slot-'+k).querySelector('b').textContent=S.inv[k];});
  $('slot-pts').querySelector('b').textContent=S.pts;
- const need=S.chapter===2&&QUESTS[S.quest]?QUESTS[S.quest].cost:{};
+ const need=S.chapter===2&&QUESTS[S.quest]?QUESTS[S.quest].cost:S.chapter===3&&ABRAAO_QUESTS[S.aq]?ABRAAO_QUESTS[S.aq].cost:{};
  ['wood','stone','fiber'].forEach(k=>$('slot-'+k).classList.toggle('need',!!need[k]&&S.inv[k]<need[k]));
  const tm=$('timer');
  if(S.chapter===2&&S.timerOn&&!S.done){tm.style.display='block';
@@ -441,6 +473,8 @@ function refreshHUD(){
  const pr=$('pairs');
  if(S.chapter===2){pr.style.display='block';
   pr.innerHTML='🐾 Na arca '+pairsGot()+'/12'+(animals.some(a=>a.state==='boarding')?' · subindo a rampa…':'')+'<br>'+SPECIES.map(sp=>{const n=animals.filter(a=>a.sp===sp[0]&&a.state==='ark').length;return '<span class="pairmini '+(n>=2?'ok':n===1?'part':'')+'" title="'+sp[2]+'">'+sp[1]+' '+n+'/2</span>';}).join('');}
+ else if(S.chapter===3){pr.style.display='block';
+  pr.innerHTML='🏺 Água '+(S.inv.water||0)+' · 🐑 Ovelhas '+S.sheep+'/3'+(S.aq===5?' · ⭐ '+S.starsCount+'/10':'')+'<br><small>'+(S.route==='curta'?'🧭 rota curta (cânion)':S.route==='longa'?'🧭 rota longa (oásis)':'🏜️ deserto da promessa')+'</small>';}
  else pr.style.display='none';
  $('btnsound').textContent=meta.sound?'🔊':'🔇';
 }
@@ -467,8 +501,8 @@ function menuHTML(){
  const chap=(n,name,sub,cls)=>'<div class="chap '+cls+'">Cap. '+n+'<small>'+name+'</small><small>'+sub+'</small></div>';
  const st=n=>'★'.repeat((meta.stars||{})[n]||0)+'☆'.repeat(3-((meta.stars||{})[n]||0));
  return '<div class="menu"><div class="orn">✦ 📖 ✦</div><h1>GÊNESIS</h1><div class="sub">A JORNADA DO PRINCÍPIO</div><div class="tagline">No princípio, você constrói. Na jornada, você descobre. A cada escolha, você evolui.</div>'+
- '<div class="chapters">'+chap(1,'O Éden · Gn 1–3',st(1),sv&&sv.chapter>1?'done':'cur')+chap(2,'Noé · Gn 6–9',st(2),sv&&sv.chapter===2?'cur':'')+chap(3,'Abraão · Gn 12–22','deserto e estrelas','lock')+chap(4,'Jacó · Gn 25–35','rebanhos e reconciliação','lock')+chap(5,'José · Gn 37–50','celeiros e perdão','lock')+'</div>'+
- '<div class="mcols"><div><p>Você é o <b>Peregrino</b>, um viajante ajudante. No Éden, dê nome aos animais e cuide do jardim. Depois ajude <b>Noé</b> nas quests da arca: colete madeira e materiais, derrube árvores para os animais aparecerem e reúna os pares antes da chuva.</p>'+
+ '<div class="chapters">'+chap(1,'O Éden · Gn 1–3',st(1),sv&&sv.chapter>1?'done':'cur')+chap(2,'Noé · Gn 6–9',st(2),sv&&sv.chapter===2?'cur':'')+chap(3,'Abraão · Gn 12–22',meta.unlockedAbraao?'deserto e estrelas ★':'deserto e estrelas',sv&&sv.chapter===3?'cur':meta.unlockedAbraao?'done':'lock')+chap(4,'Jacó · Gn 25–35','rebanhos e reconciliação','lock')+chap(5,'José · Gn 37–50','celeiros e perdão','lock')+'</div>'+
+ '<div class="mcols"><div><p>Você é o <b>Peregrino</b>, um viajante ajudante. No Éden, dê nome aos animais e cuide do jardim. Depois ajude <b>Noé</b> na arca e atravesse o <b>deserto com Abraão</b>: oásis, caravana, rotas, rebanho, altar e as estrelas da promessa.</p>'+
  '<div class="verse">“De dois em dois entraram na arca.” — Gênesis 7:9</div>'+
  '<div class="daily"><b>🎯 Missão do dia:</b> '+d.label+' · '+d.got+'/'+d.goal+'<div class="dbar"><i style="width:'+(d.got/d.goal*100)+'%"></i></div>'+
  (d.got>=d.goal&&!d.claimed?'<button id="claim">Resgatar +60 ⭐</button>':d.claimed?'<small>✅ Resgatada hoje</small>':'')+'</div></div>'+
@@ -480,7 +514,8 @@ function menuHTML(){
  '<button id="biblebtn" class="ghost">📖 Painel bíblico</button>'+
  '<button id="settingsbtn" class="ghost">♿ Acessibilidade e dificuldade</button>'+
  '<button id="journeybtn" class="ghost">🗺️ Habilidades, modos e expedições</button>'+
- '<button id="introbtn" class="ghost">📖 Livro Antigo</button></div>'+
+ '<button id="introbtn" class="ghost">📖 Livro Antigo</button>'+
+ '<button id="abraaobtn" class="success">🏜️ Abraão — segundo mapa'+(meta.unlockedAbraao?'':' (teste)')+'</button></div>'+
  '<p style="text-align:center;font-size:12.5px;color:#8a5a1d">Toque numa árvore, pedra, animal ou pessoa para agir · arraste para andar</p></div></div></div>';
 }
 function openMenu(){showPanel(menuHTML());
@@ -488,6 +523,7 @@ function openMenu(){showPanel(menuHTML());
  const c=$('continue');if(c&&!c.disabled)c.onclick=()=>{audio();startGame(loadSave());};
  $('soundbtn').onclick=()=>{meta.sound=!meta.sound;saveMeta();if(master)master.gain.value=meta.sound?meta.settings.vol:0;openMenu();refreshHUD();};
  $('biblebtn').onclick=openBible;$('settingsbtn').onclick=openSettings;$('journeybtn').onclick=openJourney;$('introbtn').onclick=()=>openIntro();
+ const ab=$('abraaobtn');if(ab)ab.onclick=()=>{audio();const sv2=loadSave();const st=sv2||newState(($('pname')||{}).value||'Peregrino');st.chapter=3;st.done=false;startGame(st);setupAbraao(true);};
  const cl=$('claim');if(cl)cl.onclick=()=>{const d=dailyInfo();d.claimed=true;saveMeta();if(S){S.pts+=60;save();}toast('+60 ⭐ da missão do dia!');openMenu();};
 }
 
@@ -565,8 +601,12 @@ function openJourney(){showPanel(journeyHTML());
  $('close').onclick=()=>{hidePanel();if(!S)openMenu();};}
 
 function bibleHTML(){
- const ch=S&&S.chapter===2?2:1;
- const data=ch===2?{t:'Noé e a Arca',ref:'Gênesis 6–9',verse:'“De dois em dois entraram na arca.” — Gênesis 7:9',
+ const ch=S&&S.chapter===3?3:S&&S.chapter===2?2:1;
+ const data=ch===3?{t:'Abraão e a Promessa',ref:'Gênesis 12–22',verse:'“Olha para o céu e conta as estrelas... Assim será a tua descendência.” — Gênesis 15:5',
+   resumo:'Deus chama Abraão a sair de sua terra e promete uma grande descendência; Abraão viaja, levanta altares e crê na promessa.',
+   contexto:'O chamado está em Gênesis 12:1-3; o altar, em 12:7; as estrelas, em 15:5.',
+   desafio:'Prepare a caravana, escolha a rota, reúna o rebanho, levante o altar e conte 10 estrelas.'}
+  :ch===2?{t:'Noé e a Arca',ref:'Gênesis 6–9',verse:'“De dois em dois entraram na arca.” — Gênesis 7:9',
    resumo:'Deus avisa Noé sobre o dilúvio; Noé constrói a arca e reúne os animais de dois em dois.',
    contexto:'A arca é construída com madeira, com compartimentos e betume por dentro e por fora (Gn 6:14).',
    desafio:'Complete as 8 quests e embarque os 12 animais antes da chuva.'}
@@ -611,6 +651,14 @@ function openSettings(){showPanel(settingsHTML());const st=meta.settings;
  $('close').onclick=()=>{hidePanel();if(!S)openMenu();refreshHUD();};}
 
 function questLogHTML(){
+ if(S&&S.chapter===3){
+   const rows=ABRAAO_QUESTS.map((q,i)=>{const cls=i<S.aq?'done':i===S.aq?'cur':'lock';
+     return '<div class="qrow '+cls+'"><div class="qnum">'+(cls==='done'?'✓':i+1)+'</div><div><b>'+q.t+'</b><br><small>'+q.d+(Object.keys(q.cost).length?' · '+costText(q.cost):'')+'</small></div></div>';}).join('');
+   return '<h2>📜 Abraão e a Promessa</h2><div class="mcols"><div><h3>Missão principal</h3>'+rows+'</div><div>'+
+   '<div class="dscard"><span class="tag">ESTRATÉGIA DO DESERTO</span><p>🏺 Encha os odres no <b>oásis</b> (leste) — o calor gasta energia. 🍎 Frutas nas palmeiras, 🪨 pedra no leste, 🪢 corda no sul. Rota <b>curta</b>: sombras no cânion, mas +pontos. Rota <b>longa</b>: segura e com provisões.</p></div>'+
+   '<div class="dscard"><span class="tag">REBANHO E ESTRELAS</span><p>🐑 Ovelhas '+S.sheep+'/3 · ⭐ Estrelas '+S.starsCount+'/10 · 🏺 Água '+(S.inv.water||0)+'</p></div>'+
+   '<div class="verse">“Olha para o céu e conta as estrelas.” — Gênesis 15:5</div></div></div><button id="close">Voltar ao jogo</button>';
+ }
  let rows=QUESTS.map((q,i)=>{
    const cls=S&&S.chapter===2?(i<S.quest?'done':i===S.quest?'cur':'lock'):'lock';
    return '<div class="qrow '+cls+'"><div class="qnum">'+(cls==='done'?'✓':i+1)+'</div><div><b>'+q.t+'</b><br><small>'+q.d+(Object.keys(q.cost).length?' · '+costText(q.cost):'')+'</small></div></div>';}).join('');
@@ -638,10 +686,11 @@ function storyPanel(title,body,verse,btn,cb){
  $('ok').onclick=closePanel;
 }
 function askQuestion(){
+ const pool=S&&S.chapter===3?ABRAAO_QUESTIONS:QUESTIONS;
  const now=Date.now();
- const due=QUESTIONS.map((qq,i)=>i).filter(i=>meta.review[i]&&meta.review[i].due<=now);
- const qi=due.length?due[0]:Math.floor(Math.random()*QUESTIONS.length);
- const q=QUESTIONS[qi];
+ const due=pool.map((qq,i)=>i).filter(i=>meta.review[(S&&S.chapter===3?'a':'')+i]&&meta.review[(S&&S.chapter===3?'a':'')+i].due<=now);
+ const qi=due.length?due[0]:Math.floor(Math.random()*pool.length);
+ const q=pool[qi];
  questionOpen=true;
  /* o cronômetro CONTINUA correndo durante a pergunta */
  showPanel('<h2>📖 Pergunta de Gênesis</h2><p><b>'+q[0]+'</b></p><p id="qtimer">⏳ O tempo continua correndo…</p>'+
@@ -652,10 +701,10 @@ function askQuestion(){
    if(skip){if(S.chapter===2&&S.timerOn)S.timer-=5;toast('🤔 Pulou a pergunta −5s');save();refreshHUD();return;}
    if(S.chapter===2&&S.timerOn){S.timer+=ok?(20+skillRank('conhecedor')*5):-10;toast(ok?'✅ Certo! +'+(20+skillRank('conhecedor')*5)+'s ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” −10s ('+q[3]+')');}
    else toast(ok?'✅ Certo! ('+q[3]+')':'❌ Era “'+q[1][q[2]]+'” ('+q[3]+')');
-   const rv=meta.review[qi]||{box:0,due:0};
+   const rkey=(S&&S.chapter===3?'a':'')+qi;const rv=meta.review[rkey]||{box:0,due:0};
    rv.box=ok?Math.min(4,rv.box+1):0;
    rv.due=Date.now()+[60000,180000,600000,1800000,86400000][rv.box];
-   meta.review[qi]=rv;
+   meta.review[rkey]=rv;
    if(ok&&!meta.library.includes(q[3])){meta.library.push(q[3]);addDiscovery('📜 Pergaminho '+q[3]);}
    saveMeta();
    if(ok){S.pts+=25;dailyAdd('quiz',1);gainXP(meta.mode==='sabedoria'?24:12);SFX.good();}else SFX.bad();
@@ -669,7 +718,7 @@ function resetWorldAnimals(){
  ROCKS.concat(BUSHES).forEach(n=>{n.hp=n.maxhp;n.grow=1;n.respawn=0;});
 }
 function startGame(state){
- S=state;S.up=S.up||{};S.paid=S.paid||{};S.arkStage=S.arkStage||0;resetWorldAnimals();hidePanel();
+ S=state;S.up=S.up||{};S.paid=S.paid||{};S.arkStage=S.arkStage||0;S.inv.water=S.inv.water||0;S.aq=S.aq||0;S.sheep=S.sheep||0;S.starsCount=S.starsCount||0;S.starsGot=S.starsGot||[];resetWorldAnimals();hidePanel();
  P.x=S.px||430;P.y=S.py||760;P.vx=P.vy=0;
  if(S.chapter===1){
    /* animais do Éden visíveis para nomear */
@@ -678,7 +727,7 @@ function startGame(state){
    if(!S.started){S.started=true;storyPanel('🪢 Capítulo 1 — O Éden',
      'Peregrino, bem-vindo ao jardim. Toque nos animais para dar nome a eles e toque nas árvores para cuidar do jardim.',
      '“E pôs o homem no jardim do Éden para o cultivar e o guardar.” — Gênesis 2:15','Começar');}
- }else setupNoah(false);
+ }else if(S.chapter===3){setupAbraao(false);}else setupNoah(false);
  save();refreshHUD();
 }
 function setupNoah(announce){flood=0;flooding=false;noeBuild=0;monsterCd=24;weatherT=38;bonusT=18;boardQueue=[];S.paid=S.paid||{};S.up=S.up||{};S.weather='calmo';
@@ -697,6 +746,96 @@ function toNoah(){
  S.chapter=2;S.quest=0;S.timer=diffTimer();S.paid={};S.arkStage=0;S.bonus=null;meta.stars=meta.stars||{};meta.stars[1]=Math.max(meta.stars[1]||0,3);saveMeta();
  P.x=1250;P.y=560;setupNoah(true);save();refreshHUD();
 }
+function setupAbraao(announce){
+ flood=0;flooding=false;monsters=[];scroll=null;qT=45;weatherT=40;boardQueue=[];
+ TREES.concat(ROCKS,BUSHES).forEach(n=>{n.hp=n.maxhp;n.grow=1;n.respawn=0;n.hidden=null;});
+ S.timerOn=false;S.weather=S.aq>=5?'noite':'sol';
+ animals=[];
+ /* camelos da caravana */
+ [[CARAVAN.x-90,CARAVAN.y+40],[CARAVAN.x+110,CARAVAN.y+55]].forEach((c,i)=>
+   animals.push({sp:'camelo',x:c[0],y:c[1],state:'caravan',dir:i?1:-1,phase:i*2,t:i*3,hx:c[0],hy:c[1],scale:1}));
+ /* ovelhas perdidas que ainda faltam */
+ if(S.aq===3){const spots=[[1150,300],[760,860],[1620,560]];
+   for(let i=0;i<Math.max(0,3-S.sheep);i++)animals.push({sp:'cordeiro',x:spots[i][0],y:spots[i][1],state:'wild',dir:1,phase:i*2,t:i,hx:spots[i][0],hy:spots[i][1],wildT:9999,scale:1});}
+ /* estrelas da noite */
+ desertStars=[];let sd=12345;const sr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+ for(let i=0;i<16;i++)desertStars.push({id:i,x:180+sr()*(WORLD.w-360),y:150+sr()*520,r:13+sr()*10,p:sr()*6.28});
+ if(announce)storyPanel('🏜️ Capítulo — Abraão e a Promessa',
+   'Abraão: “Peregrino, Deus me chamou para uma terra que ainda não conheço. Ajuda-me a preparar a <b>caravana</b>: provisões, água do <b>oásis</b>, camelos, o rebanho e um <b>altar</b>. No fim, olharemos as <b>estrelas</b>.” Cuidado com o calor do deserto e com as sombras do cânion.',
+   '“Sai da tua terra... para a terra que eu te mostrarei.” — Gênesis 12:1','Ajudar Abraão');
+ save();refreshHUD();
+}
+function toAbraao(){
+ meta.unlockedAbraao=true;saveMeta();
+ S.chapter=3;S.done=false;S.aq=0;S.route=null;S.sheep=0;S.starsCount=0;S.starsGot=[];S.altarStage=0;S.paid={};S.bonus=null;
+ S.hearts=5;S.energy=100;P.x=380;P.y=820;setupAbraao(true);save();refreshHUD();
+}
+function completeAbraaoQuest(){
+ const q=ABRAAO_QUESTS[S.aq];SFX.build();setTimeout(()=>SFX.quest(),120);
+ S.paid={};S.pts+=70;gainXP(16);addDiscovery('🏜️ Abraão: '+q.t);
+ toast('✅ Quest completa: '+q.t+' +70 ⭐');
+ S.aq++;
+ if(S.aq===3){setupAbraao(false);toast('🐑 Ovelhas perdidas pelo deserto! Toque nelas e leve para Abraão.');}
+ if(S.aq===5){S.weather='noite';setupAbraao(false);S.weather='noite';toast('🌙 A noite caiu sobre o deserto. Toque nas estrelas para contar!');}
+ save();refreshHUD();
+ if(S.aq>=ABRAAO_QUESTS.length)winAbraao();
+}
+function tryDeliverAbraao(where){
+ if(!S||S.chapter!==3||S.doneAbraao)return;
+ const q=ABRAAO_QUESTS[S.aq];if(!q)return;
+ if(S.aq===2){if(where==='sign'||where==='abraao')chooseRoutePanel();return;}
+ if(S.aq===3){
+   const fol=animals.filter(a=>a.sp==='cordeiro'&&a.state==='follow');
+   if(fol.length){fol.forEach(a=>a.state='delivered');S.sheep+=fol.length;S.pts+=25*fol.length;SFX.animal();
+     toast('🐑 Ovelhas de volta ao rebanho: '+S.sheep+'/3');save();refreshHUD();
+     if(S.sheep>=3)completeAbraaoQuest();}
+   else toast('💬 Abraão: “Faltam '+(3-S.sheep)+' ovelhas. Toque nelas para te seguirem.”');
+   return;}
+ if(S.aq===5){toast('🌙 Toque nas estrelas brilhantes no céu para contar: '+S.starsCount+'/10');return;}
+ if(q.where!==where){toast('🧭 Entregue em: '+(q.where==='caravan'?'🐫 caravana':q.where==='altar3'?'🪨 altar da colina':'💬 Abraão'));return;}
+ const before=JSON.stringify(S.paid);pay(q.cost);
+ if(Object.keys(q.cost).every(k=>(S.paid[k]||0)>=q.cost[k])){
+   if(S.aq===4)S.altarStage=2;else if(S.aq===1)S.altarStage=Math.max(S.altarStage||0,0);
+   burst(where==='altar3'?ALTAR3.x:where==='caravan'?CARAVAN.x:ABRAAO_POS.x,(where==='altar3'?ALTAR3.y:where==='caravan'?CARAVAN.y:ABRAAO_POS.y)-70,'#ffd95e',20);
+   completeAbraaoQuest();return;}
+ if(JSON.stringify(S.paid)!==before){toast('📦 Entrega parcial: '+costText(q.cost));SFX.build();save();refreshHUD();}
+ else toast('📦 Ainda falta: '+costText(q.cost));
+}
+function chooseRoutePanel(){
+ showPanel('<h2>🧭 Escolher a rota</h2><p>A caravana está pronta. Qual caminho, peregrino?</p>'+
+ '<button id="route-short" class="danger">🌑 Rota curta pelo cânion — sombras, mas +80 ⭐ e rápido</button>'+
+ '<button id="route-long" class="success">🌴 Rota longa pelo oásis — segura, +4 🍎 e +4 🏺</button>');
+ $('route-short').onclick=()=>{hidePanel();chooseRoute('curta');};
+ $('route-long').onclick=()=>{hidePanel();chooseRoute('longa');};
+}
+function chooseRoute(r){
+ S.route=r;
+ if(r==='curta'){S.pts+=80;gainXP(20);
+   toast('🌑 Rota curta! Sombras no cânion — desvie ou bata com o machado. +80 ⭐');SFX.bad();}
+ else{S.inv.fruit+=4;S.inv.water+=4;S.energy=100;gainXP(12);
+   toast('🌴 Rota longa e segura: +4 🍎 +4 🏺 e energia cheia.');SFX.good();}
+ save();completeAbraaoQuest();
+ if(r==='curta')monsters.push({x:P.x-420,y:P.y-120,hp:2,phase:0,cool:0},{x:P.x+420,y:P.y+80,hp:2,phase:3,cool:0});
+}
+function collectStar(st){
+ if(S.aq!==5||S.starsGot.includes(st.id))return;
+ S.starsGot.push(st.id);S.starsCount=S.starsGot.length;S.pts+=15;gainXP(6);
+ floater(st.x,st.y-30,'⭐ '+S.starsCount+'/10','#ffe9b0');burst(st.x,st.y,'#ffd95e',12);SFX.animal();
+ if(S.starsCount===5)toast('⭐ Cinco estrelas... a promessa é maior que a contagem!');
+ save();refreshHUD();
+ if(S.starsCount>=10)completeAbraaoQuest();
+}
+function winAbraao(){
+ S.doneAbraao=true;SFX.win();
+ meta.stars=meta.stars||{};meta.stars[3]=3;meta.unlockedAbraao=true;saveMeta();
+ S.pts+=300;gainXP(100);save();refreshHUD();
+ showPanel('<h2>⭐ A promessa foi contada!</h2><p>Caravana pronta, rebanho reunido, altar levantado e o céu cheio de estrelas. Abraão: “Obrigado, peregrino. Eu creio.”</p>'+
+ '<p style="text-align:center;font-size:26px">★★★ · +300 ⭐</p>'+
+ '<div class="verse">“Olha para o céu e conta as estrelas... Assim será a tua descendência.” — Gênesis 15:5</div>'+
+ '<button id="again3">Jogar o deserto de novo</button><button id="tomenu" class="sec">Menu</button>');
+ $('again3').onclick=()=>{S.aq=0;S.doneAbraao=false;S.route=null;S.sheep=0;S.starsCount=0;S.starsGot=[];S.altarStage=0;P.x=380;P.y=820;setupAbraao(true);};
+ $('tomenu').onclick=openMenu;
+}
 function lose(){
  if(flooding)return;S.timerOn=false;flooding=true;flood=0;SFX.bad();hidePanel();
  toast('🌧️ O tempo acabou! A água está subindo e inundando tudo…');
@@ -710,12 +849,13 @@ function lose(){
 }
 function win(){
  S.done=true;S.timerOn=false;SFX.win();
- const stars=S.timer>150?3:S.timer>60?2:1;meta.stars=meta.stars||{};meta.stars[2]=Math.max(meta.stars[2]||0,stars);saveMeta();
+ const stars=S.timer>150?3:S.timer>60?2:1;meta.stars=meta.stars||{};meta.stars[2]=Math.max(meta.stars[2]||0,stars);meta.unlockedAbraao=true;saveMeta();
  S.pts+=300;gainXP(100);save();
  showPanel('<h2>🌈 A arca partiu!</h2><p>Arca pronta, todos os pares a bordo e o arco-íris no céu. Noé: “Obrigado, peregrino!”</p>'+
  '<p style="text-align:center;font-size:26px">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+' · +300 ⭐</p>'+
  '<div class="verse">“Porei o meu arco nas nuvens.” — Gênesis 9:13</div>'+
- '<button id="again">Jogar de novo</button><button id="tomenu" class="sec">Menu</button>');
+ '<button id="toabraao" class="success">🏜️ Novo mapa: Abraão e a Promessa</button><button id="again">Jogar de novo</button><button id="tomenu" class="sec">Menu</button>');
+ $('toabraao').onclick=toAbraao;
  $('again').onclick=()=>startGame(newState(S.name));
  $('tomenu').onclick=openMenu;refreshHUD();
 }
@@ -801,7 +941,7 @@ function targetLabel(t){
  if(t.type==='tree')return'🌳 árvore';if(t.type==='rock')return'🪨 pedra';if(t.type==='bush')return'🪢 arbusto';
  if(t.type==='animal'){const i=SPECIES.find(x=>x[0]===t.ref.sp);return i[1]+' '+i[2].toLowerCase();}
  if(t.type==='npc')return'💬 '+t.ref.name;if(t.type==='ark')return'🚢 arca';if(t.type==='tent')return'⛺ barraca';
- if(t.type==='scroll')return'📖 pergaminho';if(t.type==='monster')return'🌑 sombra';return'🎯 destino';}
+ if(t.type==='scroll')return'📖 pergaminho';if(t.type==='monster')return'🌑 sombra';if(t.type==='oasis')return'🌴 oásis';if(t.type==='caravan')return'🐫 caravana';if(t.type==='altar3')return'🪨 altar';if(t.type==='sign')return'🧭 placa das rotas';if(t.type==='star')return'⭐ estrela';return'🎯 destino';}
 function pickTarget(wx,wy){
  const cands=[];
  const add=(type,ref,x,y,rad,pri)=>{const d=Math.hypot(wx-x,wy-y);if(d<=rad)cands.push({type,ref,x,y,score:d/rad-pri});};
@@ -812,7 +952,10 @@ function pickTarget(wx,wy){
  BUSHES.forEach(b=>{if(b.respawn<=0&&b.grow>=.6)add('bush',b,b.x,b.y-18,64,.1);});
  monsters.forEach(m=>add('monster',m,m.x,m.y-24,66,.3));
  if(scroll)add('scroll',scroll,scroll.x,scroll.y-8,66,.3);
- add('ark',ARK,ARK.x,ARK.y+10,118,-.25);add('tent',TENT,TENT.x,TENT.y-18,88,-.15);
+ if(S&&S.chapter===3){add('oasis',OASIS,OASIS.x,OASIS.y-10,150,.2);add('caravan',CARAVAN,CARAVAN.x,CARAVAN.y-20,130,.15);
+   add('altar3',ALTAR3,ALTAR3.x,ALTAR3.y-24,110,.15);add('sign',SIGNPOST,SIGNPOST.x,SIGNPOST.y-40,86,.25);
+   if(S.aq===5)desertStars.forEach(st=>{if(!S.starsGot.includes(st.id))add('star',st,st.x,st.y,64,.4);});}
+ if(!S||S.chapter!==3)add('ark',ARK,ARK.x,ARK.y+10,118,-.25);add('tent',TENT,TENT.x,TENT.y-18,88,-.15);
  if(!cands.length)return null;
  cands.sort((a,b)=>a.score-b.score);const c=cands[0];
  return{type:c.type,ref:c.ref,x:c.ref.x!==undefined?c.ref.x:c.x,y:c.ref.y!==undefined?c.ref.y:c.y};}
@@ -827,14 +970,18 @@ function nameAnimal(a){
  if(S.named.length>=3&&S.phase===0){S.phase=1;toast('🪢 Animais nomeados! Toque nas árvores frutíferas.');}
  save();refreshHUD();}
 function collectAnimal(a){
- if(a.state!=='wild')return;a.state='follow';const info=SPECIES.find(s=>s[0]===a.sp);
+ if(a.state!=='wild')return;a.state='follow';
+ if(S.chapter===3){toast('🐑 Ovelha encontrada! Leve-a de volta para Abraão.');SFX.animal();S.pts+=20;save();refreshHUD();return;}
+ const info=SPECIES.find(s=>s[0]===a.sp);
  toast(info[1]+' '+info[2]+' coletado! Toque na arca para levar o par.');SFX.animal();S.pts+=20;save();gainXP(10);;refreshHUD();}
 function npcAction(n){
  P.dir=Math.abs(n.x-P.x)>Math.abs(n.y-P.y)?(n.x>P.x?'right':'left'):(n.y>P.y?'down':'up');
  if(n.id==='eva'&&S.chapter===1&&S.phase===2){S.phase=3;
    storyPanel('🪢 O jardim está cuidado','Eva: “Obrigada, peregrino! Ouvi dizer que Noé precisa de ajuda com uma grande arca…”',
    '“E pôs o homem no jardim do Éden para o cultivar e o guardar.” — Gênesis 2:15','Ir ajudar Noé',toNoah);return;}
- if(n.id==='eva')toast('💬 Eva: “Toque nos animais e nas árvores, peregrino.”');
+ if(n.id==='abraao'){const q0=S.aq;tryDeliverAbraao('abraao');
+   if(S.aq===q0&&S.aq!==3){const q=ABRAAO_QUESTS[S.aq];toast('💬 Abraão: “'+(q?q.d:'A promessa está de pé, peregrino.')+'”');}}
+ else if(n.id==='eva')toast('💬 Eva: “Toque nos animais e nas árvores, peregrino.”');
  else{const q0=S.quest;boardFollowers();tryDeliver();
    if(S.quest===q0){const q=QUESTS[S.quest];toast('💬 Noé: “'+(q?q.d+' Traz para mim: '+costText(q.cost):'A arca está pronta!')+'”');}}
  SFX.good();}
@@ -860,6 +1007,11 @@ function performTarget(dt){
  if(t.type==='ark'){tx=npcs[1].x;ty=npcs[1].y;range=86;}
  if(t.type==='tent'){tx=TENT.x;ty=TENT.y+42;range=82;}
  if(t.type==='scroll'&&scroll){tx=scroll.x;ty=scroll.y;range=66;}
+ if(t.type==='oasis'){tx=OASIS.x;ty=OASIS.y+70;range=95;}
+ if(t.type==='caravan'){tx=CARAVAN.x;ty=CARAVAN.y+60;range=95;}
+ if(t.type==='altar3'){tx=ALTAR3.x;ty=ALTAR3.y+70;range=90;}
+ if(t.type==='sign'){tx=SIGNPOST.x;ty=SIGNPOST.y+30;range=80;}
+ if(t.type==='star'){tx=t.ref.x;ty=t.ref.y+120;range=210;}
  const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
  if(d>range)return[d>0?dx/d:0,d>0?dy/d:0];
  /* chegou: faz a ação (nada é automático ao encostar) */
@@ -881,12 +1033,18 @@ function performTarget(dt){
    else if(S.chapter===2&&S.quest===0&&!canPay(QUESTS[0].cost))toast('⛺ Faltam materiais: '+costText(QUESTS[0].cost));
    return[0,0];}
  if(t.type==='scroll'){clearTarget();if(scroll){scroll=null;askQuestion();}return[0,0];}
+ if(t.type==='oasis'){clearTarget();S.inv.water=Math.min(12,(S.inv.water||0)+3);S.energy=100;S.hearts=5;
+   toast('🌴 Oásis! +3 🏺 água, energia e vida cheias.');SFX.good();burst(OASIS.x,OASIS.y-30,'#7dd3fc',16);save();refreshHUD();return[0,0];}
+ if(t.type==='caravan'){clearTarget();tryDeliverAbraao('caravan');return[0,0];}
+ if(t.type==='altar3'){clearTarget();tryDeliverAbraao('altar3');return[0,0];}
+ if(t.type==='sign'){clearTarget();tryDeliverAbraao('sign');return[0,0];}
+ if(t.type==='star'){clearTarget();collectStar(t.ref);return[0,0];}
  if(t.type==='monster'){const m=t.ref;
    if(m.hp<=0){clearTarget();return[0,0];}
    if(!S.axe){toast('🌑 Precisa do machado para enfrentar a sombra!');clearTarget();return[0,0];}
    if(collectCd<=0){m.hp--;P.swing=1;P.swingKind='monster';collectCd=.34;SFX.hit();burst(m.x,m.y-24,'#9b7ede',8);
      P.dir=m.x>P.x?'right':'left';
-     if(m.hp<=0){S.timer+=8;S.pts+=20;bonusProgress('shadow',1);gainXP(10);toast('🌑 Sombra vencida! +8s');burst(m.x,m.y-24,'#c4b5fd',18);clearTarget();refreshHUD();}}
+     if(m.hp<=0){if(S.chapter===2)S.timer+=8;S.pts+=20;bonusProgress('shadow',1);gainXP(10);toast(S.chapter===2?'🌑 Sombra vencida! +8s':'🌑 Sombra do cânion vencida!');burst(m.x,m.y-24,'#c4b5fd',18);clearTarget();refreshHUD();}}
    return[0,0];}
  clearTarget();return[0,0];}
 
@@ -920,6 +1078,12 @@ function update(dt){
  if(!S||panelOpen&&!questionOpen){/* menu pausa o mundo; pergunta NÃO pausa o cronômetro */
    if(questionOpen&&S&&S.chapter===2&&S.timerOn){S.timer-=dt;refreshHUD();if(S.timer<=0){hidePanel();lose();}}
    return;}
+ if(S.chapter===3&&!S.doneAbraao){
+   qT-=dt;if(qT<=0&&!scroll){qT=meta.mode==='sabedoria'?40:80;scroll={x:clamp(P.x+(Math.random()-.5)*520,150,WORLD.w-150),y:clamp(P.y+(Math.random()-.5)*380,180,WORLD.h-180)};toast('📖 Um pergaminho no deserto! Toque para responder.');}
+   weatherT-=dt;if(weatherT<=0&&S.aq<5){weatherT=45+Math.random()*20;
+     const ev=[['☀️ Sol forte do deserto: energia gasta mais','sol'],['💨 Tempestade de areia: vento empurra','vento'],['🌤️ Brisa do oásis: energia recuperada','calmo']][Math.floor(Math.random()*3)];
+     S.weather=ev[1];if(ev[1]==='calmo')S.energy=Math.min(100,S.energy+25);toast(ev[0]);refreshHUD();}
+ }
  /* cronômetro */
  if(S.chapter===2&&S.timerOn&&!S.done){S.timer-=dt;if(S.timer<=0){S.timer=0;refreshHUD();lose();return;}
    qT-=dt;if(qT<=0&&!scroll){qT=meta.mode==='sabedoria'?38:75;scroll={x:clamp(P.x+(Math.random()-.5)*520,150,WORLD.w-150),y:clamp(P.y+(Math.random()-.5)*380,180,WORLD.h-180)};toast('📖 Um pergaminho apareceu! Acerte e ganhe +20s');}
@@ -954,7 +1118,7 @@ function update(dt){
    if(!RM&&Math.random()<dt*7)particles.push({x:P.x+(Math.random()-.5)*16,y:P.y+4,vx:-P.vx*.08,vy:-14,t:0,life:.45,color:'rgba(220,200,160,.8)',r:3});}
  if(P.swing>0)P.swing=Math.max(0,P.swing-dt*3.4);
  if(S.energy===undefined)S.energy=100;
- S.energy=clamp(S.energy-((P.moving?dt*1.1:dt*.25)*(meta.mode==='sobrevivencia'?1.6:1)*Math.pow(.8,skillRank('sobrevivente')))+(S.weather==='sol'?-dt*.5:0),0,100);
+ S.energy=clamp(S.energy-((S.chapter===3&&S.aq<5?dt*.55:0)+(P.moving?dt*1.1:dt*.25)*(meta.mode==='sobrevivencia'?1.6:1)*Math.pow(.8,skillRank('sobrevivente')))+(S.weather==='sol'?-dt*.5:0),0,100);
  if(P.hurt>0)P.hurt-=dt;
  /* SEM coleta automática: só age no alvo tocado (performTarget) */
  collectCd-=dt;
@@ -998,14 +1162,14 @@ function update(dt){
    let tx2=null,ty2=null,sp=150;
    if(a.state==='follow'){const idx=animals.filter(x=>x.state==='follow').indexOf(a);
      tx2=P.x-Math.cos(idx)*46;ty2=P.y+34+idx*8;sp=330;}
-   else if(a.state==='eden'||a.state==='named'||a.state==='wild'){tx2=a.hx+Math.sin(a.t*.5+i)*56;ty2=a.hy+Math.cos(a.t*.4+i*2)*34;sp=66;}
-   else if(a.state==='ark'){tx2=null;ty2=null;} /* dentro da arca: some da tela, contador mostra */
+   else if(a.state==='eden'||a.state==='named'||a.state==='wild'||a.state==='caravan'){tx2=a.hx+Math.sin(a.t*.5+i)*56;ty2=a.hy+Math.cos(a.t*.4+i*2)*34;sp=66;}
+   else if(a.state==='ark'||a.state==='delivered'){tx2=null;ty2=null;} /* dentro da arca: some da tela, contador mostra */
    if(tx2!==null){const dx=tx2-a.x,dy=ty2-a.y,d=Math.hypot(dx,dy);
      if(d>6){a.x+=dx/d*Math.min(sp,d*3)*dt;a.y+=dy/d*Math.min(sp,d*3)*dt;a.dir=dx>=0?1:-1;a.phase+=dt*11;}}
  });
  /* monstros: sombras zombadoras — desviar ou bater com o machado */
- if(S.chapter===2&&S.quest>=2&&!S.done){
-   monsterCd-=dt;const want=S.quest>=6?2:1;
+ if((S.chapter===2&&S.quest>=2&&!S.done)||(S.chapter===3&&S.aq>=2&&!S.doneAbraao)){
+   monsterCd-=dt;const want=S.chapter===3?(S.route==='curta'?2:1):S.quest>=6?2:1;
    if(monsters.length<want&&monsterCd<=0){monsterCd=26;monsters.push({x:P.x+(Math.random()<.5?-620:620),y:clamp(P.y+(Math.random()-.5)*420,150,WORLD.h-150),hp:2,phase:Math.random()*6,cool:0});}
    monsters=monsters.filter(m=>m.hp>0);
    monsters.forEach(m=>{m.phase+=dt*6;if(m.cool>0)m.cool-=dt;m.dashT=(m.dashT===undefined?3:m.dashT)-dt;
@@ -1019,8 +1183,10 @@ function update(dt){
      m.x+=dx/d*sp*dt;m.y+=dy/d*sp*dt;
      if(d<44&&m.cool<=0){m.cool=2.4;P.hurt=.5;shake=RM?0:.35;
        P.x-=dx/d*46;P.y-=dy/d*46;
-       if(S.inv.wood>=2&&Math.random()<.6){S.inv.wood-=2;toast('🌑 A sombra roubou 2 madeiras!');}
-       else{S.timer-=3;toast('🌑 A sombra zombou e roubou −3s!');}
+       if(S.chapter===3&&(S.inv.water||0)>=1&&Math.random()<.6){S.inv.water--;S.energy=Math.max(0,S.energy-12);toast('🌑 A sombra derrubou 1 odre de água!');}
+       else if(S.inv.wood>=2&&Math.random()<.6){S.inv.wood-=2;toast('🌑 A sombra roubou 2 madeiras!');}
+       else if(S.chapter===2){S.timer-=3;toast('🌑 A sombra zombou e roubou −3s!');}
+       else{S.energy=Math.max(0,S.energy-14);toast('🌑 A sombra drenou sua energia!');}
        SFX.bad();refreshHUD();}
    });
  }
@@ -1045,14 +1211,95 @@ function update(dt){
 /* ---------- desenho ---------- */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.29);ctx.fill();}
+function drawDesertBase(){
+ const night=S.aq>=5;
+ /* areia do deserto com dunas */
+ const sand=ctx.createLinearGradient(0,60,0,WORLD.h);
+ if(night){sand.addColorStop(0,'#3a3a5e');sand.addColorStop(1,'#6b5a44');}
+ else{sand.addColorStop(0,'#f6dfa8');sand.addColorStop(.6,'#eccd8d');sand.addColorStop(1,'#dfae62');}
+ ctx.fillStyle=sand;ctx.fillRect(40,60,WORLD.w-80,WORLD.h-120);
+ for(let i=0;i<14;i++){const dx=140+(i*263)%1700,dy=170+(i*149)%760;
+   ellipse(dx,dy,190,42,night?'rgba(20,24,50,.28)':'rgba(196,138,62,.30)');
+   ellipse(dx-30,dy-14,150,30,night?'rgba(90,80,90,.25)':'rgba(250,230,180,.5)');}
+ /* pedras e arbustos secos decorativos */
+ DECOR.forEach(d=>{if(d.t<.4){ctx.strokeStyle=night?'rgba(60,55,70,.8)':'rgba(150,105,55,.75)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-6,d.y-11);ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+2,d.y-13);ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+8,d.y-9);ctx.stroke();}
+  else if(d.t<.7)ellipse(d.x,d.y,9,5,night?'rgba(40,40,60,.5)':'rgba(160,120,80,.45)');});
+ /* rotas: curta pelo cânion (norte) e longa pelo oásis (sul) */
+ ctx.strokeStyle='rgba(120,80,40,.55)';ctx.lineWidth=26;ctx.lineCap='round';ctx.setLineDash([4,26]);
+ ctx.beginPath();ctx.moveTo(CARAVAN.x,CARAVAN.y);ctx.quadraticCurveTo(980,300,ALTAR3.x,ALTAR3.y+70);ctx.stroke();
+ ctx.strokeStyle='rgba(66,122,85,.55)';
+ ctx.beginPath();ctx.moveTo(CARAVAN.x,CARAVAN.y);ctx.quadraticCurveTo(1100,900,OASIS.x,OASIS.y);ctx.quadraticCurveTo(1650,560,ALTAR3.x,ALTAR3.y+70);ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.fillStyle=night?'#E9D9B5':'#6b4218';ctx.font='900 15px system-ui';ctx.textAlign='center';
+ ctx.fillText('🌑 cânion (rota curta)',1050,300);ctx.fillText('🌴 rota longa pelo oásis',1120,905);
+ /* acampamento de Abraão: tendas */
+ [[TENT.x,TENT.y,1],[TENT.x+190,TENT.y+30,.75],[CARAVAN.x-210,CARAVAN.y+70,.8]].forEach(tn=>{
+   ellipse(tn[0],tn[1]+34*tn[2],96*tn[2],20*tn[2],'rgba(0,0,0,.20)');
+   ctx.fillStyle='#b3542e';ctx.beginPath();ctx.moveTo(tn[0]-88*tn[2],tn[1]+34*tn[2]);ctx.lineTo(tn[0],tn[1]-86*tn[2]);ctx.lineTo(tn[0]+88*tn[2],tn[1]+34*tn[2]);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#d97742';ctx.beginPath();ctx.moveTo(tn[0],tn[1]-86*tn[2]);ctx.lineTo(tn[0]+88*tn[2],tn[1]+34*tn[2]);ctx.lineTo(tn[0]+16*tn[2],tn[1]+34*tn[2]);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#4a2410';ctx.beginPath();ctx.moveTo(tn[0]-24*tn[2],tn[1]+34*tn[2]);ctx.lineTo(tn[0],tn[1]-28*tn[2]);ctx.lineTo(tn[0]+24*tn[2],tn[1]+34*tn[2]);ctx.closePath();ctx.fill();});
+ ctx.fillStyle=night?'#E9D9B5':'#5b4632';ctx.font='900 16px system-ui';
+ ctx.fillText('⛺ acampamento de Abraão',TENT.x+40,TENT.y+72);
+ /* fogueira */
+ const fl=1+Math.sin(time*9)*.18;
+ ellipse(TENT.x+112,TENT.y+30,26,9,'rgba(0,0,0,.18)');
+ ctx.strokeStyle='#6b4218';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(TENT.x+94,TENT.y+34);ctx.lineTo(TENT.x+130,TENT.y+24);ctx.moveTo(TENT.x+130,TENT.y+34);ctx.lineTo(TENT.x+94,TENT.y+24);ctx.stroke();
+ ellipse(TENT.x+112,TENT.y+8,11*fl,19*fl,'#ff9f1a');ellipse(TENT.x+112,TENT.y+13,6*fl,11*fl,'#ffd95e');
+ /* caravana: cargas e odres */
+ ellipse(CARAVAN.x,CARAVAN.y+78,190,30,'rgba(0,0,0,.18)');
+ [[-150,30],[150,42],[0,66]].forEach(o=>{ctx.fillStyle='#a06a2c';rr(CARAVAN.x+o[0]-30,CARAVAN.y+o[1]-24,60,40,8);ctx.fill();
+   ctx.strokeStyle='#6b4218';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(CARAVAN.x+o[0]-30,CARAVAN.y+o[1]-4);ctx.lineTo(CARAVAN.x+o[0]+30,CARAVAN.y+o[1]-4);ctx.stroke();
+   ellipse(CARAVAN.x+o[0]+42,CARAVAN.y+o[1]+4,13,17,'#795334');});
+ ctx.fillStyle=night?'#E9D9B5':'#5b4632';ctx.font='900 16px system-ui';
+ ctx.fillText('🐫 caravana',CARAVAN.x,CARAVAN.y+118);
+ /* oásis */
+ ellipse(OASIS.x,OASIS.y+18,215,82,'rgba(66,122,85,.55)');
+ const pond=ctx.createRadialGradient(OASIS.x,OASIS.y,20,OASIS.x,OASIS.y,190);
+ pond.addColorStop(0,'#7dd3fc');pond.addColorStop(1,'#1d7fb8');
+ ellipse(OASIS.x,OASIS.y,185,68,pond);
+ ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
+ for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(OASIS.x,OASIS.y,60+i*34+Math.sin(time*2+i)*5,20+i*11,0,.3,2.6);ctx.stroke();}
+ ctx.fillStyle='#fff';ctx.font='900 17px system-ui';ctx.fillText('🌴 Oásis — toque para encher os odres',OASIS.x,OASIS.y+104);
+ /* placa das rotas */
+ ellipse(SIGNPOST.x,SIGNPOST.y+34,40,11,'rgba(0,0,0,.2)');
+ ctx.fillStyle='#6b4218';rr(SIGNPOST.x-6,SIGNPOST.y-58,12,92,4);ctx.fill();
+ ctx.fillStyle='#a06a2c';rr(SIGNPOST.x-92,SIGNPOST.y-92,184,34,8);ctx.fill();
+ ctx.fillStyle='#fff3d6';ctx.font='900 15px system-ui';ctx.fillText('🧭 curta ← cânion · oásis → longa',SIGNPOST.x,SIGNPOST.y-70);
+ /* altar da colina */
+ ellipse(ALTAR3.x,ALTAR3.y+86,205,36,'rgba(0,0,0,.20)');
+ ellipse(ALTAR3.x,ALTAR3.y+60,180,52,night?'rgba(70,64,90,.6)':'rgba(196,138,62,.5)');
+ const st=S.altarStage||0;
+ ctx.fillStyle='#8d9aa5';rr(ALTAR3.x-92,ALTAR3.y+18,184,42,9);ctx.fill();
+ ctx.fillStyle='#aebac2';rr(ALTAR3.x-72,ALTAR3.y-16,144,38,8);ctx.fill();
+ if(st>=2||S.aq>=5){ctx.fillStyle='#c3ced6';rr(ALTAR3.x-50,ALTAR3.y-48,100,36,8);ctx.fill();
+   ctx.strokeStyle='#6b4218';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(ALTAR3.x-34,ALTAR3.y-52);ctx.lineTo(ALTAR3.x+34,ALTAR3.y-64);ctx.moveTo(ALTAR3.x+34,ALTAR3.y-52);ctx.lineTo(ALTAR3.x-34,ALTAR3.y-64);ctx.stroke();
+   ellipse(ALTAR3.x,ALTAR3.y-82,13*fl,21*fl,'#ff9f1a');ellipse(ALTAR3.x,ALTAR3.y-76,7*fl,12*fl,'#ffd95e');}
+ ctx.fillStyle=night?'#E9D9B5':'#5b4632';ctx.font='900 16px system-ui';
+ ctx.fillText('🪨 altar da promessa',ALTAR3.x,ALTAR3.y+112);
+ /* estrelas da noite (clicáveis na quest 6) */
+ if(night){desertStars.forEach(st2=>{const got=S.starsGot.includes(st2.id);
+   const tw=.75+.25*Math.sin(time*3+st2.p);
+   ctx.save();ctx.translate(st2.x,st2.y);ctx.globalAlpha=got?.28:tw;
+   ctx.fillStyle=got?'#9fd3ef':'#ffd95e';
+   ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?st2.r*.45:st2.r;
+     i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+   ctx.closePath();ctx.fill();
+   if(!got&&S.aq===5){ctx.strokeStyle='rgba(255,217,94,.8)';ctx.lineWidth=2.5;
+     ctx.beginPath();ctx.arc(0,0,st2.r+9+Math.sin(time*4+st2.p)*3,0,6.29);ctx.stroke();}
+   ctx.restore();});
+   ctx.fillStyle='#E9D9B5';ctx.font='900 16px system-ui';
+   ctx.fillText('🌙 conte as estrelas: '+S.starsCount+'/10',WORLD.w/2,120);}
+}
 function drawWorld(){
  /* mar */
- const sea=ctx.createLinearGradient(0,0,0,H);sea.addColorStop(0,'#1fb6e8');sea.addColorStop(1,'#0a6ea8');
+ const desert=S&&S.chapter===3;const sea=ctx.createLinearGradient(0,0,0,H);if(desert){sea.addColorStop(0,S.aq>=5?'#0C1827':'#f2cd63');sea.addColorStop(1,S.aq>=5?'#14283B':'#d99a45');}else{sea.addColorStop(0,'#1fb6e8');sea.addColorStop(1,'#0a6ea8');}
  ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
- for(let i=0;i<26;i++){const x=((i*173+time*22)%(W+120))-60,y=(i*97)%H;
+ ctx.strokeStyle=desert?'rgba(255,255,255,.18)':'rgba(255,255,255,.35)';ctx.lineWidth=2;
+ for(let i=0;i<(desert?0:26);i++){const x=((i*173+time*22)%(W+120))-60,y=(i*97)%H;
    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+18,y-5,x+38,y);ctx.stroke();}
  ctx.save();const SC=viewScale();ctx.scale(SC,SC);ctx.translate(-cam.x+(shake>0?(Math.random()-.5)*10:0),-cam.y+(shake>0?(Math.random()-.5)*8:0));
+ if(S&&S.chapter===3){drawDesertBase();}else{
  /* ilha larga deitada */
  ellipse(WORLD.w/2,WORLD.h/2+26,WORLD.w/2-30,WORLD.h/2-36,'rgba(0,60,90,.35)');
  const sand=ctx.createRadialGradient(WORLD.w/2,WORLD.h/2,180,WORLD.w/2,WORLD.h/2,WORLD.w/2);
@@ -1097,7 +1344,7 @@ function drawWorld(){
  ellipse(TENT.x+112,TENT.y+30,26,9,'rgba(0,0,0,.18)');
  ctx.strokeStyle='#6b4218';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(TENT.x+94,TENT.y+34);ctx.lineTo(TENT.x+130,TENT.y+24);ctx.moveTo(TENT.x+130,TENT.y+34);ctx.lineTo(TENT.x+94,TENT.y+24);ctx.stroke();
  ellipse(TENT.x+112,TENT.y+8,11*fl,19*fl,'#ff9f1a');ellipse(TENT.x+112,TENT.y+13,6*fl,11*fl,'#ffd95e');
- drawArk();
+ drawArk();}
  /* objetos ordenados por Y (profundidade) */
  const drawables=[];
  TREES.forEach(t=>drawables.push({y:t.y,f:()=>drawTree(t)}));
@@ -1183,6 +1430,19 @@ function drawWorld(){
 }
 function objectiveTarget(){
  if(!S||S.done)return null;
+ if(S.chapter===3){
+   if(S.doneAbraao||S.aq>=ABRAAO_QUESTS.length)return null;
+   if(S.aq===2)return SIGNPOST;
+   if(S.aq===3){const w=animals.find(a=>a.sp==='cordeiro'&&a.state==='wild');if(w)return w;return npcs.find(n=>n.id==='abraao');}
+   if(S.aq===5){const st=desertStars.find(x=>!S.starsGot.includes(x.id));return st||null;}
+   const q=ABRAAO_QUESTS[S.aq];
+   const need=Object.keys(q.cost).find(k=>S.inv[k]<q.cost[k]);
+   if(need==='water')return OASIS;
+   if(need==='fruit'||need==='wood'){const t=TREES.find(t=>t.respawn<=0&&(need==='wood'||t.kind==='frutifera'));if(t)return t;}
+   if(need==='stone'){const r=ROCKS.find(r=>r.respawn<=0);if(r)return r;}
+   if(need==='fiber'){const b=BUSHES.find(b=>b.respawn<=0);if(b)return b;}
+   return q.where==='caravan'?CARAVAN:q.where==='altar3'?ALTAR3:npcs.find(n=>n.id==='abraao');
+ }
  if(S.chapter===1){
    if(S.phase===0){const a=animals.find(a=>a.state==='eden');return a||null;}
    if(S.phase===1){const t=TREES.find(t=>t.kind==='frutifera'&&t.respawn<=0);return t||null;}
@@ -1251,7 +1511,10 @@ function drawTree(t){
  ctx.beginPath();ctx.moveTo(t.x-3,t.y+6);ctx.quadraticCurveTo(t.x-5+sh*.4,t.y-34*s,t.x-2+sh,t.y-66*s);ctx.stroke();
  ctx.beginPath();ctx.moveTo(t.x+5,t.y+6);ctx.quadraticCurveTo(t.x+6+sh*.4,t.y-30*s,t.x+4+sh,t.y-62*s);ctx.stroke();
  const cx=t.x+sh+sway,cy=t.y-104*s;
- const pal={cedro:['#1e6b34','#2e8b47','#46b35e'],figueira:['#2e7d32','#43a047','#66bb6a'],
+ const pal=(S&&S.chapter===3)?{cedro:['#5b7d3a','#7a9a4d','#9db86a'],figueira:['#6b7d3a','#8a9a4d','#aab86a'],
+   oliveira:['#5b7d3a','#7a9a4d','#9db86a'],palmeira:['#1e8a4c','#27ae60','#52c878'],
+   frutifera:['#1e8a4c','#27ae60','#52c878']}[t.kind]
+  :{cedro:['#1e6b34','#2e8b47','#46b35e'],figueira:['#2e7d32','#43a047','#66bb6a'],
    oliveira:['#5b7d3a','#7a9a4d','#9db86a'],palmeira:['#1e8a4c','#27ae60','#52c878'],
    frutifera:['#2e7d32','#43a047','#7ac74f']}[t.kind];
  if(t.kind==='palmeira'){
@@ -1309,9 +1572,9 @@ function drawPerson(x,y,dir,phase,moving,id){
  ctx.save();ctx.translate(x,y-bob);
  if(isHero&&P.hurt>0)ctx.globalAlpha=.55+.45*Math.sin(time*30);
  const skin='#f2c184',skinD='#d99e63';
- const tunic=id==='eva'?'#177e7a':id==='noe'?'#274b8f':'#f3e2b8';
- const tunicD=id==='eva'?'#0f5f5c':id==='noe'?'#1a3568':'#d9b978';
- const pants=id==='eva'?'#0f5f5c':id==='noe'?'#3a2c5a':'#8a5a34';
+ const tunic=id==='eva'?'#177e7a':id==='noe'?'#274b8f':id==='abraao'?'#A65F43':'#f3e2b8';
+ const tunicD=id==='eva'?'#0f5f5c':id==='noe'?'#1a3568':id==='abraao'?'#7c4230':'#d9b978';
+ const pants=id==='eva'?'#0f5f5c':id==='noe'?'#3a2c5a':id==='abraao'?'#5b4632':'#8a5a34';
  const side=dir==='left'||dir==='right', flip=dir==='left'?-1:1;
  /* pernas: passos opostos bem visíveis */
  ctx.lineCap='round';
@@ -1351,7 +1614,7 @@ function drawPerson(x,y,dir,phase,moving,id){
    ctx.strokeStyle=skin;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(sideSign*15,-54);
    ctx.quadraticCurveTo(sideSign*25,-40,hx,hy);ctx.stroke();
    ellipse(hx,hy,5.5,5.5,skin);
-   if(id==='noe'&&front){ctx.strokeStyle='#6b4218';ctx.lineWidth=5;
+   if((id==='noe'||id==='abraao')&&front){ctx.strokeStyle='#6b4218';ctx.lineWidth=5;
      ctx.beginPath();ctx.moveTo(hx,hy-44);ctx.lineTo(hx+3,2);ctx.stroke();}
    if(id==='eva'&&front){ctx.fillStyle='#a06a2c';rr(hx-11,hy-2,23,17,5);ctx.fill();
      ellipse(hx-4,hy-3,5,5,'#e53935');ellipse(hx+5,hy-4,5,5,'#fb8c00');}
@@ -1361,19 +1624,21 @@ function drawPerson(x,y,dir,phase,moving,id){
  const hy=-82;
  if(id==='eva'){ctx.fillStyle='#5b3418';ellipse(0,hy+16,24,34,'#5b3418');}
  if(id==='noe'){ctx.fillStyle='#e8e8e8';ellipse(0,hy+22,20,30,'#e8e8e8');}
+ if(id==='abraao'){ctx.fillStyle='#cfc4b8';ellipse(0,hy+20,19,28,'#cfc4b8');}
  ellipse(0,hy,24,23,skin);
  ellipse(-13,hy+7,6,4,'rgba(244,140,120,.55)');ellipse(13,hy+7,6,4,'rgba(244,140,120,.55)');
  if(dir==='down'){
    ellipse(-8,hy-1,3.2,4.4,'#26221f');ellipse(8,hy-1,3.2,4.4,'#26221f');
    ctx.strokeStyle='#8a4b2a';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,hy+6,7,.25,Math.PI-.25);ctx.stroke();
  }else if(dir==='up'){
-   ctx.fillStyle=id==='noe'?'#e8e8e8':'#5b3418';ellipse(0,hy-2,23,20,ctx.fillStyle);
+   ctx.fillStyle=id==='noe'?'#e8e8e8':id==='abraao'?'#cfc4b8':'#5b3418';ellipse(0,hy-2,23,20,ctx.fillStyle);
  }else{
    ellipse(flip*10,hy-1,3.2,4.4,'#26221f');
    ctx.strokeStyle='#8a4b2a';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(flip*13,hy+6,5,.2,Math.PI-.6);ctx.stroke();
    ellipse(flip*22,hy+4,5,4,skinD); /* nariz de perfil */
  }
  if(id==='noe'&&dir!=='up'){ctx.fillStyle='#f4f4f4';ellipse(0,hy+17,15,17,'#f4f4f4');}
+ if(id==='abraao'&&dir!=='up'){ctx.fillStyle='#e6ddd2';ellipse(0,hy+16,14,16,'#e6ddd2');ctx.fillStyle='#E9D9B5';ctx.beginPath();ctx.arc(0,hy-12,24,Math.PI,0);ctx.fill();rr(-24,hy-16,48,8,4);ctx.fill();}
  if(id==='eva'){ctx.fillStyle='#6b3f1d';ctx.beginPath();ctx.arc(0,hy-4,24,Math.PI,0);ctx.fill();
    ellipse(-17,hy-16,5,5,'#e53935');ellipse(15,hy-19,5,5,'#ff8fab');}
  /* chapéu de palha grande do peregrino */
@@ -1396,7 +1661,13 @@ function drawAnimal(a){
  ctx.lineCap='round';
  const legs=(color,y)=>{ctx.strokeStyle=color;ctx.lineWidth=6;
    [[-13,leg],[13,leg2],[-5,leg2],[6,leg]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],y);ctx.lineTo(l[0]+l[1],y+15);ctx.stroke();});};
- if(a.sp==='leao'){legs('#c98a3d',-8);ellipse(0,-20,30,19,'#d99a45');
+ if(a.sp==='camelo'){legs('#b07a3d',2);ellipse(0,-34,38,22,'#c98f4e');
+   ellipse(-12,-58,17,15,'#c98f4e');ellipse(14,-58,17,15,'#d9a45e');
+   ctx.fillStyle='#A65F43';rr(-20,-76,42,18,7);ctx.fill();ctx.fillStyle='#D5A64A';rr(-20,-76,42,6,3);ctx.fill();
+   ctx.strokeStyle='#c98f4e';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(32,-44);ctx.quadraticCurveTo(48,-66,44,-88);ctx.stroke();
+   ellipse(50,-92,15,11,'#d9a45e');ellipse(54,-95,2.6,3.4,'#26221f');ellipse(62,-86,6,4,'#b07a3d');
+   ctx.strokeStyle='#b07a3d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-37,-42);ctx.quadraticCurveTo(-50,-30,-46,-14);ctx.stroke();}
+ else if(a.sp==='leao'){legs('#c98a3d',-8);ellipse(0,-20,30,19,'#d99a45');
    ellipse(28,-34,21,21,'#8a4b1d');ellipse(31,-34,14,14,'#e8b96a');
    ellipse(36,-37,2.6,3.4,'#26221f');ellipse(43,-29,4,3,'#5b3418');
    ctx.strokeStyle='#c98a3d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-29,-26);ctx.quadraticCurveTo(-44,-34,-40,-50);ctx.stroke();
@@ -1451,5 +1722,5 @@ applySettings();openMenu();refreshHUD();requestAnimationFrame(frame);
 window.GENESIS_TEST={get S(){return S;},get meta(){return meta;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,applySettings,openBible,openSettings,xpInfo,gainXP,drawMinimap,diffTimer,openJourney,openIntro,buySkill,skillPoints,skillRank,league,newExpedition,expeditionAdd,checkAchievements,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
  drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
+ setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>

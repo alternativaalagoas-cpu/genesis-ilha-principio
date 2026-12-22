@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GÊNESIS — A Jornada do Princípio v24</title>
+<title>GÊNESIS — A Jornada do Princípio v25</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital@0;1&family=Nunito+Sans:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3663,9 +3663,567 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);drawWorld();requestAnimationFrame(frame);}
 applySettings();openMenu();refreshHUD();requestAnimationFrame(frame);
 
+
+/* ===== v25: Abraão — mapa vivo e estratégia criativa =====
+   Areia fecha/abre passagens com previsão; poços têm nível; Ló negocia
+   conforme humor; rebanho em bando; eventos com escolha; objetivos
+   combinados por pistas (sem seta óbvia). Sem mochila cheia. */
+const V25_PASSES={
+ canion:{x:1040,y:405,r:98,label:'passagem do cânion',route:'curta'},
+ pocos:{x:1120,y:700,r:98,label:'passagem dos poços',route:'pocos'},
+ oasis:{x:1320,y:845,r:102,label:'vau do oásis',route:'longa'}};
+const V25_SHIFT_SEQ=['canion','pocos','oasis','pocos','canion','oasis'];
+function v25Default(){return{
+ passIdx:0,passT:42,passes:{canion:{state:'open',t:0},pocos:{state:'open',t:0},oasis:{state:'open',t:0}},
+ shored:{},loMood:58,loRounds:0,focus:'agua',eventT:74,event:null,eventDone:0,
+ clue:'',altarCare:0,stormHitAltar:false,sheepCallT:0};}
+function ensureV25(){
+ if(!S)return null;ensureV23();
+ if(!S.v25)S.v25=v25Default();
+ const v=S.v25,d=v25Default();
+ Object.keys(d).forEach(k=>{if(v[k]===undefined)v[k]=d[k];});
+ ['canion','pocos','oasis'].forEach(k=>{if(!v.passes[k])v.passes[k]={state:'open',t:0};});
+ const w=S.v23.wells;
+ if(w.norte.level===undefined)w.norte.level=72;
+ if(w.sul.level===undefined)w.sul.level=88;
+ return v;
+}
+function v25NextPass(){const v=ensureV25();return V25_SHIFT_SEQ[v.passIdx%V25_SHIFT_SEQ.length];}
+function v25PassState(k){const v=ensureV25();return v?v.passes[k].state:'open';}
+function v25SandForecast(){
+ const v=ensureV25();if(!v)return'';
+ const k=v25NextPass(),p=v.passes[k];
+ if(p.state==='blocked')return'🏜️ '+V25_PASSES[k].label+' bloqueada · abre em ~'+Math.ceil(p.t)+'s';
+ if(p.state==='closing')return'⚠️ Areia fechando '+V25_PASSES[k].label+' em '+Math.ceil(p.t)+'s — atravesse ou desvie';
+ if(p.state==='opening')return'🌬️ Areia abrindo '+V25_PASSES[k].label+' em '+Math.ceil(p.t)+'s';
+ return'🌬️ Vento fecha '+V25_PASSES[k].label+' em ~'+Math.ceil(v.passT)+'s';
+}
+function v25AdvanceSand(dt){
+ const v=ensureV25();if(!v||S.aq>=5)return;
+ const k=v25NextPass(),p=v.passes[k];
+ if(p.state==='open'){
+  v.passT-=dt;
+  if(v.passT<=12){p.state='closing';p.t=Math.max(1,v.passT);
+   toast('⚠️ A areia está fechando '+V25_PASSES[k].label+' — atravesse agora ou prepare desvio');}
+ }else if(p.state==='closing'){
+  p.t-=dt;
+  if(p.t<=0){p.state='blocked';p.t=v.shored[k]?22:38;delete v.shored[k];
+   toast('🏜️ '+V25_PASSES[k].label+' bloqueada pela areia. Outras rotas seguem abertas.');SFX.bad();}
+ }else if(p.state==='blocked'){
+  p.t-=dt;if(p.t<=0){p.state='opening';p.t=10;toast('🌬️ O vento está reabrindo '+V25_PASSES[k].label);}
+ }else if(p.state==='opening'){
+  p.t-=dt;
+  if(p.t<=0){p.state='open';p.t=0;v.passIdx++;v.passT=58;
+   toast('✅ '+V25_PASSES[k].label+' aberta de novo');}
+ }
+ /* barreira viva: empurra para fora, nunca prende nem esconde o boneco */
+ Object.keys(V25_PASSES).forEach(key=>{
+  const pass=V25_PASSES[key],st=v.passes[key].state;
+  const d=Math.hypot(P.x-pass.x,P.y-pass.y);
+  if(st==='blocked'&&d<pass.r){
+   const a=Math.atan2(P.y-pass.y,P.x-pass.x)||0;
+   P.x=clamp(pass.x+Math.cos(a)*(pass.r+14),70,WORLD.w-70);
+   P.y=clamp(pass.y+Math.sin(a)*(pass.r+14),120,WORLD.h-70);
+   P.vx*=.25;P.vy*=.25;clearTarget();
+   if(!v['warn_'+key]||time-v['warn_'+key]>6){v['warn_'+key]=time;
+    toast('🏜️ Areia alta demais aqui — desvie por outra passagem');}
+  }else if(st==='closing'&&d<pass.r){
+   P.vx*=.965;P.vy*=.965;
+   S.v23.thirst=clamp(S.v23.thirst-dt*.35,0,100);
+  }
+ });
+}
+function v25ShorePass(k){
+ const v=ensureV25(),p=v.passes[k];
+ if(p.state==='blocked'){toast('🏜️ Tarde demais: passagem já bloqueada');return false;}
+ if(S.inv.wood<3||S.inv.fiber<2){toast('🪵 Escorar a passagem pede 3 madeira + 2 corda');SFX.bad();return false;}
+ S.inv.wood-=3;S.inv.fiber-=2;v.shored[k]=true;
+ if(p.state==='closing')p.t+=18;else v.passT+=25;
+ toast('🪵 Passagem escorada: a areia demora mais para fechar');SFX.build();
+ save();refreshHUD();return true;
+}
+/* ---- poços com nível ---- */
+function v25WellLevel(which){ensureV25();return Math.round(S.v23.wells[which].level);}
+function v25WellYield(which){const l=v25WellLevel(which);return l>=62?3:l>=34?2:l>=12?1:0;}
+function v25WellPrice(which){
+ const v=ensureV25(),w=S.v23.wells[which];
+ const scarcity=w.level<35?2:w.level<62?1:0;
+ const mood=v.loMood>=72?-1:v.loMood<42?1:0;
+ return clamp(3+scarcity+mood-(S.v23.morale>=80?1:0),2,6);
+}
+const _fillWell25=fillWell;
+fillWell=function(which){
+ ensureV25();const w=S.v23.wells[which],y=v25WellYield(which);
+ if(y<=0){toast('💧 Poço quase seco ('+Math.round(w.level)+'%) — espere encher ou use outro');SFX.bad();return false;}
+ if((S.inv.water||0)>=waterCap()){toast('🏺 Odres cheios ('+waterCap()+') — beba ou use antes');return false;}
+ const got=Math.min(y,waterCap()-(S.inv.water||0));
+ S.inv.water+=got;w.level=clamp(w.level-34,0,100);
+ w.charges=Math.ceil(w.level/34);
+ S.v23.thirst=Math.min(100,S.v23.thirst+14);
+ toast('💧 +'+got+' 🏺 · nível do poço agora '+Math.round(w.level)+'%');
+ SFX.good();burst(which==='norte'?WELL_N.x:WELL_S.x,(which==='norte'?WELL_N.y:WELL_S.y)-30,'#7dd3fc',14);
+ save();refreshHUD();return true;
+};
+openWellPanel=function(which){
+ const v=ensureV25(),w=S.v23.wells[which];
+ const title=which==='norte'?'🕳️ Poço do cânion':'💧 Poço do Jordão';
+ const lvl=Math.round(w.level),y=v25WellYield(which),price=v25WellPrice(which);
+ const gauge='<div class="dbar" style="height:14px"><i style="width:'+lvl+'%"></i></div>'+
+  '<p>Nível da água: <b>'+lvl+'%</b> · enchimento rende <b>+'+y+' 🏺</b> agora'+
+  (y<3?' · esperar encher rende mais':'')+'</p>';
+ if(w.access==='aberto'){
+  showPanel('<h2>'+title+'</h2>'+gauge+
+  '<button class="success" id="well-fill" '+(y?'':'disabled')+'>🏺 Encher odres (+'+y+' água)</button>'+
+  '<button class="ghost" id="well-wait25">⏳ Esperar encher (−25s · nível sobe)</button>'+
+  '<button id="close" class="ghost">Voltar</button>');
+  $('well-fill').onclick=()=>{if(fillWell(which))openWellPanel(which);};
+  $('well-wait25').onclick=()=>{S.desertTime=Math.max(0,(S.desertTime||0)-25);
+   w.level=clamp(w.level+30,0,100);w.charges=Math.ceil(w.level/34);
+   toast('💧 O poço encheu: '+Math.round(w.level)+'%');save();refreshHUD();openWellPanel(which);};
+  $('close').onclick=hidePanel;return;
+ }
+ if(w.blockedT>0){
+  showPanel('<h2>'+title+'</h2>'+gauge+'<p>Pastores de olho por <b>'+Math.ceil(w.blockedT)+'s</b>. '+
+  'Humor de Ló: '+Math.round(v.loMood)+'/100 — moral e generosidade mudam o preço.</p>'+
+  '<button id="close" class="success">Voltar</button>');
+  $('close').onclick=hidePanel;return;
+ }
+ showPanel('<h2>'+title+' — disputado</h2>'+gauge+
+ '<p>Preço de hoje: <b>'+price+' frutas</b> (nível, moral e humor de Ló mudam o preço).</p>'+
+ '<button class="success" id="well-neg">🍎 Negociar: '+price+' frutas<br><small>acesso permanente · moral +</small></button>'+
+ '<button class="sec" id="well-work">🪵 Cocho: 4 madeira + 2 corda<br><small>acesso permanente · enche mais rápido</small></button>'+
+ '<button class="ghost" id="well-wait">⏳ Fila (−'+(lvl<40?60:40)+'s)<br><small>+'+Math.max(1,y-1)+' odres uma vez</small></button>'+
+ '<button class="danger" id="well-sneak">🌑 Pegar escondido<br><small>moral alta distrai os pastores; moral baixa chama sombra</small></button>'+
+ '<button id="close" class="ghost">Voltar</button>');
+ $('well-neg').onclick=()=>{
+  if(S.inv.fruit<price){toast('🍎 Precisa de '+price+' frutas hoje');return;}
+  S.inv.fruit-=price;w.access='aberto';S.v23.morale=Math.min(100,S.v23.morale+10);
+  v.loMood=Math.min(100,v.loMood+8);S.pts+=35;
+  toast('🤝 Negociação feita: poço aberto');SFX.quest();save();refreshHUD();openWellPanel(which);};
+ $('well-work').onclick=()=>{
+  if(S.inv.wood<4||S.inv.fiber<2){toast('🪵 Precisa de 4 madeira e 2 corda');return;}
+  S.inv.wood-=4;S.inv.fiber-=2;w.access='aberto';w.fast=true;S.pts+=40;
+  toast('🪵 Cocho pronto: poço aberto e enchendo rápido');SFX.build();save();refreshHUD();openWellPanel(which);};
+ $('well-wait').onclick=()=>{
+  S.desertTime=Math.max(0,(S.desertTime||0)-(lvl<40?60:40));
+  S.inv.water=Math.min(waterCap(),(S.inv.water||0)+Math.max(1,y-1));
+  w.level=clamp(w.level-22,0,100);
+  toast('⏳ Fila enfrentada');hidePanel();save();refreshHUD();};
+ $('well-sneak').onclick=()=>{
+  const distracted=S.v23.morale>=78||v.loMood>=78;
+  S.inv.water=Math.min(waterCap(),(S.inv.water||0)+Math.max(1,y));
+  w.level=clamp(w.level-30,0,100);
+  S.v23.morale=Math.max(0,S.v23.morale-(distracted?5:16));
+  v.loMood=Math.max(0,v.loMood-(distracted?4:14));
+  if(!distracted){w.blockedT=90;
+   if(monsters.length<2)monsters.push({x:P.x-360,y:P.y-80,hp:2,phase:0,cool:0,type:'ladrao'});}
+  toast(distracted?'🌑 Pastores distraídos: ninguém viu':'🌑 Água pega... e uma sombra percebeu');
+  SFX.bad();hidePanel();save();refreshHUD();};
+ $('close').onclick=hidePanel;
+};
+/* ---- Ló: negociação dinâmica ---- */
+function v25LoMoodLabel(){const m=ensureV25().loMood;
+ return m>=75?'😊 bem-disposto':m>=55?'😐 cauteloso':m>=38?'😟 tenso':'😠 irritado';}
+function v25LoCosts(){
+ const v=ensureV25(),m=v.loMood;
+ return{
+  fruit:clamp(m>=75?3:m>=55?4:m>=38?5:6,3,6),
+  water:m>=75?1:2,
+  wood:m>=75?3:4,fiber:m>=38?2:3,
+  shareFruit:m>=55?2:3};}
+decideLo=function(choice){
+ const v=ensureV25(),c=v25LoCosts();if(S.v23.loDone)return false;
+ if(choice==='generoso'){
+  if(S.inv.fruit<c.fruit||(S.inv.water||0)<c.water){
+   toast('🎁 Hoje Ló aceita '+c.fruit+' 🍎 + '+c.water+' 🏺 ('+v25LoMoodLabel()+')');SFX.bad();return false;}
+  S.inv.fruit-=c.fruit;S.inv.water-=c.water;
+  S.v23.morale=Math.min(100,S.v23.morale+24);v.loMood=Math.min(100,v.loMood+18);
+  S.v23.wells.sul.access='aberto';S.v23.wells.sul.level=clamp(S.v23.wells.sul.level+15,0,100);
+  S.v23.sheepCalm=true;S.pts+=80;gainXP(24);
+  toast('🤝 Generosidade! Poço do Jordão aberto e rebanho calmo +80 ⭐');}
+ else if(choice==='negociado'){
+  if(S.inv.wood<c.wood||S.inv.fiber<c.fiber){
+   toast('🪵 Hoje os cochos pedem '+c.wood+' 🪵 + '+c.fiber+' 🪢');SFX.bad();return false;}
+  S.inv.wood-=c.wood;S.inv.fiber-=c.fiber;
+  S.desertTime=Math.max(0,(S.desertTime||0)-30);
+  S.v23.morale=Math.min(100,S.v23.morale+12);v.loMood=Math.min(100,v.loMood+10);
+  S.v23.wells.sul.access='aberto';S.v23.wells.norte.access='aberto';
+  S.pts+=45;gainXP(18);toast('🪵 Turnos combinados: dois poços acessíveis');}
+ else if(choice==='partilha'){
+  if(S.inv.fruit<c.shareFruit){toast('🌴 Partilhar a campina pede '+c.shareFruit+' 🍎 de presente');SFX.bad();return false;}
+  S.inv.fruit-=c.shareFruit;
+  S.v23.morale=Math.min(100,S.v23.morale+16);v.loMood=Math.min(100,v.loMood+14);
+  S.v23.wells.norte.access='aberto';S.v23.wells.sul.access='lo';
+  S.v23.sheepCalm=true;S.pts+=60;gainXP(20);
+  toast('🌴 Ló fica com a campina do Jordão; Abraão garante o poço do cânion +60 ⭐');}
+ else{
+  S.v23.morale=Math.max(0,S.v23.morale-18);v.loMood=Math.max(0,v.loMood-22);
+  S.v23.wells.sul.access='disputa';S.v23.sheepCalm=false;
+  toast('🧱 Recursos guardados, mas Ló ficou '+v25LoMoodLabel());SFX.bad();}
+ S.v23.lo=choice;S.v23.loDone=true;addDiscovery('🤝 Decisão com Ló: '+choice);
+ hidePanel();save();refreshHUD();return true;
+};
+openLoPanel=function(){
+ const v=ensureV25(),c=v25LoCosts();
+ if(S.v23.loDone){
+  showPanel('<h2>🤝 Ló</h2><p>Decisão tomada: <b>'+S.v23.lo+'</b> · humor '+Math.round(v.loMood)+'/100.</p>'+
+  '<div class="verse">“Não haja contenda entre mim e ti... porque somos irmãos.” — Gênesis 13:8</div>'+
+  '<button id="close" class="success">Voltar</button>');
+  $('close').onclick=hidePanel;return;}
+ showPanel('<h2>🤝 Separação de Ló</h2>'+
+ '<p>Humor de Ló: <b>'+v25LoMoodLabel()+' '+Math.round(v.loMood)+'/100</b> · moral '+Math.round(S.v23.morale)+
+ '<br><small>O humor muda com o tempo, moral, poços e rebanho — e muda os preços.</small></p>'+
+ '<button class="success" id="lo-generous">🎁 Generosidade: '+c.fruit+' 🍎 + '+c.water+' 🏺<br><small>Jordão aberto · ovelhas calmas · +80 ⭐</small></button>'+
+ '<button class="sec" id="lo-negotiate">🪵 Cochos e turnos: '+c.wood+' 🪵 + '+c.fiber+' 🪢<br><small>dois poços · −30s</small></button>'+
+ '<button class="sec" id="lo-share">🌴 Partilhar a terra: '+c.shareFruit+' 🍎<br><small>Ló fica com Jordão · cânion garantido · +60 ⭐</small></button>'+
+ '<button class="danger" id="lo-guard">🧱 Guardar tudo<br><small>poços disputados · humor cai</small></button>'+
+ '<button class="ghost" id="lo-talk">💬 Conversar e esperar (−20s · humor pode melhorar)</button>'+
+ '<button id="close" class="ghost">Pensar mais um pouco</button>');
+ $('lo-generous').onclick=()=>decideLo('generoso');
+ $('lo-negotiate').onclick=()=>decideLo('negociado');
+ $('lo-share').onclick=()=>decideLo('partilha');
+ $('lo-guard').onclick=()=>decideLo('guardado');
+ $('lo-talk').onclick=()=>{v.loRounds++;
+  S.desertTime=Math.max(0,(S.desertTime||0)-20);
+  const delta=S.v23.morale>=70?12:S.v23.sheepCalm?8:-6;
+  v.loMood=clamp(v.loMood+delta,0,100);
+  toast(delta>0?'💬 A conversa acalmou Ló':'💬 Ló continua tenso — moral baixa pesa');
+  save();refreshHUD();openLoPanel();};
+ $('close').onclick=hidePanel;
+};
+/* ---- caravana x rota x areia ---- */
+const _travelConsequences25=travelConsequences;
+travelConsequences=function(route){
+ const base=_travelConsequences25(route),v=ensureV25();
+ const passKey=route==='curta'?'canion':route==='pocos'?'pocos':'oasis';
+ const st=v.passes[passKey].state;
+ let risk=base.risk+(st==='blocked'?30:st==='closing'?16:st==='opening'?6:-4);
+ const load=S.v23.loadout;
+ if(route==='curta'&&load==='leve')risk-=10;
+ if(route==='curta'&&load==='pesada')risk+=12;
+ if(route==='longa'&&load==='pesada')risk-=8;
+ if(route==='pocos'&&(v25WellYield('norte')>=3||v25WellYield('sul')>=3))risk-=8;
+ if(animals.some(a=>a.sp==='cordeiro'&&a.state==='follow'))risk+=6;
+ return{risk:clamp(Math.round(risk),4,96),balancePenalty:base.balancePenalty,
+  camelPenalty:base.camelPenalty,passState:st};
+};
+const _chooseRoute23_25=chooseRoute23;
+chooseRoute23=function(route){
+ const v=ensureV25();
+ const passKey=route==='curta'?'canion':route==='pocos'?'pocos':'oasis';
+ if(v.passes[passKey].state==='blocked'&&!S.route){
+  toast('🏜️ '+V25_PASSES[passKey].label+' bloqueada pela areia — escolha outra rota ou espere abrir');
+  SFX.bad();return false;}
+ return _chooseRoute23_25(route);
+};
+openRoutePanel23=function(){
+ const v=ensureV25();
+ const card=(route,icon,title,desc,cls)=>{
+  const tc=travelConsequences(route);
+  const blocked=tc.passState==='blocked';
+  return '<button class="'+cls+'" data-route25="'+route+'" '+(blocked?'disabled':'')+'>'+icon+' '+title+
+  '<br><small>'+desc+' · risco '+tc.risk+'% · passagem '+
+  (blocked?'🏜️ BLOQUEADA':tc.passState==='closing'?'⚠️ fechando':tc.passState==='opening'?'🌬️ abrindo':'✅ aberta')+'</small></button>';};
+ showPanel('<h2>🧭 Rotas do deserto vivo</h2>'+
+ '<p>'+v25SandForecast()+'<br>Carga '+(S.v23.loadout||'sem tipo')+' · '+
+ (loadBalanced()?'⚖️ equilibrada':'⚠️ torta')+' · camelos '+Math.round(camelAvg())+
+ '% · moral '+Math.round(S.v23.morale)+'</p>'+
+ card('curta','🌑','Cânion — curta','leve combina; pesada sofre · sombras','danger')+
+ card('pocos','💧','Poços — estratégica','nível do poço muda o ganho','sec')+
+ card('longa','🌴','Oásis — longa','pesada combina · rebanho espalha','success')+
+ '<button class="ghost" id="shore-pass">🪵 Escorar passagem que vai fechar (3 🪵 + 2 🪢)</button>'+
+ '<button id="close" class="ghost">Preparar melhor antes</button>');
+ document.querySelectorAll('[data-route25]').forEach(b=>b.onclick=()=>{
+  hidePanel();chooseRoute23(b.dataset.route25);});
+ $('shore-pass').onclick=()=>{if(v25ShorePass(v25NextPass()))openRoutePanel23();};
+ $('close').onclick=hidePanel;
+};
+chooseRoutePanel=function(){openRoutePanel23();};
+/* ---- altar: cuidado x pressa x tempestade ---- */
+function v25ReinforceAltar(){
+ const v=ensureV25();
+ if(S.inv.fiber<2||S.inv.stone<2){toast('🪢 Reforçar o altar pede 2 corda + 2 pedra');SFX.bad();return false;}
+ S.inv.fiber-=2;S.inv.stone-=2;v.altarCare++;
+ S.v23.altarStability=clamp((S.v23.altarStability||55)+25,0,100);
+ toast('🪨 Altar reforçado: estabilidade '+Math.round(S.v23.altarStability)+'%');
+ SFX.build();save();refreshHUD();return true;
+}
+function v25StormHitsAltar(){
+ const v=ensureV25();
+ if(!S.v23.altarDone||v.stormHitAltar)return false;
+ if((S.v23.altarStability||100)>=80)return false;
+ v.stormHitAltar=true;
+ S.v23.altarStability=Math.max(20,(S.v23.altarStability||55)-30);
+ if(S.v23.altarRushed){S.v23.altarDone=false;S.v23.altarStep=3;S.altarStage=1;
+  toast('💨 A tempestade derrubou parte do altar apressado — refaça da coroa de pedras');}
+ else toast('💨 A tempestade balançou o altar frágil — reforce com corda e pedra');
+ SFX.bad();save();refreshHUD();return true;
+}
+/* ---- eventos com escolha ---- */
+const V25_EVENTS=[
+ {id:'viajante',icon:'🧕',title:'Viajante com sede',
+  text:'Uma viajante pede água na beira da rota. Ajudar custa, mas o deserto lembra.',
+  a:'🏺 Dar 1 odre',b:'🚶 Seguir viagem'},
+ {id:'cache',icon:'🏺',title:'Areia remexida',
+  text:'O vento revelou algo enterrado. Cavar leva tempo; ignorar é rápido.',
+  a:'⛏️ Cavar (−35s)',b:'🚶 Ignorar'},
+ {id:'mercador',icon:'🐫',title:'Mercador de passagem',
+  text:'Um mercador troca provisões por materiais, só agora.',
+  a:'🍎 Trocar 4 🪵 por 3 🍎 + 2 🏺',b:'🚶 Recusar'},
+ {id:'sinos',icon:'🔔',title:'Sinos ao longe',
+  text:'Sinos de rebanho soam fora da rota. Seguir pode acalmar as ovelhas.',
+  a:'🔔 Seguir os sinos (−25s)',b:'🧭 Manter a rota'}];
+function v25TriggerEvent(id){
+ const v=ensureV25();
+ const ev=V25_EVENTS.find(e=>e.id===id)||V25_EVENTS[Math.floor(Math.random()*V25_EVENTS.length)];
+ v.event=ev.id;
+ showPanel('<h2>'+ev.icon+' '+ev.title+'</h2><p>'+ev.text+'</p>'+
+ '<p><small>'+v25SandForecast()+' · moral '+Math.round(S.v23.morale)+' · água '+(S.inv.water||0)+'</small></p>'+
+ '<button class="success" id="ev-a">'+ev.a+'</button>'+
+ '<button class="ghost" id="ev-b">'+ev.b+'</button>');
+ $('ev-a').onclick=()=>v25ResolveEvent(ev.id,true);
+ $('ev-b').onclick=()=>v25ResolveEvent(ev.id,false);
+ return ev.id;
+}
+function v25ResolveEvent(id,yes){
+ const v=ensureV25();v.eventDone++;v.event=null;
+ if(id==='viajante'){
+  if(yes&&(S.inv.water||0)>=1){S.inv.water--;S.v23.morale=Math.min(100,S.v23.morale+14);
+   v.loMood=Math.min(100,v.loMood+8);S.pts+=40;
+   toast('🧕 A viajante agradece e conta: “'+v25SandForecast()+'”');}
+  else if(yes)toast('🏺 Sem água para dar — a viajante segue com sede');
+  else{S.v23.morale=Math.max(0,S.v23.morale-6);toast('🚶 Você seguiu. O deserto ficou em silêncio.');}
+ }else if(id==='cache'){
+  if(yes){S.desertTime=Math.max(0,(S.desertTime||0)-35);
+   S.inv.fiber+=3;S.inv.fruit+=2;S.pts+=30;
+   toast('🏺 Enterrado: +3 🪢 +2 🍎 de uma caravana antiga');}
+  else toast('🚶 A areia cobre o segredo de novo');
+ }else if(id==='mercador'){
+  if(yes&&S.inv.wood>=4){S.inv.wood-=4;S.inv.fruit+=3;
+   S.inv.water=Math.min(waterCap(),(S.inv.water||0)+2);
+   toast('🐫 Troca feita: +3 🍎 +2 🏺');}
+  else if(yes)toast('🪵 Sem 4 madeiras para a troca');
+  else toast('🚶 Mercador segue para o oásis');
+ }else if(id==='sinos'){
+  if(yes){S.desertTime=Math.max(0,(S.desertTime||0)-25);
+   S.v23.sheepCalm=true;S.v23.morale=Math.min(100,S.v23.morale+8);
+   toast('🔔 Os sinos acalmaram o rebanho');}
+  else toast('🧭 Rota mantida, tempo guardado');
+ }
+ SFX.quest();hidePanel();save();refreshHUD();return true;
+}
+/* ---- objetivos combinados por pistas, sem seta ---- */
+function v25Clue(){
+ const v=ensureV25();if(!v)return'';
+ const dir=(x,y)=>{
+  const dx=x-P.x,dy=y-P.y;
+  const ns=Math.abs(dy)>Math.abs(dx)?(dy<0?'norte':'sul'):(dx<0?'oeste':'leste');
+  const d=Math.hypot(dx,dy);
+  return ns+(d>900?' bem longe':d>480?' ao longe':' perto');};
+ if(S.aq>=5)return'🌙 céu aberto: toque nas estrelas grandes';
+ if(v.focus==='agua'){
+  const best=v25WellYield('sul')>=v25WellYield('norte')?WELL_S:WELL_N;
+  return'💧 pista: terra úmida e pegadas para o '+dir(best.x,best.y)+' · poços '+v25WellLevel('norte')+'%/'+v25WellLevel('sul')+'%';
+ }
+ if(v.focus==='rebanho'){
+  const leader=animals.find(a=>a.sp==='cordeiro'&&a.leader&&a.state==='wild');
+  if(leader)return'🔔 pista: sinos fracos para o '+dir(leader.x,leader.y)+' · comece pela líder';
+  return'🐑 pista: rebanho reunido ou seguindo você';
+ }
+ if(v.focus==='altar'){
+  const st=altarStepCost();
+  return'🪨 pista: fumaça e pedra empilhada para o '+dir(ALTAR3.x,ALTAR3.y)+(st?' · falta '+st.label:' · altar pronto');
+ }
+ return'🤝 pista: vozes de pastores para o '+dir(LO_POS.x,LO_POS.y)+' · Ló '+v25LoMoodLabel();
+}
+const _objectiveTarget25=objectiveTarget;
+objectiveTarget=function(){
+ if(S&&S.chapter===3&&S.aq<5)return null; /* sem seta óbvia no deserto */
+ return _objectiveTarget25();
+};
+const _objective25=objective;
+objective=function(){
+ const base=_objective25();
+ if(!S||S.chapter!==3||S.doneAbraao)return base;
+ if(S.aq>=5)return base;
+ return[base[0],v25Clue()+' · '+v25SandForecast()];
+};
+/* ---- estratégia: foco + decisões ---- */
+const _strategyHTML25=strategyHTML;
+strategyHTML=function(){
+ if(!S||S.chapter!==3)return _strategyHTML25();
+ const v=ensureV25(),objs=v23Objectives(),done=objs.filter(o=>o[1]).length;
+ const focusBtn=(id,label)=>'<button class="'+(v.focus===id?'success':'sec')+'" data-focus25="'+id+'">'+label+'</button>';
+ return '<div class="dscard"><span class="tag">🏜️ DESERTO VIVO — DECISÕES</span>'+
+ '<p><b>'+done+'/8 objetivos</b> · '+v25SandForecast()+'<br>'+
+ '💧 Poços '+v25WellLevel('norte')+'% / '+v25WellLevel('sul')+'% · 🤝 Ló '+v25LoMoodLabel()+
+ ' · moral '+Math.round(S.v23.morale)+' · 🐫 '+Math.round(camelAvg())+'%</p>'+
+ '<p>'+objs.map(o=>(o[1]?'✅ ':'⬜ ')+o[0]).join(' · ')+'</p>'+
+ '<p><b>Foco (pista, sem seta):</b> '+v25Clue()+'</p>'+
+ '<div class="btnrow">'+focusBtn('agua','💧 Água')+focusBtn('rebanho','🐑 Rebanho')+'</div>'+
+ '<div class="btnrow">'+focusBtn('altar','🪨 Altar')+focusBtn('lo','🤝 Ló')+'</div>'+
+ '<div class="btnrow"><button class="sec" id="v25-caravan">🐫 Caravana</button>'+
+ '<button class="sec" id="v25-lo">🤝 Ló</button></div>'+
+ '<div class="btnrow"><button class="ghost" id="v25-eat">🍎 Comer</button>'+
+ '<button class="ghost" id="v25-drink">🏺 Beber</button></div>'+
+ '<div class="btnrow"><button class="ghost" id="v25-shore">🪵 Escorar passagem</button>'+
+ '<button class="ghost" id="v25-altar-care">🪢 Reforçar altar</button></div>'+
+ '<small>Areia fecha passagens, poço rende conforme o nível, Ló muda de humor e eventos pedem escolha.</small></div>';
+};
+const _bindStrategy25=bindStrategy;
+bindStrategy=function(){
+ _bindStrategy25();
+ document.querySelectorAll('[data-focus25]').forEach(b=>b.onclick=()=>{
+  ensureV25().focus=b.dataset.focus25;save();openQuests();});
+ const c=$('v25-caravan');if(c)c.onclick=openCaravanPanel;
+ const l=$('v25-lo');if(l)l.onclick=openLoPanel;
+ const e=$('v25-eat');if(e)e.onclick=()=>{eatFruit23();openQuests();};
+ const d=$('v25-drink');if(d)d.onclick=()=>{drinkWater23();openQuests();};
+ const s=$('v25-shore');if(s)s.onclick=()=>{v25ShorePass(v25NextPass());openQuests();};
+ const a=$('v25-altar-care');if(a)a.onclick=()=>{v25ReinforceAltar();openQuests();};
+};
+/* ---- rebanho em bando ---- */
+function v25Flock(dt){
+ const v=ensureV25();
+ const sheep=animals.filter(a=>a.sp==='cordeiro');
+ const leader=sheep.find(a=>a.leader);
+ sheep.forEach(a=>{
+  if(a.state==='follow'&&leader&&leader.state==='follow'&&!a.leader){
+   const tx=leader.x+(a.sid||0)*54-54,ty=leader.y+44;
+   a.hx=clamp(tx,120,WORLD.w-120);a.hy=clamp(ty,160,WORLD.h-140);
+  }
+  if(a.state==='wild'&&S.weather==='areia'&&!S.v23.sheepCalm){
+   a.hx=clamp(a.x+(Math.random()-.5)*340,120,WORLD.w-120);
+   a.hy=clamp(a.y+(Math.random()-.5)*220,160,WORLD.h-140);
+  }
+ });
+ /* chamar o bando com fruta: custo x tempo */
+ v.sheepCallT=Math.max(0,(v.sheepCallT||0)-dt);
+}
+function v25CallSheep(){
+ const v=ensureV25();
+ if(S.inv.fruit<1){toast('🍎 Chamar o bando pede 1 fruta');return false;}
+ if(v.sheepCallT>0){toast('🔔 O bando já ouviu — espere um pouco');return false;}
+ S.inv.fruit--;v.sheepCallT=25;S.v23.sheepCalm=true;
+ animals.filter(a=>a.sp==='cordeiro'&&a.state==='wild').forEach(a=>{
+  a.hx=clamp(P.x+(a.sid||0)*70-70,120,WORLD.w-120);
+  a.hy=clamp(P.y+80,160,WORLD.h-140);});
+ toast('🔔 Fruta na mão: o bando se aproxima e acalma');SFX.animal();
+ save();refreshHUD();return true;
+}
+/* ---- update / setup / desenho ---- */
+const _setupAbraao25=setupAbraao;
+setupAbraao=function(announce){
+ _setupAbraao25(announce);
+ if(announce&&S&&S.aq===0)S.v25=v25Default();
+ ensureV25();save();refreshHUD();
+};
+const _update25=update;
+update=function(dt){
+ _update25(dt);
+ if(!S||S.chapter!==3||S.doneAbraao||S.desertLost)return;
+ if(panelOpen&&!questionOpen)return;
+ const v=ensureV25();
+ v25AdvanceSand(dt);
+ /* nível dos poços: enche devagar, calor baixa */
+ ['norte','sul'].forEach(k=>{
+  const w=S.v23.wells[k];
+  const rate=(w.fast?.55:.34)-(S.weather==='sol'?.12:0);
+  w.level=clamp((w.level||0)+rate*dt,0,100);
+  w.charges=Math.ceil(w.level/34);
+ });
+ /* humor de Ló deriva com moral/rebanho/tempo */
+ const target=clamp(38+S.v23.morale*.45+(S.v23.sheepCalm?10:0)-(S.v23.wells.sul.blockedT>0?14:0),8,96);
+ v.loMood+=(target-v.loMood)*Math.min(1,dt*.012);
+ v25Flock(dt);
+ if(S.weather==='areia')v25StormHitsAltar();
+ /* eventos com escolha, espaçados */
+ if(S.aq<5&&!v.event){v.eventT-=dt;
+  if(v.eventT<=0){v.eventT=95+Math.random()*45;v25TriggerEvent();}}
+ ensurePlayerVisible();
+ if(Math.floor(time*2)!==Math.floor((time-dt)*2))refreshHUD();
+};
+const _drawWorld25=drawWorld;
+drawWorld=function(){
+ _drawWorld25();
+ if(!S||S.chapter!==3)return;
+ const v=ensureV25(),sc=viewScale();
+ ctx.save();ctx.scale(sc,sc);ctx.translate(-cam.x,-cam.y);
+ Object.keys(V25_PASSES).forEach(k=>{
+  const pass=V25_PASSES[k],st=v.passes[k].state;
+  if(st==='open')return;
+  const h=st==='blocked'?86:st==='closing'?52:30;
+  ellipse(pass.x,pass.y+34,pass.r,h*.42,'rgba(122,77,28,.38)');
+  ellipse(pass.x,pass.y+8,pass.r*.92,h*.62,st==='blocked'?'#d9a84e':'rgba(233,197,120,.88)');
+  ellipse(pass.x-26,pass.y-12,pass.r*.55,h*.42,'rgba(255,242,196,.75)');
+  ctx.strokeStyle=st==='blocked'?'#C6534D':'#E5A442';ctx.lineWidth=4;ctx.setLineDash([10,8]);
+  ctx.beginPath();ctx.ellipse(pass.x,pass.y+10,pass.r,pass.r*.44,0,0,6.29);ctx.stroke();ctx.setLineDash([]);
+  v24Label(pass.x,pass.y-74,(st==='blocked'?'🏜️ bloqueada · ':st==='closing'?'⚠️ fechando · ':'🌬️ abrindo · ')+pass.label,
+   st==='blocked'?'#C6534D':'#E5A442');
+ });
+ /* nível dos poços */
+ [[WELL_N,'norte'],[WELL_S,'sul']].forEach(([pos,key])=>{
+  const lvl=v25WellLevel(key);
+  ctx.fillStyle='rgba(12,24,39,.88)';rr(pos.x-58,pos.y+92,116,20,10);ctx.fill();
+  ctx.fillStyle=lvl>=62?'#38b6e8':lvl>=34?'#E5A442':'#C6534D';
+  rr(pos.x-54,pos.y+96,108*lvl/100,12,6);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 13px Nunito Sans,system-ui';ctx.textAlign='center';
+  ctx.fillText('💧 '+lvl+'%',pos.x,pos.y+107);
+ });
+ ctx.restore();
+};
+const _drawMinimap25=drawMinimap;
+drawMinimap=function(){
+ _drawMinimap25();
+ if(!S||S.chapter!==3)return;
+ const mm=$('minimap');if(!mm)return;
+ const c=mm.getContext('2d'),w=mm.width,h=mm.height;
+ const X=x=>x/WORLD.w*w,Y=y=>y/WORLD.h*h,v=ensureV25();
+ Object.keys(V25_PASSES).forEach(k=>{
+  const pass=V25_PASSES[k],st=v.passes[k].state;
+  if(st==='open')return;
+  c.strokeStyle=st==='blocked'?'#C6534D':'#E5A442';c.lineWidth=4;
+  c.beginPath();
+  c.moveTo(X(pass.x)-9,Y(pass.y)-9);c.lineTo(X(pass.x)+9,Y(pass.y)+9);
+  c.moveTo(X(pass.x)+9,Y(pass.y)-9);c.lineTo(X(pass.x)-9,Y(pass.y)+9);c.stroke();
+ });
+};
+const _refreshHUD25=refreshHUD;
+refreshHUD=function(){
+ _refreshHUD25();
+ if(S&&S.chapter===3&&S.aq<5){
+  const pr=$('pairs');
+  pr.innerHTML='🎯 '+v23ObjectiveCount()+'/8 · 🏺 '+S.inv.water+'/'+waterCap()+
+   ' · 🐑 '+S.sheep+'/3<br><small>'+v25SandForecast()+'</small>';
+ }
+};
+/* simulação pura: boa x ingênua com as fórmulas v25 */
+function simulateAbraaoStrategy25(mode){
+ const run=good=>{
+  let time=510,water=good?7:3,food=good?8:4,morale=good?88:46,score=0;
+  let camel=good?86:50,balance=good?2:24;
+  const passBlocked=!good; /* ingênuo ignora a previsão e bate na areia */
+  if(passBlocked){time-=95;water-=2;morale-=10;}
+  else{time-=18;score+=45;}
+  const wellYield=good?3:1;water+=wellYield-(good?2:5);
+  const loCost=good?3:6;food-=loCost;
+  if(good){morale=Math.min(100,morale+16);score+=80;}else{morale-=18;score+=10;}
+  const routeRisk=clamp((good?18:42)+balance*1.3+Math.max(0,65-camel)*.9-(morale-70)*.25+(passBlocked?30:0),4,96);
+  time-=good?170:250;camel-=good?16:36;food-=good?2:4;
+  if(routeRisk>=62){water-=2;time-=40;morale-=12;}
+  const altar=good?100:55;
+  if(!good)time-=70; /* altar frágil refeito + fila de poço */
+  score+=altar+morale+camel+(good?70:15);
+  const won=time>0&&water>=0&&food>=0&&camel>18&&routeRisk<80;
+  return{won,time:Math.round(time),water,food,morale:Math.round(morale),
+   camel:Math.round(camel),routeRisk:Math.round(routeRisk),score:Math.round(score)};};
+ return mode?run(mode==='boa'):{boa:run(true),ingenua:run(false)};
+}
+simulateAbraaoStrategy=function(mode){return simulateAbraaoStrategy25(mode);};
+
 /* ganchos de teste */
 window.GENESIS_TEST={get S(){return S;},get meta(){return meta;},P,TREES,ROCKS,BUSHES,QUESTS,SPEED,applySettings,openBible,openSettings,xpInfo,gainXP,drawMinimap,diffTimer,openJourney,openIntro,buySkill,skillPoints,skillRank,league,newExpedition,expeditionAdd,checkAchievements,
  start:()=>startGame(newState('Teste')),toNoah,hitNode,nearestNode,completeQuest,pairsGot,
  drawWorld,get animals(){return animals;},get monsters(){return monsters;},update,askQuestion,
- setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},safeRect,ensurePlayerVisible,playerScreen,animalPhase,loseAbraao,contractStatus,EXTRA_QUESTIONS_NOE,EXTRA_QUESTIONS_ABRAAO,ensureV23,v23Objectives,v23ObjectiveCount,openCaravanPanel,openLoPanel,decideLo,openWellPanel,fillWell,deliverAltar23,chooseRoute23,travelConsequences,collectStar23,simulateAbraaoStrategy,v24Stars,v24ArrangeDesert,spawnDesertSheep,shiftLoad,chooseLoadout,careCamels,eatFruit23,drinkWater23,WELL_N,WELL_S,LO_POS,ALTAR_STEPS,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
+ setQuest:q=>{S.quest=q;},ABRAAO_QUESTS,ABRAAO_QUESTIONS,OASIS,CARAVAN,ALTAR3,SIGNPOST,toAbraao,setupAbraao,tryDeliverAbraao,completeAbraaoQuest,chooseRoute,collectStar,get desertStars(){return desertStars;},winAbraao,objective,progress,give:o=>Object.assign(S.inv,o),teleport:(x,y)=>{P.x=x;P.y=y;P.vx=P.vy=0;},hidePanel,openMenu,openQuests,pickTarget,setTarget,clearTarget,get target(){return targetAction;},get cam(){return cam;},viewScale,missingPairs,lose,get flood(){return flood;},get flooding(){return flooding;},get noeBuild(){return noeBuild;},npcs,boardFollowers,addDiscovery,buyUpgrade,loadWeight,loadFactor,newBonus,bonusProgress,RAMP,PLANS,openPlanPanel,openInventory,initStrategy,invCap,waterCap,forecastText,makeContractOffers,acceptContract,contractProgress,selectStage,strategyHTML,get contractOffers(){return contractOffers;},safeRect,ensurePlayerVisible,playerScreen,animalPhase,loseAbraao,contractStatus,EXTRA_QUESTIONS_NOE,EXTRA_QUESTIONS_ABRAAO,ensureV23,v23Objectives,v23ObjectiveCount,openCaravanPanel,openLoPanel,decideLo,openWellPanel,fillWell,deliverAltar23,chooseRoute23,travelConsequences,collectStar23,simulateAbraaoStrategy,v24Stars,v24ArrangeDesert,ensureV25,v25SandForecast,v25AdvanceSand,v25ShorePass,v25PassState,v25WellLevel,v25WellYield,v25WellPrice,v25LoCosts,v25LoMoodLabel,v25Clue,v25TriggerEvent,v25ResolveEvent,v25CallSheep,v25ReinforceAltar,v25StormHitsAltar,simulateAbraaoStrategy25,V25_PASSES,objectiveTarget,spawnDesertSheep,shiftLoad,chooseLoadout,careCamels,eatFruit23,drinkWater23,WELL_N,WELL_S,LO_POS,ALTAR_STEPS,setJoy:(dx,dy)=>{joy=dx===null?null:{sx:0,sy:0,x:dx,y:dy};press=dx===null?null:{sx:0,sy:0,x:dx,y:dy,t:0,drag:true};}};
 </script></body></html>
